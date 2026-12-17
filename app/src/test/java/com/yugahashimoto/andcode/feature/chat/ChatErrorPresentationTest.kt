@@ -239,6 +239,12 @@ class ChatErrorPresentationTest {
                 // The screening service was unreachable, so the prompt was never judged (#682).
                 "The session failed: content safety screening is temporarily unavailable",
                 "Content safety screening temporarily unavailable",
+                // Numes reports a shared provider capacity outage in-band, including as HTTP 429.
+                "AI.Error.RateLimit: provider capacity is exhausted",
+                "provider capacity is exhausted",
+                "HTTP 429: provider capacity is exhausted",
+                "provider_overloaded",
+                "HTTP 429 provider_overloaded",
             )
 
         safeMessages.forEach { message ->
@@ -255,7 +261,9 @@ class ChatErrorPresentationTest {
                 "   ",
                 "HTTP 429 Too Many Requests",
                 "HTTP 429 overloaded",
+                "HTTP 429 provider capacity is temporarily low",
                 "content safety policy violation",
+                "HTTP 429 provider capacity is exhausted: content safety policy violation",
                 "HTTP 503 content safety",
                 // A rate limit still wins over the temporary-screen wording (#682).
                 "HTTP 429 content safety screening is temporarily unavailable",

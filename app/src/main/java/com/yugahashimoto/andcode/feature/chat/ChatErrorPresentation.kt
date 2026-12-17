@@ -118,18 +118,22 @@ private val CONTENT_SAFETY_UNAVAILABLE_SIGNALS =
  * or unavailable can finish the run instead of leaving it dead until the user types "continue".
  *
  * Content-safety refusals and rate limits are never retried this way: repeating them cannot help,
- * and a rate limit would only add load. An HTTP 429 wins over any overload wording in the same
- * message, while a content-safety refusal wins over everything, including a 5xx code. The one
+ * and a rate limit would only add load. An HTTP 429 wins over the general overload wording in the
+ * same message, while a content-safety refusal wins over everything, including a 5xx code. The one
  * content-safety exception is [CONTENT_SAFETY_UNAVAILABLE_SIGNALS], where the screening service
- * itself was unreachable and the prompt was never judged.
+ * itself was unreachable and the prompt was never judged. The one rate-limit exception is
+ * [CAPACITY_EXHAUSTED_SIGNALS]: Numes reports a shared provider capacity outage in-band with a
+ * 429 code, and the bounded resume streak handles a provider that stays exhausted.
  */
 internal fun isSafeToAutoResume(message: String?): Boolean {
     val normalized = autoResumeNormalized(message) ?: return false
     val screeningUnavailable = CONTENT_SAFETY_UNAVAILABLE_SIGNALS.any(normalized::contains)
     if (normalized.contains(CONTENT_SAFETY_SIGNAL) && !screeningUnavailable) return false
+    val capacityExhausted = CAPACITY_EXHAUSTED_SIGNALS.any(normalized::contains)
     val httpCode = autoResumeHttpCode(normalized)
-    if (httpCode == RATE_LIMIT_STATUS_CODE) return false
-    return screeningUnavailable ||
+    if (httpCode == RATE_LIMIT_STATUS_CODE && !capacityExhausted) return false
+    return capacityExhausted ||
+        screeningUnavailable ||
         classifyChatError(normalized) == ChatErrorKind.TRANSIENT_CONNECTION ||
         (httpCode != null && httpCode in AUTO_RESUME_STATUS_CODES) ||
         AUTO_RESUME_SIGNALS.any(normalized::contains)
@@ -148,6 +152,18 @@ private val AUTO_RESUME_SIGNALS =
         // stream covers it - still capped by the bounded streak, so a provider that keeps saying
         // it is reported instead of retried forever.
         "specified function in account",
+    )
+
+/**
+ * Numes answers with `AI.Error.RateLimit: provider capacity is exhausted` (error type
+ * `provider_overloaded`) when the shared provider has no capacity. OpenCode retries it itself
+ * before handing the failure to the app, and a resume is still bounded by the scheduler's streak.
+ */
+private val CAPACITY_EXHAUSTED_SIGNALS =
+    listOf(
+        "provider capacity is exhausted",
+        "provider capacity exhausted",
+        "provider_overloaded",
     )
 
 private val AUTO_RESUME_STATUS_CODES = setOf(502, 503, 504)

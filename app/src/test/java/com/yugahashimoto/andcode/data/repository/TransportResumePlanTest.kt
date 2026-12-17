@@ -94,6 +94,20 @@ class TransportResumePlanTest {
     }
 
     @Test
+    fun `plans a resume for Numes provider capacity exhaustion despite its 429 code`() {
+        listOf(
+            "AI.Error.RateLimit: provider capacity is exhausted",
+            "provider capacity is exhausted",
+            "HTTP 429: provider capacity is exhausted",
+        ).forEach { message ->
+            val plan = transportResumePlan(listOf(assistant(error = transportError(message = message))))
+
+            assertNotNull(message, plan)
+            assertEquals("m1", plan?.errorMessageId)
+        }
+    }
+
+    @Test
     fun `rate limits content safety and other server failures keep their existing reporting`() {
         listOf(
             "HTTP 429 Too Many Requests",
