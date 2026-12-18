@@ -45,6 +45,7 @@
     <string name="chat_suggest_tests">Напиши тесты для изменённого мной кода</string>
     <string name="chat_suggest_review">Проверь мои незафиксированные изменения</string>
     <string name="processing">Обработка…</string>
+    <string name="chat_processing_quiet_seconds">Нет обновлений %1$d с</string>
     <string name="model">Модель</string>
     <string name="agent">Агент</string>
     <string name="mcp_boolean_yes">Да</string>
@@ -843,6 +844,7 @@
     <string name="model_visibility_row">Показываемые модели</string>
     <string name="model_visibility_title">Показываемые модели</string>
     <string name="model_visibility_caption">Снимите отметку с моделей, чтобы скрыть их из списка выбора.</string>
+    <string name="model_visibility_toggle_all">Показать или скрыть все модели %1$s</string>
 
     <!-- Subagent sessions -->
     <string name="subagent_session_label">Сессия субагента</string>
