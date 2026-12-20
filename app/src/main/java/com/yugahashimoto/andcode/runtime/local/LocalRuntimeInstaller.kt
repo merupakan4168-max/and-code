@@ -4,10 +4,8 @@ import android.content.Context
 import android.system.Os
 import com.yugahashimoto.andcode.R
 import com.yugahashimoto.andcode.runtime.LocalAgent
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.job
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
@@ -68,7 +66,7 @@ class LocalRuntimeInstaller(
          */
         onProgress: (Float?, String, LocalAgent?) -> Unit = { _, _, _ -> },
     ): InstalledRuntime =
-        withContext(Dispatchers.IO) {
+        whileUsingRuntimeCache {
             // A new step must not inherit the previous step's log or byte counters. Steps that do
             // have details publish them themselves right after this label change.
             var lastStep: String? = null
@@ -133,7 +131,7 @@ class LocalRuntimeInstaller(
                 )
                 val withOpenCode = LocalAgent.OPEN_CODE in requestedAgents
                 val openCodeArchive =
-                    File(cache, "opencode-${manifest.openCodeVersion}-$abi.tar.gz").takeIf { withOpenCode }?.also { archive ->
+                    File(cache, openCodeArchiveName(manifest.openCodeVersion, abi)).takeIf { withOpenCode }?.also { archive ->
                         download(
                             architecture.openCodeUrl,
                             archive,
@@ -279,6 +277,14 @@ class LocalRuntimeInstaller(
                         },
                     )
                 }
+                // Archives are kept so a rebuild (adding an agent, a repair) need not download them
+                // again, but one named for an older pin is never read again (#800).
+                runCatching {
+                    pruneStaleRuntimeArchives(
+                        cache,
+                        keep = setOf(alpineArchive.name, openCodeArchiveName(manifest.openCodeVersion, abi)),
+                    )
+                }
                 onShared(1f, context.getString(R.string.install_step_done))
                 InstalledRuntime(
                     metadata,
@@ -413,7 +419,7 @@ class LocalRuntimeInstaller(
 
     /** Installs the optional toolchain into the active sandbox without rebuilding the runtime. */
     suspend fun installFullDevelopmentTools(onProgress: (Float?, String, LocalAgent?) -> Unit = { _, _, _ -> }): LocalRuntimeMetadata =
-        withContext(Dispatchers.IO) {
+        whileUsingRuntimeCache {
             val isActive: () -> Boolean = currentCoroutineContext().job::isActive
             InstallDetailsTracker.clear()
             try {
@@ -570,7 +576,10 @@ class LocalRuntimeInstaller(
                 "-lc",
                 "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin " +
                     "/sbin/apk --cache-dir /var/cache/apk add ${packages.joinToString(" ")} && " +
-                    "/usr/sbin/update-ca-certificates",
+                    "/usr/sbin/update-ca-certificates && " +
+                    // Drop cached packages no installed package needs any more, such as the
+                    // previous version after an upgrade (#800). A failed clean never fails the install.
+                    "{ /sbin/apk --cache-dir /var/cache/apk cache clean || true; }",
             )
         val installLog =
             File(runtimeDirectory, "logs/tool-install.log").apply {
@@ -822,6 +831,28 @@ class LocalRuntimeInstaller(
  * Whether a rebuilt Debian (Antigravity) rootfs gets the full toolchain: only when asked for, or
  * when the current one already has it so a reinstall does not shrink it.
  */
+internal fun openCodeArchiveName(
+    version: String,
+    abi: String,
+): String = "opencode-$version-$abi.tar.gz"
+
+/**
+ * Deletes the Alpine and OpenCode install archives in [cache] whose names are not in [keep],
+ * i.e. those downloaded for an earlier pin. Other cache entries (the Debian rootfs, package
+ * caches, update downloads) are left alone. Returns how many files were deleted.
+ */
+internal fun pruneStaleRuntimeArchives(
+    cache: File,
+    keep: Set<String>,
+): Int =
+    cache.listFiles().orEmpty().count { file ->
+        file.isFile && isVersionedRuntimeArchive(file.name) && file.name !in keep && file.delete()
+    }
+
+private fun isVersionedRuntimeArchive(name: String): Boolean =
+    name.endsWith(".tar.gz") &&
+        (name.startsWith("alpine-") || (name.startsWith("opencode-") && !name.startsWith("opencode-update-")))
+
 internal fun includeFullDebianDevelopmentTools(
     requested: Boolean,
     existing: LocalRuntimeMetadata?,

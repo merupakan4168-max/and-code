@@ -520,6 +520,7 @@
     <string name="drawer_chat_archived">Discussion archivée</string>
     <string name="drawer_undo">Annuler</string>
     <string name="drawer_rename_failed">Impossible de renommer la discussion</string>
+    <string name="drawer_delete_some_failed">Certaines discussions n’ont pas pu être supprimées</string>
     <string name="drawer_features">Fonctionnalités</string>
     <string name="drawer_plan_label">Plan gratuit</string>
     <string name="drawer_user_email_placeholder">user@example.com</string>
@@ -845,6 +846,8 @@
     <string name="cd_folder">Dossier</string>
     <string name="cd_expand_dropdown">Développer le menu</string>
     <string name="cd_expand_collapse">Développer ou réduire</string>
+    <string name="state_expanded">Développé</string>
+    <string name="state_collapsed">Réduit</string>
     <string name="cd_search">Rechercher</string>
     <string name="cd_app_logo">AndCode</string>
     <string name="cd_permission">Autorisation</string>
@@ -1066,6 +1069,19 @@
     <string name="diagnostics_max">Maximum</string>
     <string name="diagnostics_section_storage">Stockage</string>
     <string name="diagnostics_available">Disponible</string>
+    <string name="diagnostics_storage_environment">Environnements Linux</string>
+    <string name="diagnostics_storage_workspace">Espace de travail</string>
+    <string name="diagnostics_storage_cache">Cache des téléchargements</string>
+    <string name="diagnostics_storage_logs">Journaux</string>
+    <string name="diagnostics_storage_temp">Fichiers temporaires</string>
+    <string name="diagnostics_storage_calculating">Calcul en cours…</string>
+    <string name="diagnostics_storage_clear_cache">Vider le cache des téléchargements</string>
+    <string name="diagnostics_storage_clear_cache_title">Vider le cache des téléchargements ?</string>
+    <string name="diagnostics_storage_clear_cache_body">Cela supprime %1$s de téléchargements d’installation enregistrés. Ils seront de nouveau téléchargés lors de la prochaine installation ou reconstruction d’un environnement. Vos conversations, votre espace de travail et vos environnements Linux restent inchangés.</string>
+    <string name="diagnostics_storage_clear_cache_confirm">Vider</string>
+    <string name="diagnostics_storage_cache_cleared">Cache des téléchargements vidé</string>
+    <string name="diagnostics_storage_cache_busy">Une installation est en cours. Réessayez quand elle sera terminée.</string>
+    <string name="diagnostics_storage_cache_failed">Impossible de vider le cache des téléchargements</string>
     <string name="diagnostics_copy_button">Copier les diagnostics</string>
 
     <!-- Session detail -->

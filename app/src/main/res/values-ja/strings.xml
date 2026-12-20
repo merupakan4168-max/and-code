@@ -505,6 +505,7 @@
     <string name="drawer_chat_archived">チャットをアーカイブしました</string>
     <string name="drawer_undo">元に戻す</string>
     <string name="drawer_rename_failed">チャット名を変更できませんでした</string>
+    <string name="drawer_delete_some_failed">一部のチャットを削除できませんでした</string>
     <string name="drawer_features">機能</string>
     <string name="drawer_plan_label">無料プラン</string>
     <string name="drawer_user_email_placeholder">user@example.com</string>
@@ -840,6 +841,8 @@
     <string name="cd_folder">フォルダ</string>
     <string name="cd_expand_dropdown">ドロップダウンを展開</string>
     <string name="cd_expand_collapse">展開または折りたたみ</string>
+    <string name="state_expanded">展開中</string>
+    <string name="state_collapsed">折りたたみ中</string>
     <string name="cd_search">検索</string>
     <string name="cd_app_logo">AndCode</string>
     <string name="cd_permission">権限</string>
@@ -1060,6 +1063,19 @@
     <string name="diagnostics_max">最大</string>
     <string name="diagnostics_section_storage">ストレージ</string>
     <string name="diagnostics_available">利用可能</string>
+    <string name="diagnostics_storage_environment">Linux環境</string>
+    <string name="diagnostics_storage_workspace">ワークスペース</string>
+    <string name="diagnostics_storage_cache">ダウンロードキャッシュ</string>
+    <string name="diagnostics_storage_logs">ログ</string>
+    <string name="diagnostics_storage_temp">一時ファイル</string>
+    <string name="diagnostics_storage_calculating">計算中…</string>
+    <string name="diagnostics_storage_clear_cache">ダウンロードキャッシュを消去</string>
+    <string name="diagnostics_storage_clear_cache_title">ダウンロードキャッシュを消去しますか？</string>
+    <string name="diagnostics_storage_clear_cache_body">保存済みのインストール用ダウンロード（%1$s）を削除します。次にランタイムをインストールまたは再構築するときに、もう一度ダウンロードされます。チャット、ワークスペース、Linux環境はそのまま残ります。</string>
+    <string name="diagnostics_storage_clear_cache_confirm">消去</string>
+    <string name="diagnostics_storage_cache_cleared">ダウンロードキャッシュを消去しました</string>
+    <string name="diagnostics_storage_cache_busy">インストール中です。終わってからもう一度お試しください。</string>
+    <string name="diagnostics_storage_cache_failed">ダウンロードキャッシュを消去できませんでした</string>
     <string name="diagnostics_copy_button">診断情報をコピー</string>
 
     <!-- Session detail -->

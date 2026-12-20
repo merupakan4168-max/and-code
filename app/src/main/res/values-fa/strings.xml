@@ -499,6 +499,7 @@
     <string name="drawer_chat_archived">گفتگو بایگانی شد</string>
     <string name="drawer_undo">واگرد</string>
     <string name="drawer_rename_failed">تغییر نام گفتگو نشد</string>
+    <string name="drawer_delete_some_failed">برخی گفتگوها حذف نشدند</string>
     <string name="drawer_features">ویژگی‌ها</string>
     <string name="drawer_plan_label">طرح رایگان</string>
     <string name="drawer_user_email_placeholder">user@example.com</string>
@@ -839,6 +840,8 @@
     <string name="cd_folder">پوشه</string>
     <string name="cd_expand_dropdown">باز کردن منوی کشویی</string>
     <string name="cd_expand_collapse">باز یا جمع کردن</string>
+    <string name="state_expanded">باز</string>
+    <string name="state_collapsed">بسته</string>
     <string name="cd_search">جستجو</string>
     <string name="cd_app_logo">AndCode</string>
     <string name="cd_permission">مجوز</string>
@@ -1059,6 +1062,19 @@
     <string name="diagnostics_max">حداکثر</string>
     <string name="diagnostics_section_storage">حافظه ذخیره‌سازی</string>
     <string name="diagnostics_available">در دسترس</string>
+    <string name="diagnostics_storage_environment">محیط‌های Linux</string>
+    <string name="diagnostics_storage_workspace">فضای کاری</string>
+    <string name="diagnostics_storage_cache">حافظهٔ پنهان دانلودها</string>
+    <string name="diagnostics_storage_logs">گزارش‌ها</string>
+    <string name="diagnostics_storage_temp">فایل‌های موقت</string>
+    <string name="diagnostics_storage_calculating">در حال محاسبه…</string>
+    <string name="diagnostics_storage_clear_cache">پاک کردن حافظهٔ موقت دانلودها</string>
+    <string name="diagnostics_storage_clear_cache_title">حافظهٔ موقت دانلودها پاک شود؟</string>
+    <string name="diagnostics_storage_clear_cache_body">این کار %1$s از دانلودهای ذخیره‌شدهٔ نصب را حذف می‌کند. دفعهٔ بعد که محیط اجرا نصب یا بازسازی شود، دوباره دانلود می‌شوند. گفتگوها، فضای کاری و محیط‌های Linux شما تغییری نمی‌کنند.</string>
+    <string name="diagnostics_storage_clear_cache_confirm">پاک کردن</string>
+    <string name="diagnostics_storage_cache_cleared">حافظهٔ موقت دانلودها پاک شد</string>
+    <string name="diagnostics_storage_cache_busy">نصبی در حال اجراست. پس از پایان آن دوباره امتحان کنید.</string>
+    <string name="diagnostics_storage_cache_failed">پاک کردن حافظهٔ موقت دانلودها ممکن نشد</string>
     <string name="diagnostics_copy_button">کپی تشخیص‌ها</string>
 
     <!-- Session detail -->

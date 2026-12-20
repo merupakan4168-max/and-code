@@ -528,6 +528,7 @@
     <string name="drawer_chat_archived">Чат архивирован</string>
     <string name="drawer_undo">Отменить</string>
     <string name="drawer_rename_failed">Не удалось переименовать чат</string>
+    <string name="drawer_delete_some_failed">Не удалось удалить некоторые чаты</string>
     <string name="drawer_features">Функции</string>
     <string name="drawer_plan_label">Бесплатный план</string>
     <string name="drawer_user_email_placeholder">user@example.com</string>
@@ -854,6 +855,8 @@
     <string name="cd_folder">Папка</string>
     <string name="cd_expand_dropdown">Раскрыть список</string>
     <string name="cd_expand_collapse">Развернуть или свернуть</string>
+    <string name="state_expanded">Развёрнуто</string>
+    <string name="state_collapsed">Свёрнуто</string>
     <string name="cd_search">Поиск</string>
     <string name="cd_app_logo">AndCode</string>
     <string name="cd_permission">Разрешение</string>
@@ -1075,6 +1078,19 @@
     <string name="diagnostics_max">Максимум</string>
     <string name="diagnostics_section_storage">Хранилище</string>
     <string name="diagnostics_available">Доступно</string>
+    <string name="diagnostics_storage_environment">Среды Linux</string>
+    <string name="diagnostics_storage_workspace">Рабочая область</string>
+    <string name="diagnostics_storage_cache">Кэш загрузок</string>
+    <string name="diagnostics_storage_logs">Журналы</string>
+    <string name="diagnostics_storage_temp">Временные файлы</string>
+    <string name="diagnostics_storage_calculating">Подсчёт…</string>
+    <string name="diagnostics_storage_clear_cache">Очистить кэш загрузок</string>
+    <string name="diagnostics_storage_clear_cache_title">Очистить кэш загрузок?</string>
+    <string name="diagnostics_storage_clear_cache_body">Будет удалено %1$s сохранённых загрузок для установки. Они будут загружены снова при следующей установке или пересборке среды. Чаты, рабочая папка и среды Linux не изменятся.</string>
+    <string name="diagnostics_storage_clear_cache_confirm">Очистить</string>
+    <string name="diagnostics_storage_cache_cleared">Кэш загрузок очищен</string>
+    <string name="diagnostics_storage_cache_busy">Идёт установка. Повторите попытку, когда она завершится.</string>
+    <string name="diagnostics_storage_cache_failed">Не удалось очистить кэш загрузок</string>
     <string name="diagnostics_copy_button">Копировать диагностику</string>
 
     <!-- Session detail -->

@@ -499,6 +499,7 @@
     <string name="drawer_chat_archived">Chat archived</string>
     <string name="drawer_undo">Undo</string>
     <string name="drawer_rename_failed">Couldn\'t rename the chat</string>
+    <string name="drawer_delete_some_failed">Some chats couldn\'t be deleted</string>
     <string name="drawer_features">Features</string>
     <string name="drawer_plan_label">Free plan</string>
     <string name="drawer_user_email_placeholder">user@example.com</string>
@@ -841,6 +842,8 @@
     <string name="cd_folder">Folder</string>
     <string name="cd_expand_dropdown">Expand dropdown</string>
     <string name="cd_expand_collapse">Expand or collapse</string>
+    <string name="state_expanded">Expanded</string>
+    <string name="state_collapsed">Collapsed</string>
     <string name="cd_search">Search</string>
     <string name="cd_app_logo">AndCode</string>
     <string name="cd_permission">Permission</string>
@@ -1062,6 +1065,19 @@
     <string name="diagnostics_max">Max</string>
     <string name="diagnostics_section_storage">Storage</string>
     <string name="diagnostics_available">Available</string>
+    <string name="diagnostics_storage_environment">Linux environments</string>
+    <string name="diagnostics_storage_workspace">Workspace</string>
+    <string name="diagnostics_storage_cache">Download cache</string>
+    <string name="diagnostics_storage_logs">Logs</string>
+    <string name="diagnostics_storage_temp">Temporary files</string>
+    <string name="diagnostics_storage_calculating">Calculating…</string>
+    <string name="diagnostics_storage_clear_cache">Clear download cache</string>
+    <string name="diagnostics_storage_clear_cache_title">Clear the download cache?</string>
+    <string name="diagnostics_storage_clear_cache_body">This removes %1$s of saved install downloads. They are downloaded again the next time a runtime is installed or rebuilt. Your chats, workspace and Linux environments stay as they are.</string>
+    <string name="diagnostics_storage_clear_cache_confirm">Clear</string>
+    <string name="diagnostics_storage_cache_cleared">Download cache cleared</string>
+    <string name="diagnostics_storage_cache_busy">An install is running. Try again when it finishes.</string>
+    <string name="diagnostics_storage_cache_failed">Couldn\'t clear the download cache</string>
     <string name="diagnostics_copy_button">Copy Diagnostics</string>
 
     <!-- Session detail -->

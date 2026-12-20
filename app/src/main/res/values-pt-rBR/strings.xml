@@ -520,6 +520,7 @@
     <string name="drawer_chat_archived">Chat arquivado</string>
     <string name="drawer_undo">Desfazer</string>
     <string name="drawer_rename_failed">Não foi possível renomear o chat</string>
+    <string name="drawer_delete_some_failed">Não foi possível excluir alguns chats</string>
     <string name="drawer_features">Recursos</string>
     <string name="drawer_plan_label">Plano gratuito</string>
     <string name="drawer_user_email_placeholder">user@example.com</string>
@@ -845,6 +846,8 @@
     <string name="cd_folder">Pasta</string>
     <string name="cd_expand_dropdown">Expandir menu suspenso</string>
     <string name="cd_expand_collapse">Expandir ou recolher</string>
+    <string name="state_expanded">Expandido</string>
+    <string name="state_collapsed">Recolhido</string>
     <string name="cd_search">Pesquisar</string>
     <string name="cd_app_logo">AndCode</string>
     <string name="cd_permission">Permissão</string>
@@ -1066,6 +1069,19 @@
     <string name="diagnostics_max">Máximo</string>
     <string name="diagnostics_section_storage">Armazenamento</string>
     <string name="diagnostics_available">Disponível</string>
+    <string name="diagnostics_storage_environment">Ambientes Linux</string>
+    <string name="diagnostics_storage_workspace">Espaço de trabalho</string>
+    <string name="diagnostics_storage_cache">Cache de downloads</string>
+    <string name="diagnostics_storage_logs">Logs</string>
+    <string name="diagnostics_storage_temp">Arquivos temporários</string>
+    <string name="diagnostics_storage_calculating">Calculando…</string>
+    <string name="diagnostics_storage_clear_cache">Limpar cache de downloads</string>
+    <string name="diagnostics_storage_clear_cache_title">Limpar o cache de downloads?</string>
+    <string name="diagnostics_storage_clear_cache_body">Isso remove %1$s de downloads de instalação salvos. Eles serão baixados novamente na próxima vez que um ambiente for instalado ou reconstruído. Seus chats, o espaço de trabalho e os ambientes Linux continuam como estão.</string>
+    <string name="diagnostics_storage_clear_cache_confirm">Limpar</string>
+    <string name="diagnostics_storage_cache_cleared">Cache de downloads limpo</string>
+    <string name="diagnostics_storage_cache_busy">Há uma instalação em andamento. Tente novamente quando ela terminar.</string>
+    <string name="diagnostics_storage_cache_failed">Não foi possível limpar o cache de downloads</string>
     <string name="diagnostics_copy_button">Copiar diagnóstico</string>
 
     <!-- Session detail -->

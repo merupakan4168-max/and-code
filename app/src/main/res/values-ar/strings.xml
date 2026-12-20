@@ -544,6 +544,7 @@
     <string name="drawer_chat_archived">تمت أرشفة الدردشة</string>
     <string name="drawer_undo">تراجع</string>
     <string name="drawer_rename_failed">تعذّرت إعادة تسمية الدردشة</string>
+    <string name="drawer_delete_some_failed">تعذّر حذف بعض الدردشات</string>
     <string name="drawer_features">الميزات</string>
     <string name="drawer_plan_label">الخطة المجانية</string>
     <string name="drawer_user_email_placeholder">user@example.com</string>
@@ -872,6 +873,8 @@
     <string name="cd_folder">مجلد</string>
     <string name="cd_expand_dropdown">توسيع القائمة المنسدلة</string>
     <string name="cd_expand_collapse">توسيع أو طي</string>
+    <string name="state_expanded">موسّع</string>
+    <string name="state_collapsed">مطويّ</string>
     <string name="cd_search">بحث</string>
     <string name="cd_app_logo">AndCode</string>
     <string name="cd_permission">إذن</string>
@@ -1093,6 +1096,19 @@
     <string name="diagnostics_max">الحد الأقصى</string>
     <string name="diagnostics_section_storage">التخزين</string>
     <string name="diagnostics_available">متاح</string>
+    <string name="diagnostics_storage_environment">بيئات Linux</string>
+    <string name="diagnostics_storage_workspace">مساحة العمل</string>
+    <string name="diagnostics_storage_cache">ذاكرة التنزيلات المؤقتة</string>
+    <string name="diagnostics_storage_logs">السجلات</string>
+    <string name="diagnostics_storage_temp">الملفات المؤقتة</string>
+    <string name="diagnostics_storage_calculating">جارٍ الحساب…</string>
+    <string name="diagnostics_storage_clear_cache">مسح ذاكرة التنزيلات المؤقتة</string>
+    <string name="diagnostics_storage_clear_cache_title">هل تريد مسح ذاكرة التنزيلات المؤقتة؟</string>
+    <string name="diagnostics_storage_clear_cache_body">سيؤدي هذا إلى حذف %1$s من تنزيلات التثبيت المحفوظة. سيتم تنزيلها مرة أخرى عند تثبيت بيئة التشغيل أو إعادة إنشائها في المرة القادمة. تبقى محادثاتك ومساحة العمل وبيئات Linux كما هي.</string>
+    <string name="diagnostics_storage_clear_cache_confirm">مسح</string>
+    <string name="diagnostics_storage_cache_cleared">تم مسح ذاكرة التنزيلات المؤقتة</string>
+    <string name="diagnostics_storage_cache_busy">يجري تثبيت الآن. حاول مرة أخرى عند انتهائه.</string>
+    <string name="diagnostics_storage_cache_failed">تعذّر مسح ذاكرة التنزيلات المؤقتة</string>
     <string name="diagnostics_copy_button">نسخ التشخيص</string>
 
     <!-- Session detail -->

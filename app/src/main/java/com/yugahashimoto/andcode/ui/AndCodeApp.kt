@@ -89,6 +89,7 @@ import com.yugahashimoto.andcode.data.browser.GuestBrowserLastUrl
 import com.yugahashimoto.andcode.data.repository.RuntimeSessionRef
 import com.yugahashimoto.andcode.data.settings.DraftRepository
 import com.yugahashimoto.andcode.data.settings.SessionContinuityRepository
+import com.yugahashimoto.andcode.data.settings.SessionEffortRepository
 import com.yugahashimoto.andcode.feature.actions.ProjectActionsOverlay
 import com.yugahashimoto.andcode.feature.actions.ProjectActionsViewModel
 import com.yugahashimoto.andcode.feature.activity.ActivityViewModel
@@ -267,6 +268,7 @@ fun AndCodeApp(
     // A chat that moves to another agent mid-session hands its transcript to the target runtime's
     // single chat view model through this one-shot seed, which is applied by [ChatViewModel.continueFrom].
     var pendingContinuation by remember { mutableStateOf<PendingContinuation?>(null) }
+    val effortStore = remember { SessionEffortRepository(context.applicationContext) }
     val continuityStore = remember { SessionContinuityRepository(context.applicationContext) }
     var selectedWorkspace by remember { mutableStateOf<WorkspaceRef?>(null) }
     var notificationsEnabled by remember { mutableStateOf(true) }
@@ -406,6 +408,7 @@ fun AndCodeApp(
                         eventFlow = app.activityRepository.events.forRuntime(chatRuntimeId),
                         shouldAutoAccept = { app.preferences.state.value.autoAcceptPermissions },
                         pendingPermissions = { id -> app.activityRepository.state.value.permissionsFor(chatRuntimeId, id) },
+                        effortStore = effortStore,
                         onPermissionResolved = app.activityRepository::resolvePermission,
                         onQuestionResolved = app.notifications::cancelQuestion,
                         onSessionCreated = app.catalogRepository::refreshSessionsOnly,
@@ -425,7 +428,12 @@ fun AndCodeApp(
                                 catalog = app.catalogRepository.state.value,
                                 selectedRuntimeId = app.runtimeRegistry.selected.value?.id,
                                 preferences = app.preferences.state.value,
-                            )
+                            )?.let { catalogue ->
+                                catalogue.copy(
+                                    providers = settingsViewModel.chatProviders(catalogue.runtimeId, catalogue.providers),
+                                    disconnectedProviderIds = settingsViewModel.disconnectedProviderIds(catalogue.runtimeId),
+                                )
+                            }
                         },
                         // A chat opened while its run is still in flight must look running, or the
                         // next send is treated as idle and interrupts (kills) that run.
@@ -950,12 +958,10 @@ fun AndCodeApp(
         }
     }
 
-    LaunchedEffect(
-        preferences.providerId,
-        preferences.modelId,
-        preferences.agentId,
-        settingsState.providers,
-        settingsState.agents,
+    fun configureChatModel(
+        providerId: String?,
+        modelId: String?,
+        fromPreferences: Boolean,
     ) {
         // Provider, model and agent are all remembered globally, so a selection made against one
         // runtime survives a switch to another that has never heard of it. Forwarding one is not a
@@ -964,17 +970,31 @@ fun AndCodeApp(
         // runtime fall back to its own default.
         val model =
             settingsState.providers
-                .firstOrNull { it.id == preferences.providerId }
-                ?.models?.get(preferences.modelId)
+                .firstOrNull { it.id == providerId }
+                ?.models?.get(modelId)
         chatViewModel.selectConfiguration(
-            preferences.providerId?.takeIf { model != null },
-            preferences.modelId?.takeIf { model != null },
+            providerId?.takeIf { model != null },
+            modelId?.takeIf { model != null },
             preferences.agentId?.takeIf { id -> settingsState.agents.any { it.name == id } },
             model?.limit?.context ?: 0L,
             fastServiceTier = model?.codexFastServiceTier,
             fastByDefault = model?.codexFastByDefault == true,
             fastDescription = model?.codexFastDescription,
+            fromPreferences = fromPreferences,
         )
+    }
+
+    LaunchedEffect(
+        chatViewModel,
+        runtimeCatalogState.runtime?.id,
+        preferences.providerId,
+        preferences.modelId,
+        preferences.agentId,
+        settingsState.providers,
+        settingsState.agents,
+    ) {
+        if (runtimeCatalogState.runtime?.id != chatRuntimeId) return@LaunchedEffect
+        configureChatModel(preferences.providerId, preferences.modelId, fromPreferences = true)
     }
 
     // The transcript's model can be older than the runtime's catalogue (the provider removed it).
@@ -984,6 +1004,7 @@ fun AndCodeApp(
         runtimeCatalogState.runtime?.id,
         runtimeCatalogState.isRefreshing,
         runtimeCatalogState.providers,
+        settingsState.providers,
         chatState.selectedProviderId,
         chatState.selectedModelId,
     ) {
@@ -1112,14 +1133,20 @@ fun AndCodeApp(
                     result == SnackbarResult.ActionPerformed
                 },
                 commit = { id, kind ->
-                    val targets = app.runtimeRegistry.targets.value
+                    val allTargets = app.runtimeRegistry.targets.value
+                    // Route deletes and archives to the chat's owner when known; see deletionTargets (#811).
+                    val owners = app.catalogRepository.allSessions.value.associate { it.session.id to it.runtimeId }
+                    val targets = deletionTargets(id, owners, allTargets) { it.id }
                     val results =
                         coroutineScope {
                             targets.map { target ->
                                 async {
                                     runCatching {
                                         when (kind) {
-                                            RemovalKind.DELETE -> target.deleteSession(id)
+                                            RemovalKind.DELETE ->
+                                                target.deleteSession(id).also { deleted ->
+                                                    if (deleted) effortStore.clear(target.id, id)
+                                                }
                                             RemovalKind.ARCHIVE -> {
                                                 target.archiveSession(id)
                                                 true
@@ -1131,7 +1158,7 @@ fun AndCodeApp(
                         }
                     removalFailure(kind, results)?.let { throw it }
                     if (kind == RemovalKind.DELETE) {
-                        targets.forEach { target -> continuityStore.clear(target.id, id) }
+                        allTargets.forEach { target -> continuityStore.clear(target.id, id) }
                     }
                     app.messageSearch.forget(id)
                     app.catalogRepository.refreshSessionsOnly()
@@ -1409,41 +1436,41 @@ fun AndCodeApp(
                             onBatchDelete = { sessionIds ->
                                 voiceScope.launch {
                                     val targets = app.runtimeRegistry.targets.value
-                                    val deletions =
-                                        coroutineScope {
-                                            sessionIds.flatMap { id ->
-                                                targets.map { target ->
-                                                    async { id to runCatching { target.deleteSession(id) } }
-                                                }
-                                            }.awaitAll()
+                                    val owners =
+                                        app.catalogRepository.allSessions.value.associate { it.session.id to it.runtimeId }
+                                    // Owners only, one chat at a time per runtime (#811): a batch used to
+                                    // start a fallback OpenCode server per chat at once and fail silently.
+                                    val deleted =
+                                        deleteOnOwners(sessionIds, owners, targets, { it.id }) { target, id ->
+                                            target.deleteSession(id).also { if (it) effortStore.clear(target.id, id) }
                                         }
-                                    deletions
-                                        .filter { (_, result) -> result.getOrNull() == true }
-                                        .map { (id, _) -> id }
-                                        .toSet()
-                                        .forEach { id ->
-                                            targets.forEach { target -> continuityStore.clear(target.id, id) }
-                                        }
-                                    sessionIds.forEach(app.messageSearch::forget)
+                                    deleted.forEach { id ->
+                                        targets.forEach { target -> continuityStore.clear(target.id, id) }
+                                        app.messageSearch.forget(id)
+                                    }
                                     app.catalogRepository.refreshSessionsOnly()
-                                    app.preferences.setSessionsPinned(sessionIds, false)
-                                    app.preferences.forgetRestoredSessions(sessionIds)
+                                    // Only chats that are really gone lose their pin and restore time.
+                                    app.preferences.setSessionsPinned(deleted, false)
+                                    app.preferences.forgetRestoredSessions(deleted)
+                                    if (deleted.size < sessionIds.size) {
+                                        snackbarHostState.showSnackbar(context.getString(R.string.drawer_delete_some_failed))
+                                    }
                                 }
                             },
                             onBatchArchive = { sessionIds ->
                                 voiceScope.launch {
                                     val targets = app.runtimeRegistry.targets.value
-                                    coroutineScope {
-                                        sessionIds.flatMap { id ->
-                                            targets.map { target ->
-                                                async { runCatching { target.archiveSession(id) } }
-                                            }
-                                        }.awaitAll()
-                                    }
-                                    sessionIds.forEach(app.messageSearch::forget)
+                                    val owners =
+                                        app.catalogRepository.allSessions.value.associate { it.session.id to it.runtimeId }
+                                    val archived =
+                                        runOnOwners(sessionIds, owners, targets, { it.id }) { target, id ->
+                                            target.archiveSession(id)
+                                            true
+                                        }
+                                    archived.forEach(app.messageSearch::forget)
                                     app.catalogRepository.refreshSessionsOnly()
-                                    app.preferences.setSessionsPinned(sessionIds, false)
-                                    app.preferences.forgetRestoredSessions(sessionIds)
+                                    app.preferences.setSessionsPinned(archived, false)
+                                    app.preferences.forgetRestoredSessions(archived)
                                 }
                             },
                             collapsedSections = collapsedSections,
@@ -1825,11 +1852,20 @@ fun AndCodeApp(
                                     val codexSelected = selectedRuntime?.agent == com.yugahashimoto.andcode.runtime.LocalAgent.CODEX
                                     navController.navigate(if (codexSelected) ROUTE_SETTINGS_AGENT_CODEX else ROUTE_SETTINGS_PROVIDERS)
                                 },
-                                onSelectModel = settingsViewModel::selectModel,
+                                onSelectModel = { providerId, modelId ->
+                                    configureChatModel(providerId, modelId, fromPreferences = false)
+                                    settingsViewModel.selectModel(providerId, modelId)
+                                },
                                 onSelectAgent = settingsViewModel::selectAgent,
                                 onRefreshAgents = app.catalogRepository::refreshAgents,
                                 selectedVariant = chatState.selectedVariant,
-                                onSelectVariant = chatViewModel::selectVariant,
+                                onSelectVariant = { variant ->
+                                    chatViewModel.selectVariant(
+                                        variant,
+                                        chatState.selectedProviderId ?: fallbackProviderId,
+                                        chatState.selectedModelId ?: fallbackModelId,
+                                    )
+                                },
                                 onToggleFastMode = chatViewModel::setFastMode,
                                 onAttach = { attachmentLauncher.launch("*/*") },
                                 onRemoveAttachment = chatViewModel::removeAttachment,
@@ -2203,6 +2239,7 @@ fun AndCodeApp(
                                                     val ids = chats.mapTo(HashSet()) { it.session.id }
                                                     chats.forEach { chat ->
                                                         continuityStore.clear(chat.runtimeId, chat.session.id)
+                                                        effortStore.clear(chat.runtimeId, chat.session.id)
                                                     }
                                                     ids.forEach(app.messageSearch::forget)
                                                     app.preferences.setSessionsPinned(ids, false)
