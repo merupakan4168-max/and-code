@@ -463,6 +463,8 @@
     <string name="speech_error_unknown">未知错误（%1$d）</string>
     <string name="speech_error_no_result">没有识别结果</string>
     <string name="speech_error_start">启动错误：%1$s</string>
+    <string name="speech_error_no_response">语音识别服务（%1$s）没有开始聆听。请在 Android 设置中检查所选的语音识别服务。</string>
+    <string name="speech_error_no_response_default">语音识别服务没有开始聆听。请确认已安装语音识别服务，并在 Android 设置中选中它。</string>
 
     <string name="notification_runtime_not_installed">本地运行时未安装</string>
     <string name="notification_runtime_setting_up">正在设置本地 OpenCode</string>
@@ -777,6 +779,8 @@
     <string name="mcp_save_server">保存</string>
     <string name="mcp_headers_hint">请求头（每行一个，名称: 值）</string>
     <string name="mcp_invalid_header">每个请求头都需要名称和值，例如 Authorization: Bearer abc123。请检查这一行：%1$s</string>
+    <string name="mcp_environment_hint">环境变量（每行一个，名称=值）</string>
+    <string name="mcp_invalid_environment">每个变量都需要名称，例如 API_KEY=abc123。请检查这一行：%1$s</string>
     <string name="mcp_remove_confirm_title">删除 %1$s？</string>
     <string name="mcp_remove_confirm_body">AndCode 会将其从 OpenCode 的设置中删除，重启后也不会恢复。</string>
     <string name="mcp_settings_row">MCP 服务器</string>
@@ -788,6 +792,17 @@
     <string name="server_info_tab_commands">命令</string>
     <string name="server_info_tab_skills">技能</string>
     <string name="server_info_edit_config">编辑配置</string>
+    <string name="server_info_import_config">导入</string>
+    <string name="server_info_import_title">导入配置</string>
+    <string name="server_info_import_hint">粘贴 opencode.json 或 opencode.jsonc，可以包含注释。</string>
+    <string name="server_info_import_review">检查</string>
+    <string name="server_info_import_confirm_title">导入此配置吗？</string>
+    <string name="server_info_import_apply">导入</string>
+    <string name="server_info_import_nothing">此配置中没有可导入的内容。提供商和模型设置以及 AndCode 自带的 MCP 服务器保持不变。</string>
+    <string name="server_info_import_adds">合并：%1$s</string>
+    <string name="server_info_import_replaced">已有设置，将被替换：%1$s</string>
+    <string name="server_info_import_skipped">在 AndCode 中保持不变：%1$s</string>
+    <string name="server_info_import_invalid">这不是有效的配置：%1$s</string>
     <string name="server_info_no_providers">没有已配置的提供商</string>
     <string name="server_info_no_commands">没有自定义命令</string>
     <string name="server_info_no_skills">没有可用的技能</string>
