@@ -1675,7 +1675,7 @@ class ChatViewModel(
                 selectedProviderId = saved?.providerId ?: it.selectedProviderId,
                 selectedModelId = saved?.modelId ?: it.selectedModelId,
                 effort = saved,
-                sessionTitle = title,
+                sessionTitle = stripThinkTagsFromTitle(title),
                 parentSession = parent,
                 isReadOnly = readOnly,
                 inlineSubagentCallId = null,
@@ -2691,7 +2691,7 @@ class ChatViewModel(
             _uiState.update {
                 it.copy(
                     sessionId = session.id,
-                    sessionTitle = session.title.ifBlank { it.sessionTitle },
+                    sessionTitle = stripThinkTagsFromTitle(session.title).ifBlank { it.sessionTitle },
                     sessionDirectory = session.directory?.takeIf { dir -> dir.isNotBlank() } ?: it.selectedWorkspacePath,
                 )
             }
@@ -3586,8 +3586,9 @@ class ChatViewModel(
     ) {
         runCatching { currentBackend.session(targetSessionId).title }
             .onSuccess { title ->
-                if (_uiState.value.sessionId == targetSessionId && title.isNotBlank() && title != _uiState.value.sessionTitle) {
-                    _uiState.update { it.copy(sessionTitle = title) }
+                val cleanTitle = stripThinkTagsFromTitle(title)
+                if (_uiState.value.sessionId == targetSessionId && cleanTitle.isNotBlank() && cleanTitle != _uiState.value.sessionTitle) {
+                    _uiState.update { it.copy(sessionTitle = cleanTitle) }
                     // Local runtimes like Claude Code derive the stand-in title from the
                     // first prompt inside sendMessage, after the createSession refresh
                     // above already populated the drawer with the default name.
@@ -4430,11 +4431,12 @@ class ChatViewModel(
 
     private fun handleSessionUpdated(event: OpenCodeEvent.SessionUpdated) {
         rememberSessionParent(event.session.id, event.session.parentId)
+        val title = stripThinkTagsFromTitle(event.session.title)
         if (event.session.id == _uiState.value.sessionId &&
-            event.session.title.isNotBlank() &&
-            event.session.title != _uiState.value.sessionTitle
+            title.isNotBlank() &&
+            title != _uiState.value.sessionTitle
         ) {
-            _uiState.update { it.copy(sessionTitle = event.session.title) }
+            _uiState.update { it.copy(sessionTitle = title) }
             onSessionCreated()
         }
     }
@@ -4676,11 +4678,20 @@ class ChatViewModel(
         chatPart: ChatPart,
     ): Boolean {
         var applied = false
+        val replacements = splitChatPart(chatPart)
         _uiState.update { state ->
             val index = state.messages.indexOfFirst { it.id == messageId }
             val message = state.messages.getOrNull(index)?.takeUnless { it.isStreaming } ?: return@update state
             val partIndex = message.parts.indexOfFirst { it.id == partId }
-            val parts = message.parts.toMutableList().apply { if (partIndex >= 0) this[partIndex] = chatPart else add(chatPart) }
+            val parts =
+                message.parts.toMutableList().apply {
+                    if (partIndex >= 0) {
+                        removeAt(partIndex)
+                        addAll(partIndex, replacements)
+                    } else {
+                        addAll(replacements)
+                    }
+                }
             applied = true
             state.copy(messages = state.messages.toMutableList().apply { this[index] = message.copy(parts = parts) })
         }
@@ -4724,6 +4735,11 @@ class ChatViewModel(
         messageId: String,
         parts: List<ChatPart>,
     ) {
+        // Gateways such as crowllm forward `...` inline in the reply text. Split it for
+        // display only: streamedParts keeps the raw string so later deltas and snapshots keep
+        // accumulating the same text.
+        val displayParts =
+            parts.flatMap { splitChatPart(it, holdPartialTag = true, unclosedAsText = false) }
         _uiState.update { state ->
             // Some remote runs first announce themselves with output, without a busy event.
             // The last user bubble still belongs to the previous turn in that case.
@@ -4735,7 +4751,7 @@ class ChatViewModel(
                     state.messages.toMutableList().apply {
                         this[index] =
                             existing.copy(
-                                parts = parts,
+                                parts = displayParts,
                                 isStreaming = !existing.isUser,
                             )
                     }
@@ -4748,7 +4764,7 @@ class ChatViewModel(
                 )
             }
 
-            val incomingText = parts.filterIsInstance<ChatPart.Text>().joinToString("") { it.text }
+            val incomingText = displayParts.filterIsInstance<ChatPart.Text>().joinToString("") { it.text }
             // An echo of the sender's prompt arrives with its workspace path notes still in it,
             // and the first prompt after an agent switch also carries the handoff context block;
             // the bubble on screen shows the sender's words only.
@@ -4768,7 +4784,7 @@ class ChatViewModel(
                         ChatMessage(
                             id = messageId,
                             isUser = false,
-                            parts = parts,
+                            parts = displayParts,
                             isStreaming = true,
                         ),
                 isRunning = true,
@@ -4790,7 +4806,10 @@ class ChatViewModel(
         // named chip below. Matching is by file name, so a runtime that renames the file part
         // can leave a duplicate chip next to the part it renamed.
         var referencedPaths = emptyList<String>()
-        val mappedParts = message.parts.mapNotNull { it.toChatPart(message.info.id) }
+        val mappedParts =
+            message.parts
+                .mapNotNull { it.toChatPart(message.info.id) }
+                .let { mapped -> if (isUser) mapped else mapped.flatMap { splitChatPart(it) } }
         val parts =
             if (isUser) {
                 mappedParts
