@@ -59,12 +59,14 @@ class LocalRuntimeProcessLauncherTest {
         // Off by default (Wi-Fi), so OpenCode still refreshes its model catalog.
         assertFalse(environment.containsKey("OPENCODE_DISABLE_MODELS_FETCH"))
         assertFalse(environment.containsKey("OPENCODE_DISABLE_LSP_DOWNLOAD"))
-        // The second path is the selected system-prompt preset. Only the path is fixed here, at
-        // launch; OpenCode re-reads the file's content per turn, which is what lets a preset switch
-        // take effect without a restart - see applyOpenCodeSystemPrompt.
+        // The second path is the selected system-prompt preset and the third is the always-on
+        // reasoning-format rule. Only the paths are fixed here, at launch; OpenCode re-reads the
+        // files' content per turn, which is what lets a preset switch take effect without a
+        // restart - see applyOpenCodeSystemPrompt.
         assertEquals(
             "{\"instructions\":[\"/root/.config/opencode/and-code-context.md\"," +
-                "\"/root/.config/opencode/and-code-system-prompt.md\"]}",
+                "\"/root/.config/opencode/and-code-system-prompt.md\"," +
+                "\"/root/.config/opencode/and-code-reasoning-format.md\"]}",
             environment["OPENCODE_CONFIG_CONTENT"],
         )
     }

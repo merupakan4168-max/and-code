@@ -355,9 +355,11 @@ internal fun localRuntimeEnvironment(
     }
 
 /**
- * The instruction files OpenCode is launched with: the AndCode environment blurb, and the
- * system-prompt preset the user selected (see [applyOpenCodeSystemPrompt]).
+ * The instruction files OpenCode is launched with: the AndCode environment blurb, the
+ * system-prompt preset the user selected, and the always-on reasoning-format rule
+ * (see [applyOpenCodeSystemPrompt]).
  */
 private const val AND_CODE_OPENCODE_CONFIG_CONTENT =
     "{\"instructions\":[\"/root/.config/opencode/and-code-context.md\"," +
-        "\"/root/.config/opencode/and-code-system-prompt.md\"]}"
+        "\"/root/.config/opencode/and-code-system-prompt.md\"," +
+        "\"/root/.config/opencode/and-code-reasoning-format.md\"]}"

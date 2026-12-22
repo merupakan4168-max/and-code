@@ -18,7 +18,25 @@ import java.nio.file.StandardOpenOption
 internal const val OPENCODE_SYSTEM_PROMPT_PATH = "root/.config/opencode/and-code-system-prompt.md"
 
 /**
- * Puts the selected system-prompt preset where OpenCode will read it.
+ * Always-on OpenCode instruction that asks the model to close its inline reasoning tags.
+ *
+ * Some gateways (crowllm, for example) forward DeepSeek-style reasoning with a raw `...`
+ * opening tag but no closing tag, so the whole reply lands inside the reasoning block. Asking the
+ * model for the closing tag in the system prompt keeps reasoning and answer apart at the source;
+ * [com.yugahashimoto.andcode.feature.chat.splitChatPart] still handles closed and unclosed blocks
+ * when the model ignores the instruction.
+ */
+internal const val OPENCODE_REASONING_FORMAT_PATH = "root/.config/opencode/and-code-reasoning-format.md"
+
+private const val REASONING_FORMAT_INSTRUCTION =
+    "## Reasoning format\n\n" +
+        "If you write reasoning inside `\u003cthink>` tags, always close the block with " +
+        "`\u003c/think>` before you write the final answer. Put the final answer after the " +
+        "closing tag. Never leave a `\u003cthink>` tag open.\n"
+
+/**
+ * Puts the selected system-prompt preset where OpenCode will read it, and refreshes the always-on
+ * reasoning-format instruction.
  *
  * OpenCode has no per-message system prompt to pass - the `system` field its message endpoint
  * accepts is recorded on the message and never reaches the model - so the preset travels as an
@@ -54,6 +72,9 @@ internal fun applyOpenCodeSystemPrompt(
     rootfs: File,
     prompt: String?,
 ) {
+    // Written on every call, including when no preset is selected: the reasoning-format rule is
+    // AndCode's own and must stay in place even if the user turns the preset off.
+    writeInstructionFile(rootfs, OPENCODE_REASONING_FORMAT_PATH, REASONING_FORMAT_INSTRUCTION)
     val rootfsCanonical =
         try {
             rootfs.canonicalFile
@@ -61,13 +82,28 @@ internal fun applyOpenCodeSystemPrompt(
             rootfs.absoluteFile
         }
     val target = manageablePathOrNull(rootfsCanonical, File(rootfs, OPENCODE_SYSTEM_PROMPT_PATH)) ?: return
-    try {
-        if (prompt.isNullOrBlank()) {
-            // Removed rather than blanked: an empty file would still be read and announced to the
-            // model as "Instructions from: ...", which is worse than no instruction at all.
-            target.delete()
-            return
+    if (prompt.isNullOrBlank()) {
+        // Removed rather than blanked: an empty file would still be read and announced to the
+        // model as "Instructions from: ...", which is worse than no instruction at all.
+        target.delete()
+        return
+    }
+    writeInstructionFile(rootfs, OPENCODE_SYSTEM_PROMPT_PATH, prompt)
+}
+
+private fun writeInstructionFile(
+    rootfs: File,
+    relativePath: String,
+    content: String,
+) {
+    val rootfsCanonical =
+        try {
+            rootfs.canonicalFile
+        } catch (e: IOException) {
+            rootfs.absoluteFile
         }
+    val target = manageablePathOrNull(rootfsCanonical, File(rootfs, relativePath)) ?: return
+    try {
         target.parentFile?.mkdirs()
         // Created in the target's own directory, so the rename below stays within one filesystem
         // and can be atomic - and with a unique name, so that two writers (the runtime start and
@@ -83,7 +119,7 @@ internal fun applyOpenCodeSystemPrompt(
                     StandardOpenOption.WRITE,
                     StandardOpenOption.TRUNCATE_EXISTING,
                     LinkOption.NOFOLLOW_LINKS,
-                ).use { out -> out.write(prompt.toByteArray()) }
+                ).use { out -> out.write(content.toByteArray()) }
             // REPLACE_EXISTING alongside ATOMIC_MOVE, as LocalProviderCredentialStore does:
             // ATOMIC_MOVE leaves replacement of an existing target provider-defined, and a
             // provider that refuses one would fail every switch after the first.

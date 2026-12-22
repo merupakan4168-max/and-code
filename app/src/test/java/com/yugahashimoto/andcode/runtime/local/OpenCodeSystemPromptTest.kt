@@ -22,6 +22,8 @@ class OpenCodeSystemPromptTest {
 
     private fun promptFile(rootfs: File): File = File(rootfs, OPENCODE_SYSTEM_PROMPT_PATH)
 
+    private fun reasoningFile(rootfs: File): File = File(rootfs, OPENCODE_REASONING_FORMAT_PATH)
+
     @Test
     fun `the selected prompt is written where the instructions config points`() {
         val rootfs = rootfs()
@@ -54,7 +56,31 @@ class OpenCodeSystemPromptTest {
         applyOpenCodeSystemPrompt(rootfs, "Be creative.")
 
         val directory = promptFile(rootfs).parentFile
-        assertEquals(listOf(promptFile(rootfs).name), directory.list()!!.toList())
+        assertEquals(
+            listOf(promptFile(rootfs).name, reasoningFile(rootfs).name).sorted(),
+            directory.list()!!.toList().sorted(),
+        )
+    }
+
+    @Test
+    fun `the reasoning format instruction is written without a preset`() {
+        val rootfs = rootfs()
+
+        applyOpenCodeSystemPrompt(rootfs, null)
+
+        assertTrue(reasoningFile(rootfs).readText().contains("\u003c/think>"))
+        assertTrue(reasoningFile(rootfs).readText().contains("Never leave"))
+    }
+
+    @Test
+    fun `selecting no preset keeps the reasoning format instruction`() {
+        val rootfs = rootfs()
+        applyOpenCodeSystemPrompt(rootfs, "Focus on debugging.")
+
+        applyOpenCodeSystemPrompt(rootfs, null)
+
+        assertFalse(promptFile(rootfs).exists())
+        assertTrue(reasoningFile(rootfs).exists())
     }
 
     /** An empty file would still be announced to the model as "Instructions from: ...". */
