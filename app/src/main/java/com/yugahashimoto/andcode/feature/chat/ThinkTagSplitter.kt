@@ -28,17 +28,23 @@ private const val THINK_CLOSE = "</think>"
 internal fun splitThinkTags(
     text: String,
     holdPartialTag: Boolean = false,
+    unclosedAsText: Boolean = false,
 ): List<ThinkSegment> {
     if (!text.contains('<')) return listOf(ThinkSegment.Text(text))
     val segments = mutableListOf<ThinkSegment>()
     val buffer = StringBuilder()
     var index = 0
     var inThink = false
+    var unclosedRemainder = false
 
     fun emit() {
         if (buffer.isEmpty()) return
         segments +=
-            if (inThink) ThinkSegment.Reasoning(buffer.toString()) else ThinkSegment.Text(buffer.toString())
+            if (inThink && !unclosedRemainder) {
+                ThinkSegment.Reasoning(buffer.toString())
+            } else {
+                ThinkSegment.Text(buffer.toString())
+            }
         buffer.clear()
     }
 
@@ -47,6 +53,7 @@ internal fun splitThinkTags(
         val found = indexOfIgnoreCase(text, tag, index)
         if (found < 0) {
             buffer.append(text, index, text.length)
+            if (inThink && unclosedAsText) unclosedRemainder = true
             index = text.length
             break
         }
@@ -92,10 +99,15 @@ private fun indexOfIgnoreCase(text: String, needle: String, start: Int): Int {
  * inline think tags becomes reasoning parts plus visible text parts, in the order they appeared.
  * Text without tags comes back unchanged, so stored ids and snapshots keep working.
  */
-internal fun splitChatPart(part: ChatPart, holdPartialTag: Boolean = false): List<ChatPart> {
+internal fun splitChatPart(
+    part: ChatPart,
+    holdPartialTag: Boolean = false,
+    unclosedAsText: Boolean = true,
+): List<ChatPart> {
     if (part !is ChatPart.Text) return listOf(part)
-    val segments = splitThinkTags(part.text, holdPartialTag)
-    if (segments.size == 1 && segments.single() is ThinkSegment.Text) return listOf(part)
+    val segments = splitThinkTags(part.text, holdPartialTag, unclosedAsText)
+    val only = segments.singleOrNull()
+    if (only is ThinkSegment.Text && only.text == part.text) return listOf(part)
     val out = mutableListOf<ChatPart>()
     var textCount = 0
     var reasoningCount = 0
@@ -125,7 +137,7 @@ internal fun splitChatPart(part: ChatPart, holdPartialTag: Boolean = false): Lis
 /** Removes inline think tags from a session title handed down by the runtime. */
 internal fun stripThinkTagsFromTitle(title: String): String {
     if (!title.contains('<')) return title
-    val segments = splitThinkTags(title, holdPartialTag = true)
+    val segments = splitThinkTags(title, holdPartialTag = true, unclosedAsText = true)
     val visible = segments.filterIsInstance<ThinkSegment.Text>().joinToString(" ") { it.text }.trim()
     if (visible.isNotEmpty()) return visible
     val reasoning = segments.filterIsInstance<ThinkSegment.Reasoning>().joinToString(" ") { it.text }.trim()

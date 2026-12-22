@@ -22,11 +22,25 @@ class ThinkTagSplitterTest {
     }
 
     @Test
-    fun `unclosed think block keeps the rest as reasoning`() {
-        val parts = splitChatPart(ChatPart.Text("p1", open + "Thinking out loud"))
+    fun `unclosed think block streams as reasoning`() {
+        val parts =
+            splitChatPart(
+                ChatPart.Text("p1", open + "Thinking out loud"),
+                holdPartialTag = true,
+                unclosedAsText = false,
+            )
 
         val reasoning = parts.single() as ChatPart.Reasoning
         assertEquals("Thinking out loud", reasoning.text)
+    }
+
+    @Test
+    fun `settled unclosed think block stays visible as text`() {
+        val parts = splitChatPart(ChatPart.Text("p1", open + "Reasoning and answer"))
+
+        val text = parts.single() as ChatPart.Text
+        assertEquals("p1", text.id)
+        assertEquals("Reasoning and answer", text.text)
     }
 
     @Test

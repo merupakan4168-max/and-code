@@ -4738,7 +4738,8 @@ class ChatViewModel(
         // Gateways such as crowllm forward `...` inline in the reply text. Split it for
         // display only: streamedParts keeps the raw string so later deltas and snapshots keep
         // accumulating the same text.
-        val displayParts = parts.flatMap { splitChatPart(it, holdPartialTag = true) }
+        val displayParts =
+            parts.flatMap { splitChatPart(it, holdPartialTag = true, unclosedAsText = false) }
         _uiState.update { state ->
             // Some remote runs first announce themselves with output, without a busy event.
             // The last user bubble still belongs to the previous turn in that case.
