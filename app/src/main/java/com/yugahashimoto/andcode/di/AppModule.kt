@@ -91,6 +91,7 @@ val appModule =
                 abi = abi,
                 accessCoordinator = get(),
                 userAgentInstructions = { settings.agentInstructions },
+                androidDeviceControlEnabled = { settings.androidDeviceControlEnabled },
             )
         }
 

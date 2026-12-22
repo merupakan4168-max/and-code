@@ -353,6 +353,7 @@ class AndCodeApplication : Application() {
                 abi = abi,
                 accessCoordinator = accessCoordinator,
                 userAgentInstructions = { settings.agentInstructions },
+                androidDeviceControlEnabled = { settings.androidDeviceControlEnabled },
             )
         localRuntimeInstaller = installer
         // Built-in MCP servers are otherwise only re-registered when OpenCode starts, which never

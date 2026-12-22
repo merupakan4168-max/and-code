@@ -28,6 +28,13 @@ class LocalRuntimeInstaller(
      * runtime start without rebuilding the installer.
      */
     private val userAgentInstructions: () -> String = { "" },
+    /**
+     * Whether the Android device-control MCP server should be registered.
+     *
+     * Read at each provisioning, not at construction: the user can turn device control off while
+     * the app is running, and the next runtime start must then stop advertising its 20 tools.
+     */
+    private val androidDeviceControlEnabled: () -> Boolean = { false },
     private val chmod: (File, Int) -> Unit = ::chmodWithAndroidOs,
 ) {
     private val json: Json =
@@ -660,7 +667,13 @@ class LocalRuntimeInstaller(
         provisionBrowserMcp(rootfs)
         provisionScheduleMcp(rootfs)
         provisionSettingsMcp(rootfs)
-        provisionAndroidMcp(rootfs)
+        // Device control is opt-in. Keeping its 20 tools registered while the feature is off adds
+        // their schemas to every prompt (or their names to the Code Mode catalog) for nothing.
+        if (androidDeviceControlEnabled()) {
+            provisionAndroidMcp(rootfs)
+        } else {
+            removeBuiltInMcp(rootfs, ANDROID_MCP_NAME)
+        }
     }
 
     private fun provisionBrowserMcp(rootfs: File) =
@@ -719,8 +732,36 @@ class LocalRuntimeInstaller(
                     .put("type", "local")
                     .put("command", JSONArray(listOf(bin)))
                     .put("enabled", true)
+                    // Explicit rather than left to OpenCode's default: with Code Mode on, these
+                    // tools are reached through `execute`/`search` instead of being sent in full
+                    // with every request. OpenCode 1.x ignores the field; 2.x honours it.
+                    .put("codemode", true)
                     .put("timeout", timeoutMillis)
         }
+
+    /**
+     * Removes a built-in server from each agent's config when its feature is off.
+     *
+     * Both MCP shapes are cleared: the flat `mcp.<name>` used by AndCode and OpenCode 1.x, and
+     * the nested `mcp.servers.<name>` a v2 config may carry after the user migrated it.
+     */
+    private fun removeBuiltInMcp(
+        rootfs: File,
+        name: String,
+    ) {
+        mergeJsonConfig(File(rootfs, "root/.config/opencode/opencode.json")) { root ->
+            root.optJSONObject("mcp")?.let { mcp ->
+                mcp.remove(name)
+                mcp.optJSONObject("servers")?.remove(name)
+            }
+        }
+        mergeJsonConfig(File(rootfs, "root/.claude.json")) { root ->
+            root.optJSONObject("mcpServers")?.remove(name)
+        }
+        mergeJsonConfig(File(rootfs, "root/.gemini/config/mcp_config.json")) { root ->
+            root.optJSONObject("mcpServers")?.remove(name)
+        }
+    }
 
     private fun mergeJsonConfig(
         file: File,
