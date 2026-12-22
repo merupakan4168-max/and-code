@@ -52,8 +52,20 @@ internal fun splitThinkTags(
         val tag = if (inThink) THINK_CLOSE else THINK_OPEN
         val found = indexOfIgnoreCase(text, tag, index)
         if (found < 0) {
+            if (inThink && unclosedAsText) {
+                val split = splitUnclosedThinkBlock(text.substring(index))
+                if (split != null) {
+                    buffer.append(split.first)
+                    emit()
+                    if (split.second.isNotEmpty()) {
+                        segments += ThinkSegment.Text(split.second)
+                    }
+                    index = text.length
+                    break
+                }
+                unclosedRemainder = true
+            }
             buffer.append(text, index, text.length)
-            if (inThink && unclosedAsText) unclosedRemainder = true
             index = text.length
             break
         }
@@ -73,6 +85,72 @@ internal fun splitThinkTags(
         }
     }
     return segments
+}
+
+/**
+ * Splits an unclosed think block when its content has a blank-line boundary after a paragraph
+ * that reads like planning. Gateways that drop the closing tag still usually put the reasoning
+ * first and the final answer after a blank line; the planning phrases keep the split from
+ * firing on an answer that just happens to contain blank lines. Returns null when no confident
+ * boundary exists, so the caller can fall back to showing the whole block as text.
+ */
+private fun splitUnclosedThinkBlock(content: String): Pair<String, String>? {
+    val trimmed = content.trim()
+    if (trimmed.isEmpty()) return null
+    val separators = BLANK_LINE.findAll(trimmed).map { it.range }.toList()
+    if (separators.isEmpty()) return null
+    val paragraphs = mutableListOf<Pair<Int, Int>>()
+    var start = 0
+    for (range in separators) {
+        paragraphs += start to range.first
+        start = range.last + 1
+    }
+    paragraphs += start to trimmed.length
+    for (index in paragraphs.lastIndex - 1 downTo 0) {
+        val paragraph = trimmed.substring(paragraphs[index].first, paragraphs[index].second)
+        if (!looksLikeReasoning(paragraph)) continue
+        val reasoning = trimmed.substring(0, paragraphs[index].second).trim()
+        val answer = trimmed.substring(paragraphs[index + 1].first).trim()
+        if (reasoning.isNotEmpty() && answer.isNotEmpty()) return reasoning to answer
+    }
+    return null
+}
+
+private val BLANK_LINE = Regex("\\n[ \\t]*\\n")
+
+private val REASONING_SIGNALS =
+    listOf(
+        "the user is asking",
+        "the user asks",
+        "the user wants",
+        "the user said",
+        "the user's question",
+        "let me ",
+        "i need to",
+        "i should ",
+        "i will answer",
+        "i'll answer",
+        "we need to",
+        "we should ",
+        "let's ",
+        "now let me",
+        "now i'll",
+        "this is a general",
+        "the question is",
+        "the request is",
+        "pengguna bertanya",
+        "pengguna meminta",
+        "saya perlu",
+        "saya harus",
+        "mari saya",
+        "sebaiknya saya",
+        "saya akan menjawab",
+        "ini pertanyaan",
+    )
+
+private fun looksLikeReasoning(paragraph: String): Boolean {
+    val lower = paragraph.lowercase()
+    return REASONING_SIGNALS.any(lower::contains)
 }
 
 private fun dropPartialTagSuffix(text: String, tag: String): String {

@@ -44,6 +44,49 @@ class ThinkTagSplitterTest {
     }
 
     @Test
+    fun `settled unclosed think block splits reasoning from answer at a blank line`() {
+        val part =
+            ChatPart.Text(
+                "p1",
+                open +
+                    "\nThe user is asking about Rust. Let me provide a clear answer.\n\n" +
+                    "Rust adalah bahasa pemrograman yang fokus ke performa.\n\nBerikut kegunaannya:",
+            )
+
+        val parts = splitChatPart(part)
+
+        assertEquals(2, parts.size)
+        val reasoning = parts[0] as ChatPart.Reasoning
+        assertEquals("The user is asking about Rust. Let me provide a clear answer.", reasoning.text)
+        val text = parts[1] as ChatPart.Text
+        assertEquals("Rust adalah bahasa pemrograman yang fokus ke performa.\n\nBerikut kegunaannya:", text.text)
+    }
+
+    @Test
+    fun `unclosed think block without a reasoning signal stays as text`() {
+        val part = ChatPart.Text("p1", open + "\nRust is fast.\n\nRust is safe.")
+
+        val parts = splitChatPart(part)
+
+        val text = parts.single() as ChatPart.Text
+        assertEquals("Rust is fast.\n\nRust is safe.", text.text)
+    }
+
+    @Test
+    fun `streaming unclosed think block stays as reasoning until it settles`() {
+        val part =
+            ChatPart.Text(
+                "p1",
+                open + "\nThe user is asking about Rust. Let me answer.\n\nRust adalah bahasa pemrograman.",
+            )
+
+        val parts = splitChatPart(part, holdPartialTag = true, unclosedAsText = false)
+
+        val reasoning = parts.single() as ChatPart.Reasoning
+        assertEquals("The user is asking about Rust. Let me answer.\n\nRust adalah bahasa pemrograman.", reasoning.text)
+    }
+
+    @Test
     fun `splits multiple think blocks in order`() {
         val parts = splitChatPart(ChatPart.Text("p1", open + "A" + close + " B " + open + "C" + close))
 
