@@ -136,6 +136,7 @@
     <string name="home_assistant">Ana ekran asistanı</string>
     <string name="set_default_assistant">Varsayılan dijital asistan olarak ayarla</string>
     <string name="voice">Ses</string>
+    <string name="chat_read_answers_aloud">Yanıtları sesli oku</string>
     <string name="mic_permission_required">Ses girişi için mikrofon izni (RECORD_AUDIO) gerekiyor</string>
     <string name="voice_response">Yanıtları yüksek sesle okuyun</string>
     <string name="continuous_conversation">Sürekli konuşma</string>
@@ -1423,7 +1424,7 @@
     <string name="android_device_control_title">Ajanın bu Android cihazı kontrol etmesine izin ver</string>
     <string name="android_device_control_subtitle">Yerleşik and-code-android MCP sunucusunu etkinleştirir (cihaz bilgisi, pano, uygulama başlatma, Erişilebilirlik ile arayüz otomasyonu, bildirimler ve kablosuz ADB geliştirme araçları). Varsayılan olarak kapalıdır.</string>
     <string name="android_accessibility_service_label">AndCode Ajan Arayüzü Kontrolü</string>
-    <string name="android_accessibility_service_description">AndCode Ayarlar\'da Android cihaz kontrolü etkinleştirildiğinde ekran düzenini okumak ve dokunma, kaydırma veya metin girişi gerçekleştirmek için and-code-android MCP sunucusu tarafından kullanılan isteğe bağlı hizmet.</string>
+    <string name="android_accessibility_service_description">AndCode Ayarlar\'da Android cihaz kontrolü etkinleştirildiğinde ekran düzenini okumak, ekran görüntüsü almak ve dokunma, kaydırma veya metin girişi gerçekleştirmek için and-code-android MCP sunucusu tarafından kullanılan isteğe bağlı hizmet.</string>
     <string name="android_notification_listener_label">AndCode Ajan Bildirim Erişimi</string>
     <string name="guest_browser_webview_unavailable">Bu cihazdaki Web Görünümü yüklenemediğinden Konuk Tarayıcı başlatılamıyor. Android Sistem Web Görünümü\'nün güncellenmesi veya yeniden etkinleştirilmesi bu sorunu çözebilir.</string>
     <string name="chat_preview_expand">Konuk Tarayıcıda aç</string>
@@ -1716,4 +1717,16 @@
     <string name="compaction_question_body">Bu sohbetin bağlamı dolmak üzere. Sıkıştırma, yer açmak için geçmişi özetler.</string>
     <string name="compaction_question_compact">Sıkıştır ve gönder</string>
     <string name="compaction_question_send">Olduğu gibi gönder</string>
+    <string name="agent_accounts_section">Hesaplar</string>
+    <string name="agent_accounts_add">Hesap ekle</string>
+    <string name="agent_accounts_add_subtitle">Bu hesabı kaydeder ve burada oturumu kapatır, böylece başka bir hesapla giriş yapabilirsiniz</string>
+    <string name="agent_accounts_active">Etkin</string>
+    <string name="agent_accounts_switch">Geçiş yap</string>
+    <string name="agent_accounts_remove_cd">%1$s hesabını kaldır</string>
+    <string name="agent_accounts_remove_title">Kayıtlı bu hesap kaldırılsın mı?</string>
+    <string name="agent_accounts_remove_body">%1$s bu telefondan unutulur. Hesabın kendisi değişmez.</string>
+    <string name="agent_accounts_remove_confirm">Kaldır</string>
+    <string name="agent_accounts_busy">Bu ajanda bir sohbet çalışıyor. Bittiğinde hesap değiştirin.</string>
+    <string name="agent_accounts_unknown">Bu oturum bir hesap belirtmiyor, bu yüzden diğerlerinden ayrı kaydedilemez.</string>
+    <string name="agent_accounts_failed">Hesap değiştirilemedi. Tekrar deneyin.</string>
 </resources>

@@ -14,6 +14,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 
 class AdbConnectionManagerTest {
     @Test
@@ -518,6 +520,191 @@ class AdbConnectionManagerTest {
         runtimeWork = RuntimeWorkTracker(),
         interfaceAddresses = { setOf(PAIRING_HOST, "2001:db8:0:0:0:0:0:2") },
     )
+
+    @Test
+    fun `only the check of a saved port uses the app's own server`() =
+        runTest {
+            val runner = FakeShellRunner()
+            val manager = managerWith(runner, FakeAppServer())
+
+            // Nothing saved yet: this looks for a guest terminal's connection on the default server.
+            manager.checkConnection()
+            assertEquals(listOf(DEVICES_COMMAND), runner.commands.toList())
+
+            manager.connect(39681)
+            runner.commands.clear()
+            manager.checkConnection()
+            assertTrue(runner.commands.single().startsWith("own-server; adb connect localhost:39681"))
+        }
+
+    @Test
+    fun `a failed check drops the app's own server and a working one restores it`() =
+        runBlocking {
+            val runner = FakeShellRunner()
+            val server = FakeAppServer()
+            val manager = managerWith(runner, server)
+            manager.connect(39681)
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+            try {
+                runner.deviceConnected = false
+                runner.connectOk = false
+                manager.startAutoReconnect(scope, intervalMs = 10)
+                withTimeout(5_000) { while ("failed" !in server.events) delay(5) }
+                assertFalse("ok" in server.events)
+
+                runner.deviceConnected = true
+                runner.connectOk = true
+                withTimeout(5_000) { while ("ok" !in server.events) delay(5) }
+            } finally {
+                scope.cancel()
+            }
+        }
+
+    /** adb answers on [openPort] only, as after wireless debugging restarted there. */
+    private fun movedPortManager(
+        store: AdbConnectionStore,
+        openPort: Int,
+        onConnect: () -> Unit = {},
+    ) = AdbConnectionManager(
+        shellRunner =
+            AdbShellRunner { command, _ ->
+                val open = "localhost:$openPort" in command
+                if (open) onConnect()
+                when {
+                    !open -> LocalRuntimeCommandResult(1, "failed to connect")
+                    "get-state" in command -> LocalRuntimeCommandResult(0, "device")
+                    else -> LocalRuntimeCommandResult(0, "connected to localhost:$openPort")
+                }
+            },
+        connectionStore = store,
+        nsdManagerProvider = { null },
+        localAddressProvider = { null },
+        runtimeWork = RuntimeWorkTracker(),
+    )
+
+    private fun autoReconnecting(
+        manager: AdbConnectionManager,
+        findPort: suspend (Int) -> Int?,
+        block: suspend () -> Unit,
+    ) = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        try {
+            manager.startAutoReconnect(scope, intervalMs = 5, findPort = findPort)
+            withTimeout(5_000) { block() }
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun `auto reconnect follows wireless debugging to its new port and saves it`() {
+        val store = InMemoryAdbConnectionStore().apply { saveConnectedPort(5555) }
+        val manager = movedPortManager(store, openPort = 41000)
+
+        autoReconnecting(manager, findPort = { 41000 }) {
+            while (manager.state.value != AdbConnectionState.Connected(41000)) delay(5)
+            while (store.loadConnectedPort() != 41000) delay(5)
+        }
+    }
+
+    @Test
+    fun `a found port that does not answer changes nothing`() {
+        val store = InMemoryAdbConnectionStore().apply { saveConnectedPort(5555) }
+        val manager = movedPortManager(store, openPort = 41000)
+        val searches = AtomicInteger()
+
+        autoReconnecting(manager, findPort = { 42000.also { searches.incrementAndGet() } }) {
+            while (searches.get() < 3) delay(5)
+        }
+
+        assertEquals(5555, store.loadConnectedPort())
+        assertEquals(AdbConnectionState.Disconnected, manager.state.value)
+    }
+
+    @Test
+    fun `a working saved port is never searched for`() {
+        val store = InMemoryAdbConnectionStore().apply { saveConnectedPort(5555) }
+        val checks = AtomicInteger()
+        val searches = AtomicInteger()
+        val manager = movedPortManager(store, openPort = 5555, onConnect = { checks.incrementAndGet() })
+
+        autoReconnecting(manager, findPort = { null.also { searches.incrementAndGet() } }) {
+            while (checks.get() < 5) delay(5)
+        }
+
+        assertEquals(0, searches.get())
+    }
+
+    @Test
+    fun `a disconnect by the user while the new port is tried is kept`() {
+        val store = InMemoryAdbConnectionStore().apply { saveConnectedPort(5555) }
+        lateinit var manager: AdbConnectionManager
+        val tried = AtomicInteger()
+        manager =
+            movedPortManager(store, openPort = 41000, onConnect = {
+                runBlocking { manager.disconnect() }
+                tried.incrementAndGet()
+            })
+
+        autoReconnecting(manager, findPort = { 41000 }) {
+            while (tried.get() == 0) delay(5)
+            delay(50)
+        }
+
+        assertEquals(1, tried.get())
+        assertNull(store.loadConnectedPort())
+        assertEquals(AdbConnectionState.ManuallyDisconnected(5555), manager.state.value)
+    }
+
+    @Test
+    fun `the search slows down while nothing is found`() {
+        val store = InMemoryAdbConnectionStore().apply { saveConnectedPort(5555) }
+        val checks = AtomicInteger()
+        val searchedAt = CopyOnWriteArrayList<Int>()
+        val manager =
+            AdbConnectionManager(
+                shellRunner =
+                    AdbShellRunner { command, _ ->
+                        if ("get-state" in command) checks.incrementAndGet()
+                        LocalRuntimeCommandResult(1, "failed to connect")
+                    },
+                connectionStore = store,
+                nsdManagerProvider = { null },
+                localAddressProvider = { null },
+                runtimeWork = RuntimeWorkTracker(),
+            )
+
+        autoReconnecting(manager, findPort = { null.also { searchedAt += checks.get() } }) {
+            while (searchedAt.size < 6) delay(1)
+        }
+
+        assertEquals(listOf(1, 2, 3, 4, 11, 21), searchedAt.take(6))
+    }
+
+    private fun managerWith(
+        runner: AdbShellRunner,
+        server: AppAdbServer,
+    ) = AdbConnectionManager(
+        runner,
+        InMemoryAdbConnectionStore(),
+        nsdManagerProvider = { null },
+        localAddressProvider = { null },
+        runtimeWork = RuntimeWorkTracker(),
+        appServerRunner = AdbShellRunner { command, timeout -> runner.runShell("own-server; $command", timeout) },
+        appServer = { server },
+    )
+
+    private class FakeAppServer : AppAdbServer {
+        val events = java.util.concurrent.CopyOnWriteArrayList<String>()
+
+        override fun onLinkFailed() {
+            events += "failed"
+        }
+
+        override fun onLinkOk() {
+            events += "ok"
+        }
+    }
 }
 
 private const val DEVICES_COMMAND = "adb devices"

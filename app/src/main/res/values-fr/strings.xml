@@ -142,6 +142,7 @@
     <string name="home_assistant">Assistant d\'accueil</string>
     <string name="set_default_assistant">Définir comme assistant numérique par défaut</string>
     <string name="voice">Voix</string>
+    <string name="chat_read_answers_aloud">Lire les réponses à voix haute</string>
     <string name="mic_permission_required">L\'autorisation du microphone (RECORD_AUDIO) est requise pour la saisie vocale</string>
     <string name="voice_response">Lire les réponses à voix haute</string>
     <string name="continuous_conversation">Conversation continue</string>
@@ -1595,7 +1596,7 @@
     <string name="android_device_control_title">Autoriser l\'agent à contrôler cet appareil Android (MCP)</string>
     <string name="android_device_control_subtitle">Active le serveur MCP intégré and-code-android (infos appareil, presse-papiers, lancement d\'apps, automatisation UI via Accessibilité, notifications et outils ADB sans fil). Désactivé par défaut.</string>
     <string name="android_accessibility_service_label">Contrôle UI de l\'agent AndCode</string>
-    <string name="android_accessibility_service_description">Service optionnel utilisé par le serveur MCP and-code-android pour lire l\'écran et effectuer des appuis, balayages ou saisies lorsque le contrôle Android est activé dans les paramètres d\'AndCode.</string>
+    <string name="android_accessibility_service_description">Service optionnel utilisé par le serveur MCP and-code-android pour lire l\'écran, prendre des captures d\'écran et effectuer des appuis, balayages ou saisies lorsque le contrôle Android est activé dans les paramètres d\'AndCode.</string>
     <string name="android_notification_listener_label">Accès aux notifications de l\'agent AndCode</string>
     <string name="android_accessibility_settings_row">Paramètres d\'accessibilité Android (contrôle UI)</string>
     <string name="android_notification_access_settings_row">Paramètres d\'accès aux notifications Android</string>
@@ -1710,4 +1711,16 @@
     <string name="compaction_question_body">Le contexte de ce chat est presque plein. Le compactage résume l’historique pour libérer de la place.</string>
     <string name="compaction_question_compact">Compacter et envoyer</string>
     <string name="compaction_question_send">Envoyer tel quel</string>
+    <string name="agent_accounts_section">Comptes</string>
+    <string name="agent_accounts_add">Ajouter un compte</string>
+    <string name="agent_accounts_add_subtitle">Enregistre ce compte et vous déconnecte ici pour vous permettre de vous connecter avec un autre</string>
+    <string name="agent_accounts_active">Actif</string>
+    <string name="agent_accounts_switch">Changer</string>
+    <string name="agent_accounts_remove_cd">Supprimer %1$s</string>
+    <string name="agent_accounts_remove_title">Supprimer ce compte enregistré ?</string>
+    <string name="agent_accounts_remove_body">%1$s est oublié sur ce téléphone. Le compte lui-même ne change pas.</string>
+    <string name="agent_accounts_remove_confirm">Supprimer</string>
+    <string name="agent_accounts_busy">Une discussion est en cours avec cet agent. Changez de compte une fois qu’elle est terminée.</string>
+    <string name="agent_accounts_unknown">Cette connexion n’indique aucun compte, elle ne peut donc pas être enregistrée à part.</string>
+    <string name="agent_accounts_failed">Impossible de changer de compte. Réessayez.</string>
 </resources>

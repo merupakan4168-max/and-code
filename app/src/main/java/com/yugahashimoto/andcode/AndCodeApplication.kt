@@ -41,11 +41,14 @@ import com.yugahashimoto.andcode.di.viewModelModule
 import com.yugahashimoto.andcode.feature.actions.ProjectActionsFileReader
 import com.yugahashimoto.andcode.feature.androidcontrol.AndroidControlBridge
 import com.yugahashimoto.andcode.feature.androidcontrol.AppAndroidControlExecutor
+import com.yugahashimoto.andcode.feature.androidcontrol.MainScreenScreenshot
 import com.yugahashimoto.andcode.feature.androidcontrol.agentdisplay.AgentDisplaySession
 import com.yugahashimoto.andcode.feature.androidcontrol.agentdisplay.agentDisplayStatusProvider
 import com.yugahashimoto.andcode.feature.androidcontrol.agentdisplay.createAgentDisplaySession
 import com.yugahashimoto.andcode.feature.androidcontrol.agentdisplay.withAgentDisplay
 import com.yugahashimoto.andcode.feature.androidcontrol.apkArchivePackageName
+import com.yugahashimoto.andcode.feature.assistant.AnswerReader
+import com.yugahashimoto.andcode.feature.assistant.ttsSettings
 import com.yugahashimoto.andcode.feature.chat.InterruptedRunTracker
 import com.yugahashimoto.andcode.feature.chat.ProcessExitReasons
 import com.yugahashimoto.andcode.feature.schedule.AppScheduleStore
@@ -63,7 +66,10 @@ import com.yugahashimoto.andcode.runtime.LocalRuntimeStatus
 import com.yugahashimoto.andcode.runtime.RuntimeRegistry
 import com.yugahashimoto.andcode.runtime.RuntimeState
 import com.yugahashimoto.andcode.runtime.local.AdbConnectionManager
+import com.yugahashimoto.andcode.runtime.local.AdbPortFinder
 import com.yugahashimoto.andcode.runtime.local.AdbShellRunner
+import com.yugahashimoto.andcode.runtime.local.AgentAccountStore
+import com.yugahashimoto.andcode.runtime.local.AgentAccounts
 import com.yugahashimoto.andcode.runtime.local.AgentMcpConfig
 import com.yugahashimoto.andcode.runtime.local.AndroidClaudeMessages
 import com.yugahashimoto.andcode.runtime.local.AndroidCodexMessages
@@ -74,15 +80,18 @@ import com.yugahashimoto.andcode.runtime.local.AntigravityTarget
 import com.yugahashimoto.andcode.runtime.local.ClaudeCodeController
 import com.yugahashimoto.andcode.runtime.local.ClaudeCodeRuntime
 import com.yugahashimoto.andcode.runtime.local.ClaudeCodeTarget
+import com.yugahashimoto.andcode.runtime.local.ClaudeSignInFiles
 import com.yugahashimoto.andcode.runtime.local.ClaudeWorkspaceFiles
 import com.yugahashimoto.andcode.runtime.local.CodexController
 import com.yugahashimoto.andcode.runtime.local.CodexKeepAliveService
 import com.yugahashimoto.andcode.runtime.local.CodexRuntime
+import com.yugahashimoto.andcode.runtime.local.CodexSignInFiles
 import com.yugahashimoto.andcode.runtime.local.CodexTarget
 import com.yugahashimoto.andcode.runtime.local.CustomProviderStore
 import com.yugahashimoto.andcode.runtime.local.DefaultLocalRuntimeUpdateEngine
 import com.yugahashimoto.andcode.runtime.local.GitCloneRepository
 import com.yugahashimoto.andcode.runtime.local.GitCredentialHelper
+import com.yugahashimoto.andcode.runtime.local.GuestAdbServer
 import com.yugahashimoto.andcode.runtime.local.LocalOpenCodeAcpRuntime
 import com.yugahashimoto.andcode.runtime.local.LocalOpenCodeBackend
 import com.yugahashimoto.andcode.runtime.local.LocalProviderCredentialStore
@@ -107,6 +116,8 @@ import com.yugahashimoto.andcode.runtime.local.SystemPromptStore
 import com.yugahashimoto.andcode.runtime.local.TerminalSessionFactory
 import com.yugahashimoto.andcode.runtime.local.VerifiedRuntimeDownloader
 import com.yugahashimoto.andcode.runtime.local.applyOpenCodeSystemPrompt
+import com.yugahashimoto.andcode.runtime.local.createGuestAdbServer
+import com.yugahashimoto.andcode.runtime.local.isInProgress
 import com.yugahashimoto.andcode.startup.CatalogReconcileInitializer
 import com.yugahashimoto.andcode.startup.RuntimeAutoStartInitializer
 import com.yugahashimoto.andcode.startup.selectRuntimeExplicitly
@@ -137,6 +148,45 @@ class AndCodeApplication : Application() {
 
     lateinit var preferences: AppPreferencesRepository
         private set
+
+    /** The saved Claude Code sign-ins, switched on its settings screen (#877). */
+    val claudeAccounts: AgentAccounts by lazy {
+        AgentAccounts(
+            store = AgentAccountStore(File(noBackupFilesDir, "agent-accounts/claude-code"), ClaudeSignInFiles(sharedRootfs())),
+            // A turn, scheduled ones included, or a sign-in in progress would end up under two accounts.
+            isBusy = { claudeCodeRuntime.hasTurnInFlight() || claudeCodeTarget.auth.state.value.isInProgress() },
+            beforeChange = { claudeCodeRuntime.restartForNewSignIn() },
+            afterChange = {
+                // The finished sign-in still names the account it was made with; the card reads it first.
+                claudeCodeTarget.auth.reset()
+                claudeCodeController.refresh()
+            },
+            scope = applicationScope,
+        )
+    }
+
+    /** The saved Codex sign-ins (#877). Its app-server keeps the account in memory, so it is restarted. */
+    val codexAccounts: AgentAccounts by lazy {
+        AgentAccounts(
+            store = AgentAccountStore(File(noBackupFilesDir, "agent-accounts/codex"), CodexSignInFiles(sharedRootfs())),
+            isBusy = { codexRuntime.hasTurnInFlight() },
+            beforeChange = { codexRuntime.reloadSignIn() },
+            afterChange = { codexController.refresh() },
+            scope = applicationScope,
+        )
+    }
+
+    /** The guest Linux environment every agent shares, where their sign-ins live. */
+    private fun sharedRootfs(): File = File(filesDir, "runtime/environment/rootfs")
+
+    /** Reads finished chat answers aloud while the chat's speaker switch is on (#873). */
+    internal val answerReader: AnswerReader by lazy {
+        AnswerReader(
+            context = this,
+            enabled = { preferences.state.value.readAnswersAloud },
+            ttsSettings = { settings.ttsSettings() },
+        )
+    }
 
     /**
      * The single source of truth for whether the device may suspend. Created at the very start of
@@ -208,6 +258,12 @@ class AndCodeApplication : Application() {
 
     lateinit var commandRunner: LocalRuntimeCommandRunner
         private set
+
+    /** Null until created, which is after [adbConnectionManager], whose state it follows. */
+    @Volatile
+    private var guestAdbServer: GuestAdbServer? = null
+
+    private fun onGuestAdbServer(command: String): String = guestAdbServer?.useServer(command) ?: command
 
     lateinit var terminalSessions: TerminalSessionFactory
         private set
@@ -598,6 +654,11 @@ class AndCodeApplication : Application() {
                 localAddressProvider = { localIpv4Address(this) },
                 runtimeWork = runtimeWork,
                 messages = runtimeMessages,
+                appServerRunner =
+                    AdbShellRunner { command, timeoutSeconds ->
+                        commandRunner.runShell(command, timeoutSeconds, prepareCommand = ::onGuestAdbServer)
+                    },
+                appServer = { guestAdbServer },
             )
         // Keep the persisted wireless-debugging link alive for the whole process lifetime. The
         // loop is a cheap no-op until the user has connected once, and it self-heals the link
@@ -606,7 +667,17 @@ class AndCodeApplication : Application() {
         // live `Connected` state is not leased here, since for anyone who has ever paired wireless
         // debugging that state is re-established every 30 seconds and would hold the lock forever;
         // it instead blocks the idle auto-stop directly, in LocalRuntimeService.checkIdleStop.
-        adbConnectionManager.startAutoReconnect(applicationScope)
+        // A context of its own gives the search an NsdManager the ADB settings screen does not use.
+        val adbPortFinder =
+            AdbPortFinder { createPackageContext(packageName, 0).getSystemService(Context.NSD_SERVICE) as? NsdManager }
+        adbConnectionManager.startAutoReconnect(applicationScope, findPort = adbPortFinder::find)
+        guestAdbServer =
+            createGuestAdbServer(
+                applicationScope,
+                runtimeDirectory,
+                commandRunner,
+                adbConnectionManager.state,
+            )
         applicationScope.launch {
             localOpenCodeAcpRuntime.needsForeground
                 .dropWhile { !it }
@@ -791,23 +862,29 @@ class AndCodeApplication : Application() {
         applicationScope.launch { agentSettingsBridge.run(scheduleBridgeActive) }
         // Opt-in Android device control MCP bridge (default OFF, user-only toggle in Settings).
         val androidControlWorkspace = File(runtimeDirectory, "workspace")
+        // Same runner as the connection manager, so all adb shells share one lock (an overlapping
+        // shell could kill the adb server another is using), with the agents' workspace mounted
+        // because the tools take /workspace paths. They all name their device, so they can use the
+        // app's long-lived adb server while it is up.
+        val androidAdbShell =
+            AdbShellRunner { command, timeoutSeconds ->
+                commandRunner.runShell(
+                    command,
+                    timeoutSeconds,
+                    workspaceDirectory = androidControlWorkspace,
+                    prepareCommand = ::onGuestAdbServer,
+                )
+            }
         agentDisplaySession =
             createAgentDisplaySession(
                 this,
                 applicationScope,
                 preferences.state,
                 adbConnectionManager,
-                commandRunner,
+                androidAdbShell,
                 androidControlWorkspace,
             )
         val androidAdbState = { adbConnectionManager.state.value }
-        // Same runner as the connection manager, so all adb shells share one lock (an overlapping
-        // shell could kill the adb server another is using), with the agents' workspace mounted
-        // because the tools take /workspace paths.
-        val androidAdbShell =
-            AdbShellRunner { command, timeoutSeconds ->
-                commandRunner.runShell(command, timeoutSeconds, workspaceDirectory = androidControlWorkspace)
-            }
         val androidControlBridge =
             AndroidControlBridge(
                 workspaceDir = androidControlWorkspace,
@@ -822,6 +899,7 @@ class AndCodeApplication : Application() {
                                 adbShellRunner = androidAdbShell,
                                 apkPackageName = { apkGuestPath -> apkArchivePackageName(this, androidControlWorkspace, apkGuestPath) },
                                 agentDisplayStatus = agentDisplayStatusProvider(agentDisplaySession, preferences.state),
+                                mainScreenScreenshot = MainScreenScreenshot(androidControlWorkspace),
                             ),
                         context = this,
                         session = agentDisplaySession,

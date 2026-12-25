@@ -130,6 +130,7 @@
     <string name="home_assistant">ホームアシスト</string>
     <string name="set_default_assistant">既定のデジタルアシスタントに設定</string>
     <string name="voice">音声</string>
+    <string name="chat_read_answers_aloud">回答を読み上げる</string>
     <string name="mic_permission_required">音声入力にはマイクの権限（RECORD_AUDIO）が必要です</string>
     <string name="voice_response">応答を音声で読み上げる</string>
     <string name="continuous_conversation">連続会話</string>
@@ -1411,7 +1412,7 @@
     <string name="android_device_control_title">エージェントにAndroid端末の操作を許可（MCP）</string>
     <string name="android_device_control_subtitle">組み込みの and-code-android MCP サーバーを有効にし、端末情報・クリップボード・アプリ起動・Accessibilityによる画面操作・通知・ワイヤレスADB開発ツールを許可します。既定はオフです。</string>
     <string name="android_accessibility_service_label">AndCode エージェント画面操作</string>
-    <string name="android_accessibility_service_description">AndCode の設定で Android 端末操作を有効にしているときに、and-code-android MCP サーバーから画面構造の取得やタップ・スワイプ・文字入力を行うための任意サービスです。</string>
+    <string name="android_accessibility_service_description">AndCode の設定で Android 端末操作を有効にしているときに、and-code-android MCP サーバーから画面構造の取得、スクリーンショットの撮影、タップ・スワイプ・文字入力を行うための任意サービスです。</string>
     <string name="android_notification_listener_label">AndCode エージェント通知アクセス</string>
     <string name="guest_browser_webview_unavailable">この端末の WebView を読み込めないため、ゲストブラウザを開けません。Android System WebView を更新するか、有効にし直すと解決する場合があります。</string>
     <string name="chat_preview_expand">ゲストブラウザで開く</string>
@@ -1694,4 +1695,16 @@
     <string name="compaction_question_body">このチャットのコンテキストは一杯に近づいています。圧縮すると履歴を要約して空きを作ります。</string>
     <string name="compaction_question_compact">圧縮して送信</string>
     <string name="compaction_question_send">そのまま送信</string>
+    <string name="agent_accounts_section">アカウント</string>
+    <string name="agent_accounts_add">アカウントを追加</string>
+    <string name="agent_accounts_add_subtitle">このアカウントを保存してからサインアウトし、別のアカウントでサインインできるようにします</string>
+    <string name="agent_accounts_active">使用中</string>
+    <string name="agent_accounts_switch">切り替え</string>
+    <string name="agent_accounts_remove_cd">%1$sを削除</string>
+    <string name="agent_accounts_remove_title">保存したアカウントを削除しますか？</string>
+    <string name="agent_accounts_remove_body">%1$sをこの端末から削除します。アカウント自体は変わりません。</string>
+    <string name="agent_accounts_remove_confirm">削除</string>
+    <string name="agent_accounts_busy">このエージェントでチャットが実行中です。終わってから切り替えてください。</string>
+    <string name="agent_accounts_unknown">このサインインはアカウント名が分からないため、ほかと区別して保存できません。</string>
+    <string name="agent_accounts_failed">アカウントを変更できませんでした。もう一度お試しください。</string>
 </resources>
