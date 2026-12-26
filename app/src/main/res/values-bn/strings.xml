@@ -107,6 +107,8 @@
     <string name="set_default_assistant">ডিফল্ট ডিজিটাল অ্যাসিস্ট্যান্ট হিসেবে সেট করুন</string>
     <string name="voice">ভয়েস</string>
     <string name="chat_read_answers_aloud">উত্তর জোরে পড়ে শোনান</string>
+    <string name="action_read_aloud">জোরে পড়ে শোনান</string>
+    <string name="action_stop_reading_aloud">পড়া থামান</string>
     <string name="mic_permission_required">ভয়েস ইনপুটের জন্য মাইক্রোফোন অনুমতি (RECORD_AUDIO) প্রয়োজন</string>
     <string name="voice_response">উত্তরগুলো জোরে পড়ুন</string>
     <string name="continuous_conversation">একটানা কথোপকথন</string>
@@ -1636,4 +1638,7 @@
     <string name="agent_accounts_busy">এই এজেন্টে একটি চ্যাট চলছে। শেষ হলে অ্যাকাউন্ট পরিবর্তন করুন।</string>
     <string name="agent_accounts_unknown">এই সাইন-ইন কোনো অ্যাকাউন্টের নাম দেয় না, তাই আলাদা করে সংরক্ষণ করা যায় না।</string>
     <string name="agent_accounts_failed">অ্যাকাউন্ট পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="workspace_documents_summary">ওয়ার্কস্পেস</string>
+    <string name="voice_read_progress_aloud">অগ্রগতি জোরে পড়ে শোনান</string>
+    <string name="voice_read_progress_aloud_description">বার্তা বাক্সের পাশের স্পিকার সুইচ চালু থাকলে, শুধু চূড়ান্ত উত্তর নয়, এজেন্ট তার ধাপগুলোর মাঝে যা লেখে তাও পড়ুন।</string>
 </resources>

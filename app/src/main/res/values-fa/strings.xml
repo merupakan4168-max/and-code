@@ -137,6 +137,8 @@
     <string name="set_default_assistant">تنظیم به‌عنوان دستیار دیجیتال پیش‌فرض</string>
     <string name="voice">صدا</string>
     <string name="chat_read_answers_aloud">خواندن پاسخ‌ها با صدای بلند</string>
+    <string name="action_read_aloud">خواندن با صدای بلند</string>
+    <string name="action_stop_reading_aloud">توقف خواندن</string>
     <string name="mic_permission_required">برای ورودی صوتی، مجوز میکروفون (RECORD_AUDIO) لازم است</string>
     <string name="voice_response">خواندن پاسخ‌ها با صدای بلند</string>
     <string name="continuous_conversation">گفتگوی پیوسته</string>
@@ -1729,4 +1731,7 @@
     <string name="agent_accounts_busy">یک گفتگو روی این عامل در حال اجراست. پس از پایان آن حساب را عوض کنید.</string>
     <string name="agent_accounts_unknown">این ورود هیچ حسابی را مشخص نمی‌کند، پس نمی‌توان آن را جداگانه ذخیره کرد.</string>
     <string name="agent_accounts_failed">تغییر حساب ممکن نشد. دوباره تلاش کنید.</string>
+    <string name="workspace_documents_summary">فضای کاری</string>
+    <string name="voice_read_progress_aloud">خواندن پیشرفت با صدای بلند</string>
+    <string name="voice_read_progress_aloud_description">وقتی کلید بلندگو کنار کادر پیام روشن است، علاوه بر پاسخ نهایی، آنچه عامل بین مراحلش می‌نویسد هم خوانده شود.</string>
 </resources>

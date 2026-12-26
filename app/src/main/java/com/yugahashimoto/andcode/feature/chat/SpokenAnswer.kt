@@ -1,0 +1,64 @@
+package com.yugahashimoto.andcode.feature.chat
+
+/**
+ * The part of a finished reply that is read aloud: the text after the reply's last tool call or
+ * other card, so the commentary written while the agent worked is not read out before the result
+ * (#873). Reasoning is not shown as reply text and does not split it. When nothing but cards follow
+ * the last text, the last stretch of text before them is used.
+ */
+internal fun spokenAnswer(message: ChatMessage): String {
+    val stretches = mutableListOf(StringBuilder())
+    message.parts.forEach { part ->
+        when (part) {
+            is ChatPart.Text -> stretches.last().append(part.text)
+            is ChatPart.Reasoning -> Unit
+            else -> if (stretches.last().isNotEmpty()) stretches += StringBuilder()
+        }
+    }
+    return stretches.lastOrNull { it.isNotBlank() }?.toString()?.trim() ?: message.text.trim()
+}
+
+/** A stretch of reply text that a later step closed, keyed by the id of its first text part. */
+internal data class ProgressStretch(
+    val key: String,
+    val text: String,
+)
+
+/**
+ * The stretches of the current turn's reply text that the agent has finished: each one is followed
+ * by a tool call or other card, or by a later reply message (#873). The stretch still being written
+ * is left out, so a piece is read only once it is complete.
+ */
+internal fun finishedStretches(messages: List<ChatMessage>): List<ProgressStretch> {
+    val replies = messages.drop(messages.indexOfLast { it.isUser } + 1).filter { !it.isUser }
+    val stretches = StretchCollector()
+    replies.forEachIndexed { index, message ->
+        message.parts.forEach(stretches::add)
+        if (index < replies.lastIndex) stretches.close()
+    }
+    return stretches.finished
+}
+
+/** Gathers reply text into stretches for [finishedStretches]; a step closes the one in progress. */
+internal class StretchCollector {
+    val finished = mutableListOf<ProgressStretch>()
+    private var key: String? = null
+    private val text = StringBuilder()
+
+    fun add(part: ChatPart) {
+        when (part) {
+            is ChatPart.Text -> {
+                if (key == null) key = part.id
+                text.append(part.text)
+            }
+            is ChatPart.Reasoning -> Unit
+            else -> close()
+        }
+    }
+
+    fun close() {
+        key?.takeIf { text.isNotBlank() }?.let { finished += ProgressStretch(it, text.toString().trim()) }
+        key = null
+        text.clear()
+    }
+}

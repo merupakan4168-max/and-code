@@ -131,6 +131,8 @@
     <string name="set_default_assistant">既定のデジタルアシスタントに設定</string>
     <string name="voice">音声</string>
     <string name="chat_read_answers_aloud">回答を読み上げる</string>
+    <string name="action_read_aloud">読み上げる</string>
+    <string name="action_stop_reading_aloud">読み上げを止める</string>
     <string name="mic_permission_required">音声入力にはマイクの権限（RECORD_AUDIO）が必要です</string>
     <string name="voice_response">応答を音声で読み上げる</string>
     <string name="continuous_conversation">連続会話</string>
@@ -1707,4 +1709,7 @@
     <string name="agent_accounts_busy">このエージェントでチャットが実行中です。終わってから切り替えてください。</string>
     <string name="agent_accounts_unknown">このサインインはアカウント名が分からないため、ほかと区別して保存できません。</string>
     <string name="agent_accounts_failed">アカウントを変更できませんでした。もう一度お試しください。</string>
+    <string name="workspace_documents_summary">ワークスペース</string>
+    <string name="voice_read_progress_aloud">途中経過も読み上げる</string>
+    <string name="voice_read_progress_aloud_description">メッセージ欄の横のスピーカーがオンのとき、最終的な回答だけでなく、エージェントが手順の合間に書く文章も読み上げます。</string>
 </resources>

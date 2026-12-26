@@ -137,6 +137,8 @@
     <string name="set_default_assistant">Set as default digital assistant</string>
     <string name="voice">Voice</string>
     <string name="chat_read_answers_aloud">Read answers aloud</string>
+    <string name="action_read_aloud">Read aloud</string>
+    <string name="action_stop_reading_aloud">Stop reading</string>
     <string name="mic_permission_required">Microphone permission (RECORD_AUDIO) is required for voice input</string>
     <string name="voice_response">Read responses aloud</string>
     <string name="continuous_conversation">Continuous conversation</string>
@@ -1732,4 +1734,7 @@
     <string name="agent_accounts_busy">A chat is running on this agent. Switch accounts when it has finished.</string>
     <string name="agent_accounts_unknown">This sign-in names no account, so it cannot be kept apart from the others.</string>
     <string name="agent_accounts_failed">Could not change the account. Try again.</string>
+    <string name="workspace_documents_summary">Workspace</string>
+    <string name="voice_read_progress_aloud">Read progress aloud</string>
+    <string name="voice_read_progress_aloud_description">With the speaker switch by the message box on, also read what the agent writes between its steps, not only the final answer.</string>
 </resources>

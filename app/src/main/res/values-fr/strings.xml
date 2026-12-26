@@ -143,6 +143,8 @@
     <string name="set_default_assistant">Définir comme assistant numérique par défaut</string>
     <string name="voice">Voix</string>
     <string name="chat_read_answers_aloud">Lire les réponses à voix haute</string>
+    <string name="action_read_aloud">Lire à voix haute</string>
+    <string name="action_stop_reading_aloud">Arrêter la lecture</string>
     <string name="mic_permission_required">L\'autorisation du microphone (RECORD_AUDIO) est requise pour la saisie vocale</string>
     <string name="voice_response">Lire les réponses à voix haute</string>
     <string name="continuous_conversation">Conversation continue</string>
@@ -1723,4 +1725,7 @@
     <string name="agent_accounts_busy">Une discussion est en cours avec cet agent. Changez de compte une fois qu’elle est terminée.</string>
     <string name="agent_accounts_unknown">Cette connexion n’indique aucun compte, elle ne peut donc pas être enregistrée à part.</string>
     <string name="agent_accounts_failed">Impossible de changer de compte. Réessayez.</string>
+    <string name="workspace_documents_summary">Espace de travail</string>
+    <string name="voice_read_progress_aloud">Lire la progression à voix haute</string>
+    <string name="voice_read_progress_aloud_description">Avec le bouton du haut-parleur près du champ de message activé, lit aussi ce que l’agent écrit entre ses étapes, pas seulement la réponse finale.</string>
 </resources>

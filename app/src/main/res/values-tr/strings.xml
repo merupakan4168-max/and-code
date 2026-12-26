@@ -137,6 +137,8 @@
     <string name="set_default_assistant">Varsayılan dijital asistan olarak ayarla</string>
     <string name="voice">Ses</string>
     <string name="chat_read_answers_aloud">Yanıtları sesli oku</string>
+    <string name="action_read_aloud">Sesli oku</string>
+    <string name="action_stop_reading_aloud">Okumayı durdur</string>
     <string name="mic_permission_required">Ses girişi için mikrofon izni (RECORD_AUDIO) gerekiyor</string>
     <string name="voice_response">Yanıtları yüksek sesle okuyun</string>
     <string name="continuous_conversation">Sürekli konuşma</string>
@@ -1729,4 +1731,7 @@
     <string name="agent_accounts_busy">Bu ajanda bir sohbet çalışıyor. Bittiğinde hesap değiştirin.</string>
     <string name="agent_accounts_unknown">Bu oturum bir hesap belirtmiyor, bu yüzden diğerlerinden ayrı kaydedilemez.</string>
     <string name="agent_accounts_failed">Hesap değiştirilemedi. Tekrar deneyin.</string>
+    <string name="workspace_documents_summary">Çalışma alanı</string>
+    <string name="voice_read_progress_aloud">İlerlemeyi sesli oku</string>
+    <string name="voice_read_progress_aloud_description">Mesaj kutusunun yanındaki hoparlör anahtarı açıkken yalnızca son yanıtı değil, ajanın adımları arasında yazdıklarını da okur.</string>
 </resources>
