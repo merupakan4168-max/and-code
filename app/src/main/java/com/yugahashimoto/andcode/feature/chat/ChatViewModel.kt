@@ -389,6 +389,9 @@ internal const val STALL_RECHECK_INTERVAL_MS = 300_000L
 /** Floor between transcript scans for pull request links, so streaming does not drive them. */
 private const val PULL_REQUEST_SCAN_THROTTLE_MS = 300L
 
+/** While the user goes on writing, the agent is asked to stay ready this often. */
+private const val PREPARE_AGAIN_MILLIS = 60_000L
+
 /** Data URLs longer than this are not copied into persisted continuation history. */
 private const val MAX_CONTINUITY_URL_CHARS = 4096
 
@@ -765,6 +768,8 @@ data class ChatUiState(
      * last, which has no upper bound.
      */
     val retry: RunRetry? = null,
+    /** The part the last stream update changed. It need not be the last one in [messages]. */
+    val latestPartId: String? = null,
     val error: String? = null,
     /**
      * True once the automatic reconnect attempts for a transient [error] have all failed (#578).
@@ -847,6 +852,8 @@ class ChatViewModel(
     private val onTurnProgress: (sessionId: String, text: String) -> Unit = { _, _ -> },
     /** Whether [onTurnProgress] is wanted now; while it is not, the reply text is not gathered for it. */
     private val wantsTurnProgress: () -> Boolean = { false },
+    /** Called with the error a watched turn ended on, so it can be read out (#873). Not for errors the chat recovers from. */
+    private val onTurnFailed: (sessionId: String, message: String) -> Unit = { _, _ -> },
     private val onSessionAborted: (String) -> Unit = {},
     private val draftRepo: DraftStore? = null,
     /**
@@ -1056,6 +1063,10 @@ class ChatViewModel(
      * creating their own session.
      */
     private var continuationEpoch: Long = 0L
+
+    /** What the agent last got ready for in [onComposerEdited], and when. */
+    private var preparedChat: List<Any?>? = null
+    private var preparedAt = 0L
 
     private var eventJob: Job? = null
     private var tts: TextToSpeech? = null
@@ -1568,15 +1579,17 @@ class ChatViewModel(
             runCatching {
                 val messages = currentBackend.listMessages(sessionId)
                 // The runtime's own count wins: an estimate from message tokens can miss cached
-                // tokens or count the whole session's history (#819).
+                // tokens. Without either, nothing is known: the session's own totals add up every
+                // turn it ever had, not what is in the context now, so they made an empty-looking
+                // chat count as full and compact before every prompt (#819).
                 val reported = currentBackend.contextWindowUsage(sessionId)
                 val used =
                     reported?.used ?: messages.asReversed()
                         .firstNotNullOfOrNull { message ->
                             message.info.tokens?.contextUsed
-                                ?.takeIf { !message.info.role.equals("user", ignoreCase = true) }
+                                ?.takeIf { it > 0 && !message.info.role.equals("user", ignoreCase = true) }
                         }
-                        ?: currentBackend.session(sessionId).tokens?.contextUsed ?: 0L
+                        ?: 0L
                 Triple(used, reported?.size ?: 0L, summarizeSessionUsage(messages))
             }.onSuccess { (used, windowSize, usage) ->
                 _uiState.update {
@@ -1708,6 +1721,7 @@ class ChatViewModel(
                 isReadOnly = readOnly,
                 inlineSubagentCallId = null,
                 retry = if (switchingSession) null else it.retry,
+                latestPartId = null,
                 isLoadingHistory = true,
                 historyLoadFailed = false,
                 messages = transcriptPrefix + queuedBubbles,
@@ -3094,6 +3108,8 @@ class ChatViewModel(
     ) {
         // A send, queue drain or card reply can beat the UI effect for a catalogue update.
         validateCatalogueSelection()
+        // If the user stops this turn, the agent has to get ready again for the next message.
+        preparedChat = null
         val live = _uiState.value
         val state = if (prompt.preserveComposer) live.copy(attachments = emptyList(), imagePreviews = emptyList()) else live
         val target = currentBackend as? RuntimeTarget
@@ -3274,8 +3290,15 @@ class ChatViewModel(
         prompt: QueuedPrompt,
         handoffContext: String?,
     ): PromptRequest =
-        PromptRequest(
+        requestSettings(state).copy(
             text = handoffContext?.let { appendHandoffContext(it, prompt.text) } ?: prompt.text,
+            attachments = requestAttachments(prompt.attachments, state.selectedProviderId, state.selectedModelId),
+        )
+
+    /** The chat's current choices as a request without a message. */
+    private fun requestSettings(state: ChatUiState): PromptRequest =
+        PromptRequest(
+            text = "",
             providerId = state.selectedProviderId,
             modelId = state.selectedModelId,
             agent = state.selectedAgentId,
@@ -3284,9 +3307,25 @@ class ChatViewModel(
                 state.selectedVariant?.takeUnless {
                     catalogueModel(state.selectedProviderId, state.selectedModelId)?.variants?.isEmpty() == true
                 },
-            attachments = requestAttachments(prompt.attachments, state.selectedProviderId, state.selectedModelId),
             serviceTier = serviceTierForPrompt(),
         )
+
+    /** The user is writing a message. An agent that needs seconds to start can use the time until it is sent. */
+    fun onComposerEdited() {
+        val state = _uiState.value
+        val currentBackend = backend ?: return
+        if (state.isReadOnly || state.isRunning || !state.isConnected) return
+        // A new chat's own system prompt reaches the agent only once that chat exists.
+        if (state.draftSystemPrompt != null) return
+        val request = requestSettings(state)
+        val chat = listOf(currentBackend.id, state.sessionId ?: state.chatGeneration, state.selectedWorkspacePath, request)
+        if (chat == preparedChat && now() - preparedAt < PREPARE_AGAIN_MILLIS) return
+        preparedChat = chat
+        preparedAt = now()
+        viewModelScope.launch {
+            runCatching { currentBackend.prepareMessage(state.sessionId, state.selectedWorkspacePath, request) }
+        }
+    }
 
     private fun applyRefreshedMessages(
         messages: List<ChatMessage>,
@@ -3442,6 +3481,10 @@ class ChatViewModel(
         bubbleId?.let(::forgetUndelivered)
         if (_uiState.value.chatGeneration != draftGeneration) return
         if (sentSessionId == null || _uiState.value.sessionId == sentSessionId) {
+            // A prompt the runtime refused starts no turn, so no turn error will announce it.
+            if (classifyChatError(error) != ChatErrorKind.TRANSIENT_CONNECTION) {
+                handOverFailure(sentSessionId ?: _uiState.value.sessionId, error.safeMessage("OpenCode operation failed"))
+            }
             _uiState.update {
                 it.copy(
                     attachments = it.attachments.ifEmpty { pendingAttachments },
@@ -3873,8 +3916,10 @@ class ChatViewModel(
     private fun isContextNearlyFull(policy: CompactionPolicy): Boolean {
         // The window the runtime reports is the one the session runs in, which need not be the
         // selected model's (#819).
-        val limit = _uiState.value.contextWindowSize.takeIf { it > 0L } ?: contextLimit
-        return policy.isNearlyFull(_uiState.value.contextTokensUsed, limit)
+        val state = _uiState.value
+        val limit = state.contextWindowSize.takeIf { it > 0L } ?: contextLimit
+        val outputLimit = catalogueModel(state.selectedProviderId, state.selectedModelId)?.limit?.output ?: 0L
+        return policy.isNearlyFull(state.contextTokensUsed, limit, outputLimit)
     }
 
     /** Sends the prompt [CompactionQuestion] held back, compacting first when [compact] is true. */
@@ -4578,8 +4623,25 @@ class ChatViewModel(
         // Deltas can arrive before the part event that introduces them (see issue #26924):
         // they are accumulated under the same part id, and the late snapshot must not wipe
         // them out with its own (often empty) initial text.
-        messageParts[partId] = mergePartSnapshot(messageParts[partId], chatPart)
-        updateStreamingMessage(messageId, messageParts.values.toList())
+        // A subagent can report progress while the main agent writes; that is not the turn's latest step.
+        val isSubagentProgress = partId in messageParts && (chatPart as? ChatPart.Tool)?.subagent != null
+        val previous = messageParts[partId]
+        val merged = mergePartSnapshot(previous, chatPart)
+        recordSnapshotGrowth(previous, merged)
+        messageParts[partId] = merged
+        updateStreamingMessage(messageId, partId.takeUnless { isSubagentProgress }, messageParts.values.toList())
+    }
+
+    /**
+     * Feeds the speed readout from runtimes that stream whole snapshots instead of deltas, as ACP
+     * does for OpenCode (#945). Only text that extends what was there counts, so a runtime that
+     * sends deltas and then a matching snapshot is not counted twice.
+     */
+    private fun recordSnapshotGrowth(
+        previous: ChatPart?,
+        merged: ChatPart,
+    ) {
+        snapshotGrowth(previous, merged)?.let(connectionMonitor::recordStreamText)
     }
 
     private fun mergePartSnapshot(
@@ -4626,7 +4688,7 @@ class ChatViewModel(
                 else -> return
             }
         messageParts[event.partId] = updatedPart
-        updateStreamingMessage(event.messageId, messageParts.values.toList())
+        updateStreamingMessage(event.messageId, event.partId, messageParts.values.toList())
     }
 
     private fun handleSessionError(event: OpenCodeEvent.SessionError) {
@@ -4646,6 +4708,8 @@ class ChatViewModel(
         // Errors the chat recovers from on its own must not outlive the reconnect.
         val transient = isSafeToAutoResume(message)
         stickySessionError = if (transient) null else message
+        val restarted = event.name == RuntimeActivityRepository.RUNTIME_RESTARTED_ERROR_NAME
+        if (!transient && !restarted) handOverFailure(activeSession, message)
         _uiState.update {
             it.copy(
                 isRunning = false,
@@ -4653,7 +4717,6 @@ class ChatViewModel(
                 error = message,
             )
         }
-        val restarted = event.name == RuntimeActivityRepository.RUNTIME_RESTARTED_ERROR_NAME
         if (restarted && activeSession != null && event.sessionId == activeSession) {
             _uiState.value.pendingQuestions.forEach { onQuestionResolved(it.request.id) }
             _uiState.update { it.copy(pendingQuestions = emptyList(), permissions = emptyList()) }
@@ -4713,6 +4776,18 @@ class ChatViewModel(
             )
         }
         return retainedIds
+    }
+
+    /** Hands over the error a turn this chat watched ended on, unless the user is dictating. */
+    private fun handOverFailure(
+        sessionId: String?,
+        message: String,
+    ) {
+        val state = _uiState.value
+        val dictating = state.isListening || state.isSpeechProcessing
+        if (sessionId == null || !state.isRunning || dictating) return
+        progressSpoken.remove(sessionId)
+        onTurnFailed(sessionId, spokenFailure(message))
     }
 
     private fun handOverAnswer(
@@ -4864,6 +4939,7 @@ class ChatViewModel(
 
     private fun updateStreamingMessage(
         messageId: String,
+        latestPartId: String?,
         parts: List<ChatPart>,
     ) {
         // Gateways such as crowllm forward `...` inline in the reply text. Split it for
@@ -4892,6 +4968,7 @@ class ChatViewModel(
                     processingStartedAt = startedAt,
                     isThinking = false,
                     retry = null,
+                    latestPartId = latestPartId ?: state.latestPartId,
                 )
             }
 
@@ -4922,6 +4999,7 @@ class ChatViewModel(
                 processingStartedAt = startedAt,
                 isThinking = false,
                 retry = null,
+                latestPartId = latestPartId ?: state.latestPartId,
             )
         }
         handOverProgress()
@@ -5520,4 +5598,17 @@ private fun OpenCodeModel?.refuses(mime: String): Boolean {
             else -> return false
         }
     return this?.acceptsInput(kind) == false
+}
+
+/**
+ * The text a streamed snapshot adds to [previous], for the speed readout (#945), or null when it adds none. The first
+ * snapshot of a part counts as none: on a chat opened mid-run it holds everything so far.
+ */
+internal fun snapshotGrowth(
+    previous: ChatPart?,
+    merged: ChatPart,
+): String? {
+    val before = (previous as? ChatPart.Text)?.text ?: (previous as? ChatPart.Reasoning)?.text ?: return null
+    val after = (merged as? ChatPart.Text)?.text ?: (merged as? ChatPart.Reasoning)?.text ?: return null
+    return if (after.length > before.length && after.startsWith(before)) after.substring(before.length) else null
 }

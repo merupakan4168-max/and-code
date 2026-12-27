@@ -8,6 +8,7 @@ import com.yugahashimoto.andcode.core.api.OpenCodePart
 import com.yugahashimoto.andcode.core.api.OpenCodeSessionTokens
 import com.yugahashimoto.andcode.core.api.OpenCodeTime
 import com.yugahashimoto.andcode.core.api.OpenCodeTodo
+import com.yugahashimoto.andcode.core.api.RunRetry
 import com.yugahashimoto.andcode.runtime.SubscriptionRateLimit
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -74,11 +75,17 @@ class ClaudeStreamJsonParser(
 
     private var currentMessageId: String? = null
 
+    /** Whether the process has had no message yet. It may have been started while that is still being written. */
     @Volatile
-    var turnFinished: Boolean = false
+    var awaitsFirstMessage: Boolean = true
+        private set
+
+    @Volatile
+    var turnFinished: Boolean = true
         private set
 
     fun beginTurn() {
+        awaitsFirstMessage = false
         turnFinished = false
         turnMessageIds.clear()
     }
@@ -148,6 +155,8 @@ class ClaudeStreamJsonParser(
             "system" ->
                 if (parentToolUseId != null) {
                     Parsed()
+                } else if (root.string("subtype") == "api_retry") {
+                    parseApiRetry(root)
                 } else {
                     Parsed(
                         claudeSessionId = root.string("session_id"),
@@ -861,6 +870,20 @@ class ClaudeStreamJsonParser(
     private fun parentToolUseIdOf(root: JsonObject): String? =
         (root.string("parent_tool_use_id") ?: root.string("parentToolUseId"))?.takeIf(String::isNotBlank)
 
+    /**
+     * The CLI is waiting to retry a failed API request, for example while the network is down.
+     * Without this the chat keeps looking busy and never says why.
+     */
+    private fun parseApiRetry(root: JsonObject): Parsed {
+        val retry =
+            RunRetry(
+                attempt = root.long("attempt")?.toInt() ?: 1,
+                // The CLI sends an identifier such as "rate_limit".
+                message = root.string("error")?.takeUnless { it == "unknown" }?.replace('_', ' '),
+            )
+        return Parsed(events = listOf(OpenCodeEvent.SessionStatusChanged(sessionId, "retry", retry)))
+    }
+
     private fun parsePartialDelta(root: JsonObject): Parsed {
         val event = root["event"]?.jsonObject ?: return Parsed()
         // Stream the reply under the id its final `assistant` line will carry, so the two land on
@@ -1238,16 +1261,21 @@ class ClaudeStreamJsonParser(
         private fun JsonObject.stringList(key: String): List<String>? =
             (this[key] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
 
-        /** Tool result payloads are either a string or a list of content blocks. */
+        /**
+         * Tool result payloads are either a string or a list of content blocks. A picture among them is
+         * left out: it has no text, and the chat would show its data as pages of base64.
+         */
         private fun JsonObject.contentText(): String =
             when (val content = this["content"]) {
                 null -> ""
                 is JsonPrimitive -> content.contentOrNull.orEmpty()
                 is JsonArray ->
-                    content.jsonArray.joinToString("\n") { element ->
-                        (element as? JsonObject)?.let { it["text"] as? JsonPrimitive }?.contentOrNull
-                            ?: element.toString()
-                    }
+                    content.jsonArray
+                        .filterNot { (it as? JsonObject)?.string("type") == "image" }
+                        .joinToString("\n") { element ->
+                            (element as? JsonObject)?.let { it["text"] as? JsonPrimitive }?.contentOrNull
+                                ?: element.toString()
+                        }
                 else -> content.toString()
             }
     }

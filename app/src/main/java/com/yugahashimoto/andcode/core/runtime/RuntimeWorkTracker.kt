@@ -28,7 +28,7 @@ class RuntimeWorkTracker {
 
     private val mutableActiveTags = MutableStateFlow<Set<String>>(emptySet())
 
-    /** Which tags currently hold a lease, for diagnostics screens - not required for correctness. */
+    /** Which tags currently hold a lease. The build caches are only cleared while none but adb's does. */
     val activeTags: StateFlow<Set<String>> = mutableActiveTags.asStateFlow()
 
     interface Lease {

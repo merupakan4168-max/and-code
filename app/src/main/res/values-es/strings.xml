@@ -123,6 +123,13 @@
     <string name="workspace_delete_retry">Reintentar</string>
     <string name="workspace_choose_folder">Elegir carpeta existente</string>
     <string name="cd_choose_folder">Elegir una carpeta existente</string>
+    <string name="workspace_new_project">Nuevo proyecto</string>
+    <string name="workspace_new_project_title">Nuevo proyecto</string>
+    <string name="workspace_new_project_name">Nombre</string>
+    <string name="workspace_new_project_path">Crea %1$s</string>
+    <string name="workspace_new_project_exists">Ya hay una carpeta llamada %1$s en el espacio de trabajo</string>
+    <string name="workspace_new_project_failed">No se pudo crear la carpeta</string>
+    <string name="workspace_new_project_create">Crear</string>
     <string name="workspace_folder_picker_up">Subir un nivel</string>
     <string name="workspace_folder_picker_empty">Aquí no hay subcarpetas.</string>
     <string name="workspace_folder_picker_select">Usar esta carpeta</string>
@@ -855,6 +862,10 @@
     <string name="font_size_dialog_title">Tamaño de fuente</string>
     <string name="widget_quick_input_hint">Enviar un mensaje…</string>
     <string name="model_visibility_row">Modelos visibles</string>
+    <string name="subagent_model_row">Modelo predeterminado de los subagentes</string>
+    <string name="subagent_model_same">Igual que el chat</string>
+    <string name="subagent_model_body">Los subagentes de OpenCode usan este modelo. El chat conserva el modelo que elijas en él.</string>
+    <string name="subagent_model_save_failed">No se pudo guardar el modelo de los subagentes</string>
     <string name="model_visibility_title">Modelos visibles</string>
     <string name="model_visibility_caption">Desmarca los modelos para ocultarlos del selector de modelos.</string>
     <string name="model_visibility_toggle_all">Mostrar u ocultar todos los modelos de %1$s</string>
@@ -1093,6 +1104,7 @@
     <string name="diagnostics_storage_environment">Entornos Linux</string>
     <string name="diagnostics_storage_alpine">· Alpine</string>
     <string name="diagnostics_storage_debian">· Debian</string>
+    <string name="diagnostics_storage_build_caches">· Cachés de compilación</string>
     <string name="diagnostics_storage_leftover">· Restos de instalación</string>
     <string name="diagnostics_storage_workspace">Espacio de trabajo</string>
     <string name="diagnostics_storage_cache">Caché de descargas</string>
@@ -1106,6 +1118,13 @@
     <string name="diagnostics_storage_cache_cleared">Caché de descargas borrada</string>
     <string name="diagnostics_storage_cache_busy">Hay una instalación en curso. Vuelve a intentarlo cuando termine.</string>
     <string name="diagnostics_storage_cache_failed">No se pudo borrar la caché de descargas</string>
+    <string name="diagnostics_storage_clear_builds">Borrar cachés de compilación</string>
+    <string name="diagnostics_storage_clear_builds_title">¿Borrar las cachés de compilación?</string>
+    <string name="diagnostics_storage_clear_builds_body">Esto elimina %1$s de descargas y resultados de compilación que Gradle, npm, pip y Go guardan en los entornos Linux. La próxima compilación volverá a descargar lo que necesite, así que tardará más. Tus chats, proyectos e inicios de sesión no cambian.</string>
+    <string name="diagnostics_storage_builds_cleared">Cachés de compilación borradas</string>
+    <string name="diagnostics_storage_builds_busy">Hay un agente, un terminal, una compilación o una instalación en curso. Vuelve a intentarlo unos minutos después de que termine.</string>
+    <string name="diagnostics_storage_builds_in_use">Una herramienta de compilación aún tiene abiertos estos archivos. Ejecuta ./gradlew --stop o inténtalo más tarde.</string>
+    <string name="diagnostics_storage_builds_failed">No se pudieron borrar las cachés de compilación</string>
     <string name="diagnostics_copy_button">Copiar diagnóstico</string>
 
     <!-- Session detail -->
@@ -1721,11 +1740,29 @@
     <string name="agent_accounts_remove_cd">Eliminar %1$s</string>
     <string name="agent_accounts_remove_title">¿Eliminar esta cuenta guardada?</string>
     <string name="agent_accounts_remove_body">%1$s se olvida en este teléfono. La cuenta en sí no cambia.</string>
+    <string name="agent_accounts_remove_body_active">%1$s sigue con la sesión iniciada aquí. Solo se olvida su copia guardada. Para cerrar sesión, usa Cerrar sesión arriba.</string>
     <string name="agent_accounts_remove_confirm">Eliminar</string>
     <string name="agent_accounts_busy">Hay un chat en curso con este agente. Cambia de cuenta cuando termine.</string>
     <string name="agent_accounts_unknown">Este inicio de sesión no indica ninguna cuenta, así que no se puede guardar por separado.</string>
     <string name="agent_accounts_failed">No se pudo cambiar la cuenta. Inténtalo de nuevo.</string>
+    <string name="chat_activity_writing">Escribiendo…</string>
+    <string name="chat_activity_tool">Ejecutando %1$s…</string>
+    <string name="chat_activity_thinking_more">Pensando más…</string>
+    <string name="chat_activity_thinking_deep">Reflexionando a fondo…</string>
+    <string name="chat_activity_tokens">~%1$s tokens</string>
     <string name="workspace_documents_summary">Espacio de trabajo</string>
+    <string name="agent_folders_summary">Habilidades y complementos</string>
+    <string name="agent_folder_skills">Habilidades de %1$s</string>
+    <string name="agent_folder_plugins">Complementos de %1$s</string>
+    <string name="agent_folder_commands">Comandos de %1$s</string>
+    <string name="agent_folder_agents">Agentes de %1$s</string>
     <string name="voice_read_progress_aloud">Leer el progreso en voz alta</string>
     <string name="voice_read_progress_aloud_description">Con el interruptor del altavoz junto al cuadro de mensaje activado, lee también lo que el agente escribe entre sus pasos, no solo la respuesta final.</string>
+    <string name="voice_turn_failed">La respuesta falló: %1$s</string>
+    <plurals name="subagent_group_count">
+        <item quantity="one">%d subagente</item>
+        <item quantity="other">%d subagentes</item>
+    </plurals>
+    <string name="subagent_group_running">%1$s · %2$d en curso</string>
+    <string name="app_update_available">La versión %1$s está disponible</string>
 </resources>

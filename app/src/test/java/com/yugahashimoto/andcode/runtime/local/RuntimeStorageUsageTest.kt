@@ -56,6 +56,21 @@ class RuntimeStorageUsageTest {
     }
 
     @Test
+    fun `build caches are counted once, apart from the system that holds them`() {
+        write("environment/rootfs/bin/a", 100)
+        write("environment/rootfs/root/.gradle/caches/b", 2_000)
+        write("environment/rootfs/root/.gradle/gradle.properties", 10)
+        write("environment/antigravity-rootfs/root/.cache/pip/c", 300)
+
+        val usage = RuntimeStorageUsage.measure(temporaryFolder.root)
+
+        assertEquals(2_410L, usage.environment)
+        assertEquals(110L, usage.alpine)
+        assertEquals(0L, usage.debian)
+        assertEquals(2_300L, usage.buildCaches)
+    }
+
+    @Test
     fun `links are not followed and missing folders count as zero`() {
         write("outside/big.bin", 5_000)
         val rootfs = File(temporaryFolder.root, "environment/rootfs").apply { mkdirs() }

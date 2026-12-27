@@ -17,9 +17,10 @@ internal data class RuntimeStorageUsage(
     val logs: Long,
     /** proot's scratch folder and the agent installers' download folder. */
     val temp: Long,
-    /** The parts of [environment]: the Alpine system, the Debian one, and anything set aside. */
+    /** The parts of [environment]: the Alpine system, the Debian one, their [GuestBuildCaches], and anything set aside. */
     val alpine: Long = 0L,
     val debian: Long = 0L,
+    val buildCaches: Long = 0L,
     val leftover: Long = 0L,
 ) {
     companion object {
@@ -31,11 +32,16 @@ internal data class RuntimeStorageUsage(
             runtimeDirectory: File,
             checkActive: () -> Unit = {},
         ): RuntimeStorageUsage {
+            val buildCacheFolders = GuestBuildCaches.folders(runtimeDirectory).toSet()
+
             // Symbolic links are neither followed nor counted; see recursiveFileBytes.
             fun size(vararg names: String): Long =
                 names.sumOf { name ->
-                    File(runtimeDirectory, name).takeIf { it.exists() }?.recursiveFileBytes(checkActive = checkActive) {} ?: 0L
+                    File(runtimeDirectory, name)
+                        .takeIf { it.exists() }
+                        ?.recursiveFileBytes(checkActive = checkActive, except = buildCacheFolders) {} ?: 0L
                 }
+            val buildCaches = buildCacheFolders.sumOf { it.recursiveFileBytes(checkActive = checkActive) {} }
             // Each folder directly inside the active environment is walked once and summed, so the
             // breakdown doesn't double the time a large install takes to measure.
             val active =
@@ -45,9 +51,10 @@ internal data class RuntimeStorageUsage(
                     .associateWith { size("environment/$it") }
             val setAside = size("environment.rollback", "environment.staging", "environment.failed")
             return RuntimeStorageUsage(
-                environment = active.values.sum() + setAside,
+                environment = active.values.sum() + buildCaches + setAside,
                 alpine = active["rootfs"] ?: 0L,
                 debian = active["antigravity-rootfs"] ?: 0L,
+                buildCaches = buildCaches,
                 leftover = setAside + active.filterKeys { ".new-" in it }.values.sum(),
                 workspace = size("workspace"),
                 cache = size("cache"),

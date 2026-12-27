@@ -42,6 +42,7 @@ import com.yugahashimoto.andcode.feature.actions.ProjectActionsFileReader
 import com.yugahashimoto.andcode.feature.androidcontrol.AndroidControlBridge
 import com.yugahashimoto.andcode.feature.androidcontrol.AppAndroidControlExecutor
 import com.yugahashimoto.andcode.feature.androidcontrol.MainScreenScreenshot
+import com.yugahashimoto.andcode.feature.androidcontrol.SettledScreenExecutor
 import com.yugahashimoto.andcode.feature.androidcontrol.agentdisplay.AgentDisplaySession
 import com.yugahashimoto.andcode.feature.androidcontrol.agentdisplay.agentDisplayStatusProvider
 import com.yugahashimoto.andcode.feature.androidcontrol.agentdisplay.createAgentDisplaySession
@@ -88,10 +89,13 @@ import com.yugahashimoto.andcode.runtime.local.CodexRuntime
 import com.yugahashimoto.andcode.runtime.local.CodexSignInFiles
 import com.yugahashimoto.andcode.runtime.local.CodexTarget
 import com.yugahashimoto.andcode.runtime.local.CustomProviderStore
+import com.yugahashimoto.andcode.runtime.local.DebianPackageCachePruner
 import com.yugahashimoto.andcode.runtime.local.DefaultLocalRuntimeUpdateEngine
 import com.yugahashimoto.andcode.runtime.local.GitCloneRepository
 import com.yugahashimoto.andcode.runtime.local.GitCredentialHelper
+import com.yugahashimoto.andcode.runtime.local.GuestAdbLogPruner
 import com.yugahashimoto.andcode.runtime.local.GuestAdbServer
+import com.yugahashimoto.andcode.runtime.local.GuestBuildCaches
 import com.yugahashimoto.andcode.runtime.local.LocalOpenCodeAcpRuntime
 import com.yugahashimoto.andcode.runtime.local.LocalOpenCodeBackend
 import com.yugahashimoto.andcode.runtime.local.LocalProviderCredentialStore
@@ -107,6 +111,7 @@ import com.yugahashimoto.andcode.runtime.local.LocalRuntimeServiceController
 import com.yugahashimoto.andcode.runtime.local.LocalRuntimeTarget
 import com.yugahashimoto.andcode.runtime.local.LocalRuntimeUpdater
 import com.yugahashimoto.andcode.runtime.local.LocalTerminalSessionFactory
+import com.yugahashimoto.andcode.runtime.local.LoopbackDevServerProbe
 import com.yugahashimoto.andcode.runtime.local.OrphanedRootfsPruner
 import com.yugahashimoto.andcode.runtime.local.ProjectActionRunner
 import com.yugahashimoto.andcode.runtime.local.ProotTmpPruner
@@ -117,6 +122,7 @@ import com.yugahashimoto.andcode.runtime.local.TerminalSessionFactory
 import com.yugahashimoto.andcode.runtime.local.VerifiedRuntimeDownloader
 import com.yugahashimoto.andcode.runtime.local.applyOpenCodeSystemPrompt
 import com.yugahashimoto.andcode.runtime.local.createGuestAdbServer
+import com.yugahashimoto.andcode.runtime.local.createGuestAdbShell
 import com.yugahashimoto.andcode.runtime.local.isInProgress
 import com.yugahashimoto.andcode.startup.CatalogReconcileInitializer
 import com.yugahashimoto.andcode.startup.RuntimeAutoStartInitializer
@@ -445,10 +451,16 @@ class AndCodeApplication : Application() {
         // month-old ones once per app start, off the main thread.
         applicationScope.launch {
             runCatching { StaleAttachmentPruner.prune(File(runtimeDirectory, "workspace")) }
+            // What is left of build caches the user cleared, if the app was stopped halfway (#800).
+            runCatching { GuestBuildCaches.deleteRemoved(runtimeDirectory) }
             // Scratch entries proot leaves behind when one of its processes is killed (#800).
             runCatching { ProotTmpPruner.prune(File(runtimeDirectory, "proot-tmp")) }
+            // adb's own log, which every start of an adb server adds to (#800).
+            runCatching { GuestAdbLogPruner.prune(runtimeDirectory) }
             // Half-built environments of an install that was killed, often gigabytes each (#845).
             runCatching { OrphanedRootfsPruner.prune(runtimeDirectory) }
+            // Debian packages the environment no longer has, and what apt built from dropped lists (#800).
+            runCatching { DebianPackageCachePruner.prune(runtimeDirectory) }
         }
         // Guest startup commands (issue #379): read from the workspace on every runtime start,
         // launched detached so they can neither block nor fail the start itself.
@@ -695,7 +707,11 @@ class AndCodeApplication : Application() {
         // A context of its own gives the search an NsdManager the ADB settings screen does not use.
         val adbPortFinder =
             AdbPortFinder { createPackageContext(packageName, 0).getSystemService(Context.NSD_SERVICE) as? NsdManager }
-        adbConnectionManager.startAutoReconnect(applicationScope, findPort = adbPortFinder::find)
+        adbConnectionManager.startAutoReconnect(
+            applicationScope,
+            isListening = LoopbackDevServerProbe()::isListening,
+            findPort = adbPortFinder::find,
+        )
         guestAdbServer =
             createGuestAdbServer(
                 applicationScope,
@@ -876,19 +892,7 @@ class AndCodeApplication : Application() {
         applicationScope.launch { agentSettingsBridge.run(scheduleBridgeActive) }
         // Opt-in Android device control MCP bridge (default OFF, user-only toggle in Settings).
         val androidControlWorkspace = File(runtimeDirectory, "workspace")
-        // Same runner as the connection manager, so all adb shells share one lock (an overlapping
-        // shell could kill the adb server another is using), with the agents' workspace mounted
-        // because the tools take /workspace paths. They all name their device, so they can use the
-        // app's long-lived adb server while it is up.
-        val androidAdbShell =
-            AdbShellRunner { command, timeoutSeconds ->
-                commandRunner.runShell(
-                    command,
-                    timeoutSeconds,
-                    workspaceDirectory = androidControlWorkspace,
-                    prepareCommand = ::onGuestAdbServer,
-                )
-            }
+        val androidAdbShell = createGuestAdbShell(commandRunner, runtimeDirectory, runtimeMessages) { guestAdbServer }
         agentDisplaySession =
             createAgentDisplaySession(
                 this,
@@ -921,7 +925,7 @@ class AndCodeApplication : Application() {
                         adbStateProvider = androidAdbState,
                         adbShellRunner = androidAdbShell,
                         workspaceDir = androidControlWorkspace,
-                    ),
+                    ).let { SettledScreenExecutor(it, packageName) },
             )
         applicationScope.launch { androidControlBridge.run(scheduleBridgeActive) }
         observeForegroundForRuntimeRestart()

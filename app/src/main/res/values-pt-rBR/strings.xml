@@ -123,6 +123,13 @@
     <string name="workspace_delete_retry">Tentar novamente</string>
     <string name="workspace_choose_folder">Escolher pasta existente</string>
     <string name="cd_choose_folder">Escolher uma pasta existente</string>
+    <string name="workspace_new_project">Novo projeto</string>
+    <string name="workspace_new_project_title">Novo projeto</string>
+    <string name="workspace_new_project_name">Nome</string>
+    <string name="workspace_new_project_path">Cria %1$s</string>
+    <string name="workspace_new_project_exists">Já existe uma pasta chamada %1$s no espaço de trabalho</string>
+    <string name="workspace_new_project_failed">Não foi possível criar a pasta</string>
+    <string name="workspace_new_project_create">Criar</string>
     <string name="workspace_folder_picker_up">Um nível acima</string>
     <string name="workspace_folder_picker_empty">Nenhuma subpasta aqui.</string>
     <string name="workspace_folder_picker_select">Usar esta pasta</string>
@@ -855,6 +862,10 @@
     <string name="font_size_dialog_title">Tamanho da fonte</string>
     <string name="widget_quick_input_hint">Enviar mensagem…</string>
     <string name="model_visibility_row">Modelos visíveis</string>
+    <string name="subagent_model_row">Modelo padrão dos subagentes</string>
+    <string name="subagent_model_same">Igual ao chat</string>
+    <string name="subagent_model_body">Os subagentes do OpenCode usam este modelo. O chat mantém o modelo que você escolher nele.</string>
+    <string name="subagent_model_save_failed">Não foi possível salvar o modelo dos subagentes</string>
     <string name="model_visibility_title">Modelos visíveis</string>
     <string name="model_visibility_caption">Desmarque os modelos para ocultá-los do seletor de modelos.</string>
     <string name="model_visibility_toggle_all">Mostrar ou ocultar todos os modelos de %1$s</string>
@@ -1093,6 +1104,7 @@
     <string name="diagnostics_storage_environment">Ambientes Linux</string>
     <string name="diagnostics_storage_alpine">· Alpine</string>
     <string name="diagnostics_storage_debian">· Debian</string>
+    <string name="diagnostics_storage_build_caches">· Caches de build</string>
     <string name="diagnostics_storage_leftover">· Sobras da instalação</string>
     <string name="diagnostics_storage_workspace">Espaço de trabalho</string>
     <string name="diagnostics_storage_cache">Cache de downloads</string>
@@ -1106,6 +1118,13 @@
     <string name="diagnostics_storage_cache_cleared">Cache de downloads limpo</string>
     <string name="diagnostics_storage_cache_busy">Há uma instalação em andamento. Tente novamente quando ela terminar.</string>
     <string name="diagnostics_storage_cache_failed">Não foi possível limpar o cache de downloads</string>
+    <string name="diagnostics_storage_clear_builds">Limpar caches de build</string>
+    <string name="diagnostics_storage_clear_builds_title">Limpar os caches de build?</string>
+    <string name="diagnostics_storage_clear_builds_body">Isso remove %1$s de downloads e resultados de build que o Gradle, o npm, o pip e o Go guardam nos ambientes Linux. O próximo build baixa novamente o que precisar e, por isso, demora mais. Seus chats, projetos e logins continuam como estão.</string>
+    <string name="diagnostics_storage_builds_cleared">Caches de build limpos</string>
+    <string name="diagnostics_storage_builds_busy">Um agente, um terminal, um build ou uma instalação ainda está em execução. Tente novamente alguns minutos depois que terminar.</string>
+    <string name="diagnostics_storage_builds_in_use">Uma ferramenta de build ainda está com esses arquivos abertos. Execute ./gradlew --stop ou tente mais tarde.</string>
+    <string name="diagnostics_storage_builds_failed">Não foi possível limpar os caches de build</string>
     <string name="diagnostics_copy_button">Copiar diagnóstico</string>
 
     <!-- Session detail -->
@@ -1721,11 +1740,29 @@
     <string name="agent_accounts_remove_cd">Remover %1$s</string>
     <string name="agent_accounts_remove_title">Remover esta conta salva?</string>
     <string name="agent_accounts_remove_body">%1$s será esquecida neste telefone. A conta em si não muda.</string>
+    <string name="agent_accounts_remove_body_active">%1$s continua conectada aqui. Só a cópia salva é esquecida. Para sair, use Sair acima.</string>
     <string name="agent_accounts_remove_confirm">Remover</string>
     <string name="agent_accounts_busy">Há um chat em andamento neste agente. Troque de conta quando ele terminar.</string>
     <string name="agent_accounts_unknown">Este login não indica nenhuma conta, então não pode ser salvo separadamente.</string>
     <string name="agent_accounts_failed">Não foi possível trocar de conta. Tente novamente.</string>
+    <string name="chat_activity_writing">Escrevendo…</string>
+    <string name="chat_activity_tool">Executando %1$s…</string>
+    <string name="chat_activity_thinking_more">Pensando mais…</string>
+    <string name="chat_activity_thinking_deep">Refletindo a fundo…</string>
+    <string name="chat_activity_tokens">~%1$s tokens</string>
     <string name="workspace_documents_summary">Espaço de trabalho</string>
+    <string name="agent_folders_summary">Habilidades e plugins</string>
+    <string name="agent_folder_skills">Habilidades do %1$s</string>
+    <string name="agent_folder_plugins">Plugins do %1$s</string>
+    <string name="agent_folder_commands">Comandos do %1$s</string>
+    <string name="agent_folder_agents">Agentes do %1$s</string>
     <string name="voice_read_progress_aloud">Ler o progresso em voz alta</string>
     <string name="voice_read_progress_aloud_description">Com o botão do alto-falante ao lado da caixa de mensagem ligado, lê também o que o agente escreve entre as etapas, não só a resposta final.</string>
+    <string name="voice_turn_failed">A resposta falhou: %1$s</string>
+    <plurals name="subagent_group_count">
+        <item quantity="one">%d subagente</item>
+        <item quantity="other">%d subagentes</item>
+    </plurals>
+    <string name="subagent_group_running">%1$s · %2$d em execução</string>
+    <string name="app_update_available">A versão %1$s está disponível</string>
 </resources>

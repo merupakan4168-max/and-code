@@ -4,10 +4,13 @@ import android.content.Context
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -15,10 +18,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.yugahashimoto.andcode.BuildConfig
 import com.yugahashimoto.andcode.R
 import com.yugahashimoto.andcode.core.UrlLauncher
 import com.yugahashimoto.andcode.data.settings.AppPreferences
 import com.yugahashimoto.andcode.data.settings.AppPreferencesRepository
+import com.yugahashimoto.andcode.data.update.AppUpdate
+import com.yugahashimoto.andcode.data.update.AppUpdateCheck
 import com.yugahashimoto.andcode.feature.assistant.TtsPreview
 import com.yugahashimoto.andcode.feature.settings.AgentInstructionsScreen
 import com.yugahashimoto.andcode.feature.settings.AgentSettingsScreen
@@ -35,8 +41,10 @@ import com.yugahashimoto.andcode.feature.settings.ProjectActionsSettingsScreen
 import com.yugahashimoto.andcode.feature.settings.ProviderSettingsScreen
 import com.yugahashimoto.andcode.feature.settings.SettingsScreenV2
 import com.yugahashimoto.andcode.feature.settings.SettingsViewModel
+import com.yugahashimoto.andcode.feature.settings.SubagentModelActions
 import com.yugahashimoto.andcode.feature.settings.SystemPromptScreen
 import com.yugahashimoto.andcode.feature.settings.VoiceSettingsScreen
+import com.yugahashimoto.andcode.feature.settings.openCodeSubagentModels
 import com.yugahashimoto.andcode.feature.support.GitHubSupportSheetHost
 import com.yugahashimoto.andcode.feature.todooverlay.rememberCanDrawOverlays
 import com.yugahashimoto.andcode.feature.wakeword.VoskModelState
@@ -74,6 +82,7 @@ fun NavGraphBuilder.settingsNavGraph(
         var showSupportSheet by remember { mutableStateOf(false) }
         var showOverlayRationale by remember { mutableStateOf(false) }
         val overlayPermissionGranted = rememberCanDrawOverlays()
+        val availableUpdate by rememberAvailableUpdate(context)
         val openOverlayPermissionSettings: () -> Unit = {
             runCatching {
                 context.startActivity(
@@ -98,6 +107,8 @@ fun NavGraphBuilder.settingsNavGraph(
             onOpenProviderSettings = { navController.navigate(ROUTE_SETTINGS_PROVIDERS) },
             onOpenAgentSettings = { navController.navigate(ROUTE_SETTINGS_AGENTS) },
             onOpenGitHubSettings = { navController.navigate(ROUTE_SETTINGS_GITHUB) },
+            availableUpdate = availableUpdate,
+            onOpenUpdate = { update -> UrlLauncher.openUrl(context, update.url) },
             onOpenAdb = { navController.navigate(ADB_SETTINGS_ROUTE) },
             onOpenLocalRuntime = { navController.navigate(LOCAL_RUNTIME_MANAGEMENT_ROUTE) },
             onOpenGuestBrowser = { navController.navigate(ROUTE_GUEST_BROWSER) },
@@ -388,6 +399,7 @@ fun NavGraphBuilder.settingsNavGraph(
                             updateAction = app.localRuntimeController::update,
                             rollbackAction = app.localRuntimeController::rollback,
                             getString = { app.getString(it) },
+                            subagentModels = openCodeSubagentModels(runtimeRegistry),
                         )
                     },
             )
@@ -415,6 +427,12 @@ fun NavGraphBuilder.settingsNavGraph(
                 },
             onOpenMcp = { navController.navigate(ROUTE_SETTINGS_MCP) },
             onBack = { navController.popBackStack() },
+            subagentModel =
+                SubagentModelActions(
+                    onOpen = openCodeViewModel::openSubagentModelPicker,
+                    onSelect = openCodeViewModel::chooseSubagentModel,
+                    onDismiss = openCodeViewModel::dismissSubagentModelPicker,
+                ),
         )
     }
 
@@ -700,3 +718,10 @@ private fun com.yugahashimoto.andcode.runtime.local.AgentAccounts.actions() =
         onSwitch = this::switchTo,
         onRemove = this::remove,
     )
+
+/** A newer release than this build, in the builds that look for one (#928), or null. */
+@Composable
+private fun rememberAvailableUpdate(context: Context): State<AppUpdate?> =
+    produceState<AppUpdate?>(null) {
+        if (BuildConfig.CHECKS_FOR_APP_UPDATES) value = AppUpdateCheck(context, BuildConfig.VERSION_NAME).available()
+    }

@@ -117,6 +117,13 @@
     <string name="workspace_delete_retry">Tekrar deneyin</string>
     <string name="workspace_choose_folder">Mevcut klasörü seç</string>
     <string name="cd_choose_folder">Mevcut bir klasörü seçin</string>
+    <string name="workspace_new_project">Yeni proje</string>
+    <string name="workspace_new_project_title">Yeni proje</string>
+    <string name="workspace_new_project_name">Ad</string>
+    <string name="workspace_new_project_path">%1$s oluşturulur</string>
+    <string name="workspace_new_project_exists">Çalışma alanında %1$s adlı bir klasör zaten var</string>
+    <string name="workspace_new_project_failed">Klasör oluşturulamadı</string>
+    <string name="workspace_new_project_create">Oluştur</string>
     <string name="workspace_folder_picker_up">Bir seviye yukarı</string>
     <string name="workspace_folder_picker_empty">Burada alt klasör yok.</string>
     <string name="workspace_folder_picker_select">Bu klasörü kullan</string>
@@ -589,6 +596,10 @@
 
     <!-- Model visibility settings -->
     <string name="model_visibility_row">Görünür modeller</string>
+    <string name="subagent_model_row">Alt ajanların varsayılan modeli</string>
+    <string name="subagent_model_same">Sohbetle aynı</string>
+    <string name="subagent_model_body">OpenCode\'un alt ajanları bu modelle çalışır. Sohbet, içinde seçtiğiniz modeli korur.</string>
+    <string name="subagent_model_save_failed">Alt ajanların modeli kaydedilemedi</string>
     <string name="model_visibility_title">Görünür modeller</string>
     <string name="model_visibility_caption">Model seçiciden gizlemek için modelleri işaretini kaldırın.</string>
     <string name="model_visibility_toggle_all">Tüm %1$s modellerini göster veya gizle</string>
@@ -1086,6 +1097,7 @@
     <string name="diagnostics_storage_environment">Linux ortamları</string>
     <string name="diagnostics_storage_alpine">· Alpine</string>
     <string name="diagnostics_storage_debian">· Debian</string>
+    <string name="diagnostics_storage_build_caches">· Derleme önbellekleri</string>
     <string name="diagnostics_storage_leftover">· Kurulum artıkları</string>
     <string name="diagnostics_storage_workspace">Çalışma alanı</string>
     <string name="diagnostics_storage_cache">İndirme önbelleği</string>
@@ -1099,6 +1111,13 @@
     <string name="diagnostics_storage_cache_cleared">İndirme önbelleği temizlendi</string>
     <string name="diagnostics_storage_cache_busy">Bir kurulum sürüyor. Bittiğinde tekrar deneyin.</string>
     <string name="diagnostics_storage_cache_failed">İndirme önbelleği temizlenemedi</string>
+    <string name="diagnostics_storage_clear_builds">Derleme önbelleklerini temizle</string>
+    <string name="diagnostics_storage_clear_builds_title">Derleme önbellekleri temizlensin mi?</string>
+    <string name="diagnostics_storage_clear_builds_body">Bu işlem; Gradle, npm, pip ve Go’nun Linux ortamlarında sakladığı %1$s indirmeyi ve derleme sonucunu siler. Bir sonraki derleme gerekenleri yeniden indirir, bu yüzden daha uzun sürer. Sohbetleriniz, projeleriniz ve oturumlarınız olduğu gibi kalır.</string>
+    <string name="diagnostics_storage_builds_cleared">Derleme önbellekleri temizlendi</string>
+    <string name="diagnostics_storage_builds_busy">Bir ajan, terminal, derleme veya kurulum hâlâ etkin. Bittikten birkaç dakika sonra tekrar deneyin.</string>
+    <string name="diagnostics_storage_builds_in_use">Bir derleme aracı bu dosyaları hâlâ açık tutuyor. ./gradlew --stop komutunu çalıştırın veya daha sonra tekrar deneyin.</string>
+    <string name="diagnostics_storage_builds_failed">Derleme önbellekleri temizlenemedi</string>
     <string name="diagnostics_copy_button">Tanılamayı kopyala</string>
 
     <!-- Session detail -->
@@ -1727,11 +1746,29 @@
     <string name="agent_accounts_remove_cd">%1$s hesabını kaldır</string>
     <string name="agent_accounts_remove_title">Kayıtlı bu hesap kaldırılsın mı?</string>
     <string name="agent_accounts_remove_body">%1$s bu telefondan unutulur. Hesabın kendisi değişmez.</string>
+    <string name="agent_accounts_remove_body_active">%1$s burada oturumu açık kalır. Yalnızca kayıtlı kopyası unutulur. Oturumu kapatmak için yukarıdaki Oturum kapat düğmesini kullanın.</string>
     <string name="agent_accounts_remove_confirm">Kaldır</string>
     <string name="agent_accounts_busy">Bu ajanda bir sohbet çalışıyor. Bittiğinde hesap değiştirin.</string>
     <string name="agent_accounts_unknown">Bu oturum bir hesap belirtmiyor, bu yüzden diğerlerinden ayrı kaydedilemez.</string>
     <string name="agent_accounts_failed">Hesap değiştirilemedi. Tekrar deneyin.</string>
+    <string name="chat_activity_writing">Yazıyor…</string>
+    <string name="chat_activity_tool">%1$s çalışıyor…</string>
+    <string name="chat_activity_thinking_more">Biraz daha düşünüyor…</string>
+    <string name="chat_activity_thinking_deep">Derin düşüncelerde…</string>
+    <string name="chat_activity_tokens">~%1$s token</string>
     <string name="workspace_documents_summary">Çalışma alanı</string>
+    <string name="agent_folders_summary">Beceriler ve eklentiler</string>
+    <string name="agent_folder_skills">%1$s becerileri</string>
+    <string name="agent_folder_plugins">%1$s eklentileri</string>
+    <string name="agent_folder_commands">%1$s komutları</string>
+    <string name="agent_folder_agents">%1$s ajanları</string>
     <string name="voice_read_progress_aloud">İlerlemeyi sesli oku</string>
     <string name="voice_read_progress_aloud_description">Mesaj kutusunun yanındaki hoparlör anahtarı açıkken yalnızca son yanıtı değil, ajanın adımları arasında yazdıklarını da okur.</string>
+    <string name="voice_turn_failed">Yanıt başarısız oldu: %1$s</string>
+    <plurals name="subagent_group_count">
+        <item quantity="one">%d alt ajan</item>
+        <item quantity="other">%d alt ajan</item>
+    </plurals>
+    <string name="subagent_group_running">%1$s · %2$d çalışıyor</string>
+    <string name="app_update_available">%1$s sürümü yayımlandı</string>
 </resources>

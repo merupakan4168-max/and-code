@@ -26,6 +26,27 @@ fun interface AdbShellRunner {
         command: String,
         timeoutSeconds: Long,
     ): LocalRuntimeCommandResult
+
+    /**
+     * Runs [deviceCommand] in the shell of the device [target] without a guest shell, which takes a fraction of the time.
+     * Null means that it did not run, so the caller has to use [runShell]. Any result means that it may have run.
+     */
+    fun runOnDevice(
+        target: String,
+        deviceCommand: String,
+        timeoutSeconds: Long,
+    ): LocalRuntimeCommandResult? = null
+
+    /**
+     * Sends [line] to the abstract socket [socketName] on the device [target], without any shell, and returns the line it
+     * answers. Null when there is no answer for whatever reason, so [line] must be something that can be sent twice.
+     */
+    fun askOnDevice(
+        target: String,
+        socketName: String,
+        line: String,
+        timeoutSeconds: Long,
+    ): String? = null
 }
 
 sealed interface AdbConnectionState {
@@ -435,10 +456,15 @@ class AdbConnectionManager(
      *
      * Android picks a new port when wireless debugging restarts, as after a reboot or a change of
      * network, so once the saved port fails [findPort], given that port, is asked for the current one.
+     *
+     * Every check and retry starts a PRoot and mostly an adb server too. After a failed one, neither
+     * is tried again until [isListening] says that something accepts connections on the saved port,
+     * so that leaving wireless debugging off does not cost thousands of adb server starts a day.
      */
     fun startAutoReconnect(
         scope: CoroutineScope,
         intervalMs: Long = DEFAULT_HEALTH_INTERVAL_MS,
+        isListening: suspend (port: Int) -> Boolean = { true },
         findPort: suspend (failedPort: Int) -> Int? = { null },
     ) {
         stopAutoReconnect()
@@ -450,7 +476,7 @@ class AdbConnectionManager(
                     // Looking for the port keeps the Wi-Fi radio busy, so do it less often once the
                     // first tries found nothing: wireless debugging is probably just off.
                     val search = findPort.takeIf { failures < EAGER_SEARCHES || failures % SEARCH_EVERY == 0 }
-                    if (ensureConnection(search)) failures = 0 else failures++
+                    if (ensureConnection(search, isListening.takeIf { failures > 0 })) failures = 0 else failures++
                 }
             }
     }
@@ -461,20 +487,25 @@ class AdbConnectionManager(
     }
 
     /** Returns false when there is a saved port and no connection. */
-    private suspend fun ensureConnection(findPort: (suspend (Int) -> Int?)?): Boolean {
+    private suspend fun ensureConnection(
+        findPort: (suspend (Int) -> Int?)?,
+        isListening: (suspend (Int) -> Boolean)?,
+    ): Boolean {
         if ((mutableState.value as? AdbConnectionState.Connected)?.observedSerial != null) {
             refreshExistingConnection()
             return true
         }
         val port = connectionStore.loadConnectedPort() ?: return true
-        if (checkConnection()) {
+        val worthTrying = isListening == null || isListening(port)
+        if (worthTrying && checkConnection()) {
             appServer()?.onLinkOk()
             return true
         }
         // The connection held by the app's server may be dead while adb still calls it connected,
         // so the retry below goes through a fresh server.
         withContext(Dispatchers.IO) { appServer()?.onLinkFailed() }
-        val reconnected = reconnectQuietly(port) || (findPort != null && followMovedPort(port, findPort))
+        val reconnected =
+            (worthTrying && reconnectQuietly(port)) || (findPort != null && followMovedPort(port, findPort))
         if (reconnected) appServer()?.onLinkOk()
         return reconnected
     }
@@ -536,7 +567,7 @@ class AdbConnectionManager(
         /** Failed checks in a row that each look for a new port, then only every [SEARCH_EVERY]th does. */
         private const val EAGER_SEARCHES = 4
         private const val SEARCH_EVERY = 10
-        private const val ADB_LEASE_TAG = "adb"
+        internal const val ADB_LEASE_TAG = "adb"
         private const val LOOPBACK_HOST = "localhost"
     }
 }

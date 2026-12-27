@@ -2,7 +2,6 @@ package com.yugahashimoto.andcode.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -28,7 +26,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -104,6 +104,7 @@ internal fun DrawerProjectsSection(
     onToggleSearch: () -> Unit,
     projectQuery: String,
     onProjectQueryChange: (String) -> Unit,
+    chatCounts: Map<String, Int> = emptyMap(),
 ) {
     DrawerSectionHeader(
         text = stringResource(R.string.drawer_projects_title),
@@ -157,31 +158,36 @@ internal fun DrawerProjectsSection(
                     workspaces = filterDrawerProjects(workspaces, projectQuery),
                     selectedWorkspacePath = selectedWorkspacePath,
                     onSelectProject = onSelectProject,
+                    chatCounts = chatCounts,
                 )
             }
         }
     }
 }
 
+/**
+ * The projects top to bottom, one to a row, so every project shows at once and a long name has the
+ * drawer's width before it is cut (#919).
+ */
 @Composable
 internal fun DrawerProjectChips(
     workspaces: List<WorkspaceRef>,
     selectedWorkspacePath: String?,
     onSelectProject: (WorkspaceRef) -> Unit,
+    chatCounts: Map<String, Int> = emptyMap(),
 ) {
-    Row(
+    Column(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         workspaces.forEach { workspace ->
             val selected = workspace.path == selectedWorkspacePath
             Surface(
                 onClick = { onSelectProject(workspace) },
-                modifier = Modifier.semantics { this.selected = selected },
+                modifier = Modifier.fillMaxWidth().semantics { this.selected = selected },
                 shape = RoundedCornerShape(100.dp),
                 color = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
                 contentColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
@@ -206,7 +212,26 @@ internal fun DrawerProjectChips(
                         modifier = Modifier.size(16.dp),
                         tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Text(workspace.name, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                    Text(
+                        workspace.name,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    // How many chats the project holds, so a busy project stands out (#947).
+                    chatCounts[workspace.path]?.let { count ->
+                        val countDescription = pluralStringResource(R.plurals.usage_chats, count, count)
+                        Text(
+                            count.toString(),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier =
+                                Modifier.semantics {
+                                    contentDescription = countDescription
+                                },
+                        )
+                    }
                 }
             }
         }

@@ -368,10 +368,13 @@ internal fun parseResidentSetBytes(statusText: String): Long? {
  * `jre -> .` links, which a walk that follows links descends into again and again until the
  * kernel's link limit stops it, counting the JDK about 40 times (a 3 GB runtime showed as 36 GB).
  * PRoot also stores hard links as symbolic links, and following those counts the file twice.
+ *
+ * The folders in [except] are left out.
  */
 internal fun File.recursiveFileBytes(
     nowNanos: () -> Long = System::nanoTime,
     checkActive: () -> Unit = {},
+    except: Set<File> = emptySet(),
     onProgress: (Long) -> Unit,
 ): Long {
     var lastReport = nowNanos()
@@ -379,6 +382,11 @@ internal fun File.recursiveFileBytes(
     Files.walkFileTree(
         toPath(),
         object : SimpleFileVisitor<Path>() {
+            override fun preVisitDirectory(
+                directory: Path,
+                attrs: BasicFileAttributes,
+            ): FileVisitResult = if (directory.toFile() in except) FileVisitResult.SKIP_SUBTREE else FileVisitResult.CONTINUE
+
             override fun visitFile(
                 file: Path,
                 attrs: BasicFileAttributes,

@@ -111,6 +111,13 @@
     <string name="workspace_delete_retry">再試行</string>
     <string name="workspace_choose_folder">既存のフォルダを選択</string>
     <string name="cd_choose_folder">既存のフォルダを選択</string>
+    <string name="workspace_new_project">新しいプロジェクト</string>
+    <string name="workspace_new_project_title">新しいプロジェクト</string>
+    <string name="workspace_new_project_name">名前</string>
+    <string name="workspace_new_project_path">%1$s を作成します</string>
+    <string name="workspace_new_project_exists">%1$s というフォルダはすでにワークスペースにあります</string>
+    <string name="workspace_new_project_failed">フォルダを作成できませんでした</string>
+    <string name="workspace_new_project_create">作成</string>
     <string name="workspace_folder_picker_up">一つ上の階層へ</string>
     <string name="workspace_folder_picker_empty">サブフォルダはありません。</string>
     <string name="workspace_folder_picker_select">このフォルダを使う</string>
@@ -595,6 +602,10 @@
 
     <!-- Model visibility settings -->
     <string name="model_visibility_row">表示するモデル</string>
+    <string name="subagent_model_row">サブエージェントの既定のモデル</string>
+    <string name="subagent_model_same">チャットと同じ</string>
+    <string name="subagent_model_body">OpenCodeのサブエージェントはこのモデルで動きます。チャットでは選んだモデルのままです。</string>
+    <string name="subagent_model_save_failed">サブエージェントのモデルを保存できませんでした</string>
     <string name="model_visibility_title">表示するモデル</string>
     <string name="model_visibility_caption">チェックを外したモデルはモデル一覧から非表示になります。</string>
     <string name="model_visibility_toggle_all">%1$s のモデルをすべて表示または非表示にする</string>
@@ -1087,6 +1098,7 @@
     <string name="diagnostics_storage_environment">Linux環境</string>
     <string name="diagnostics_storage_alpine">・Alpine</string>
     <string name="diagnostics_storage_debian">・Debian</string>
+    <string name="diagnostics_storage_build_caches">・ビルドキャッシュ</string>
     <string name="diagnostics_storage_leftover">・セットアップの残りファイル</string>
     <string name="diagnostics_storage_workspace">ワークスペース</string>
     <string name="diagnostics_storage_cache">ダウンロードキャッシュ</string>
@@ -1100,6 +1112,13 @@
     <string name="diagnostics_storage_cache_cleared">ダウンロードキャッシュを消去しました</string>
     <string name="diagnostics_storage_cache_busy">インストール中です。終わってからもう一度お試しください。</string>
     <string name="diagnostics_storage_cache_failed">ダウンロードキャッシュを消去できませんでした</string>
+    <string name="diagnostics_storage_clear_builds">ビルドキャッシュを消去</string>
+    <string name="diagnostics_storage_clear_builds_title">ビルドキャッシュを消去しますか？</string>
+    <string name="diagnostics_storage_clear_builds_body">Gradle、npm、pip、GoがLinux環境に保存したダウンロードとビルド結果（%1$s）を削除します。次のビルドでは必要なものをもう一度ダウンロードするため、時間がかかります。チャット、プロジェクト、サインイン情報はそのまま残ります。</string>
+    <string name="diagnostics_storage_builds_cleared">ビルドキャッシュを消去しました</string>
+    <string name="diagnostics_storage_builds_busy">エージェント、ターミナル、ビルド、またはインストールが実行中です。終了から数分後にもう一度お試しください。</string>
+    <string name="diagnostics_storage_builds_in_use">ビルドツールがまだこれらのファイルを開いています。./gradlew --stop を実行するか、後でもう一度お試しください。</string>
+    <string name="diagnostics_storage_builds_failed">ビルドキャッシュを消去できませんでした</string>
     <string name="diagnostics_copy_button">診断情報をコピー</string>
 
     <!-- Session detail -->
@@ -1705,11 +1724,28 @@
     <string name="agent_accounts_remove_cd">%1$sを削除</string>
     <string name="agent_accounts_remove_title">保存したアカウントを削除しますか？</string>
     <string name="agent_accounts_remove_body">%1$sをこの端末から削除します。アカウント自体は変わりません。</string>
+    <string name="agent_accounts_remove_body_active">%1$sはこの端末でサインインしたままです。保存したコピーだけを削除します。サインアウトするには、上の「サインアウト」を使ってください。</string>
     <string name="agent_accounts_remove_confirm">削除</string>
     <string name="agent_accounts_busy">このエージェントでチャットが実行中です。終わってから切り替えてください。</string>
     <string name="agent_accounts_unknown">このサインインはアカウント名が分からないため、ほかと区別して保存できません。</string>
     <string name="agent_accounts_failed">アカウントを変更できませんでした。もう一度お試しください。</string>
+    <string name="chat_activity_writing">入力中…</string>
+    <string name="chat_activity_tool">%1$sを実行中…</string>
+    <string name="chat_activity_thinking_more">さらに考えています…</string>
+    <string name="chat_activity_thinking_deep">じっくり考えています…</string>
+    <string name="chat_activity_tokens">約%1$sトークン</string>
     <string name="workspace_documents_summary">ワークスペース</string>
+    <string name="agent_folders_summary">スキルとプラグイン</string>
+    <string name="agent_folder_skills">%1$s のスキル</string>
+    <string name="agent_folder_plugins">%1$s のプラグイン</string>
+    <string name="agent_folder_commands">%1$s のコマンド</string>
+    <string name="agent_folder_agents">%1$s のエージェント</string>
     <string name="voice_read_progress_aloud">途中経過も読み上げる</string>
     <string name="voice_read_progress_aloud_description">メッセージ欄の横のスピーカーがオンのとき、最終的な回答だけでなく、エージェントが手順の合間に書く文章も読み上げます。</string>
+    <string name="voice_turn_failed">返信に失敗しました: %1$s</string>
+    <plurals name="subagent_group_count">
+        <item quantity="other">サブエージェント %d 件</item>
+    </plurals>
+    <string name="subagent_group_running">%1$s・%2$d 件実行中</string>
+    <string name="app_update_available">バージョン %1$s が公開されています</string>
 </resources>

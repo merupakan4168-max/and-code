@@ -16,8 +16,11 @@ internal object RuntimeCacheGuard {
     enum class ClearResult {
         CLEARED,
 
-        /** An install was using the cache, so nothing was removed. */
+        /** An install, or for the build caches also an agent or a terminal, was running, so nothing was removed. */
         BUSY,
+
+        /** A process still had a file in the cache open, so nothing was removed. */
+        IN_USE,
 
         /** Some entries could not be removed. */
         INCOMPLETE,

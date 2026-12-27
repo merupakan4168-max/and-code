@@ -111,6 +111,13 @@
     <string name="workspace_delete_retry">重试</string>
     <string name="workspace_choose_folder">选择已有文件夹</string>
     <string name="cd_choose_folder">选择已有文件夹</string>
+    <string name="workspace_new_project">新建项目</string>
+    <string name="workspace_new_project_title">新建项目</string>
+    <string name="workspace_new_project_name">名称</string>
+    <string name="workspace_new_project_path">将创建 %1$s</string>
+    <string name="workspace_new_project_exists">工作区中已有名为 %1$s 的文件夹</string>
+    <string name="workspace_new_project_failed">无法创建文件夹</string>
+    <string name="workspace_new_project_create">创建</string>
     <string name="workspace_folder_picker_up">返回上一级</string>
     <string name="workspace_folder_picker_empty">此处没有子文件夹。</string>
     <string name="workspace_folder_picker_select">使用此文件夹</string>
@@ -837,6 +844,10 @@
     <string name="font_size_dialog_title">字体大小</string>
     <string name="widget_quick_input_hint">发送消息…</string>
     <string name="model_visibility_row">显示的模型</string>
+    <string name="subagent_model_row">子代理的默认模型</string>
+    <string name="subagent_model_same">与聊天相同</string>
+    <string name="subagent_model_body">OpenCode 的子代理使用此模型运行。聊天仍使用你在其中选择的模型。</string>
+    <string name="subagent_model_save_failed">无法保存子代理的模型</string>
     <string name="model_visibility_title">显示的模型</string>
     <string name="model_visibility_caption">取消勾选的模型将不会出现在模型选择器中。</string>
     <string name="model_visibility_toggle_all">显示或隐藏 %1$s 的所有模型</string>
@@ -1075,6 +1086,7 @@
     <string name="diagnostics_storage_environment">Linux 环境</string>
     <string name="diagnostics_storage_alpine">· Alpine</string>
     <string name="diagnostics_storage_debian">· Debian</string>
+    <string name="diagnostics_storage_build_caches">· 构建缓存</string>
     <string name="diagnostics_storage_leftover">· 安装残留文件</string>
     <string name="diagnostics_storage_workspace">工作区</string>
     <string name="diagnostics_storage_cache">下载缓存</string>
@@ -1088,6 +1100,13 @@
     <string name="diagnostics_storage_cache_cleared">已清除下载缓存</string>
     <string name="diagnostics_storage_cache_busy">正在安装。请在安装完成后重试。</string>
     <string name="diagnostics_storage_cache_failed">无法清除下载缓存</string>
+    <string name="diagnostics_storage_clear_builds">清除构建缓存</string>
+    <string name="diagnostics_storage_clear_builds_title">要清除构建缓存吗？</string>
+    <string name="diagnostics_storage_clear_builds_body">这会删除 Gradle、npm、pip 和 Go 保存在 Linux 环境中的 %1$s 下载文件和构建结果。下次构建会重新下载所需内容，因此耗时更长。你的聊天、项目和登录信息保持不变。</string>
+    <string name="diagnostics_storage_builds_cleared">已清除构建缓存</string>
+    <string name="diagnostics_storage_builds_busy">仍有代理、终端、构建或安装在运行。请在结束几分钟后重试。</string>
+    <string name="diagnostics_storage_builds_in_use">构建工具仍打开着这些文件。请运行 ./gradlew --stop，或稍后重试。</string>
+    <string name="diagnostics_storage_builds_failed">无法清除构建缓存</string>
     <string name="diagnostics_copy_button">复制诊断信息</string>
 
     <!-- Session detail -->
@@ -1685,11 +1704,28 @@
     <string name="agent_accounts_remove_cd">删除 %1$s</string>
     <string name="agent_accounts_remove_title">删除这个已保存的账户？</string>
     <string name="agent_accounts_remove_body">%1$s 将从此手机中移除。账户本身不会改变。</string>
+    <string name="agent_accounts_remove_body_active">%1$s 在这里仍保持登录，只会移除其保存的副本。要退出登录，请使用上方的“退出登录”。</string>
     <string name="agent_accounts_remove_confirm">删除</string>
     <string name="agent_accounts_busy">此代理正在运行对话。请在完成后再切换账户。</string>
     <string name="agent_accounts_unknown">此登录未标明账户，无法与其他账户区分保存。</string>
     <string name="agent_accounts_failed">无法更改账户。请重试。</string>
+    <string name="chat_activity_writing">正在撰写…</string>
+    <string name="chat_activity_tool">正在运行 %1$s…</string>
+    <string name="chat_activity_thinking_more">继续思考中…</string>
+    <string name="chat_activity_thinking_deep">深度思考中…</string>
+    <string name="chat_activity_tokens">约 %1$s 个词元</string>
     <string name="workspace_documents_summary">工作区</string>
+    <string name="agent_folders_summary">技能和插件</string>
+    <string name="agent_folder_skills">%1$s 技能</string>
+    <string name="agent_folder_plugins">%1$s 插件</string>
+    <string name="agent_folder_commands">%1$s 命令</string>
+    <string name="agent_folder_agents">%1$s 代理</string>
     <string name="voice_read_progress_aloud">朗读进度</string>
     <string name="voice_read_progress_aloud_description">打开消息框旁的扬声器开关时，除了最终回答，也朗读代理在各步骤之间写的内容。</string>
+    <string name="voice_turn_failed">回复失败：%1$s</string>
+    <plurals name="subagent_group_count">
+        <item quantity="other">%d 个子代理</item>
+    </plurals>
+    <string name="subagent_group_running">%1$s · %2$d 个运行中</string>
+    <string name="app_update_available">新版本 %1$s 已发布</string>
 </resources>

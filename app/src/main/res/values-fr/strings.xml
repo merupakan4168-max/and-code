@@ -123,6 +123,13 @@
     <string name="workspace_delete_retry">Réessayer</string>
     <string name="workspace_choose_folder">Choisir un dossier existant</string>
     <string name="cd_choose_folder">Choisir un dossier existant</string>
+    <string name="workspace_new_project">Nouveau projet</string>
+    <string name="workspace_new_project_title">Nouveau projet</string>
+    <string name="workspace_new_project_name">Nom</string>
+    <string name="workspace_new_project_path">Crée %1$s</string>
+    <string name="workspace_new_project_exists">Un dossier nommé %1$s existe déjà dans l’espace de travail</string>
+    <string name="workspace_new_project_failed">Impossible de créer le dossier</string>
+    <string name="workspace_new_project_create">Créer</string>
     <string name="workspace_folder_picker_up">Remonter d\'un niveau</string>
     <string name="workspace_folder_picker_empty">Aucun sous-dossier ici.</string>
     <string name="workspace_folder_picker_select">Utiliser ce dossier</string>
@@ -855,6 +862,10 @@
     <string name="font_size_dialog_title">Taille de police</string>
     <string name="widget_quick_input_hint">Envoyer un message…</string>
     <string name="model_visibility_row">Modèles visibles</string>
+    <string name="subagent_model_row">Modèle par défaut des sous-agents</string>
+    <string name="subagent_model_same">Comme la conversation</string>
+    <string name="subagent_model_body">Les sous-agents d\'OpenCode utilisent ce modèle. La conversation garde le modèle que vous y choisissez.</string>
+    <string name="subagent_model_save_failed">Impossible d\'enregistrer le modèle des sous-agents</string>
     <string name="model_visibility_title">Modèles visibles</string>
     <string name="model_visibility_caption">Décochez les modèles pour les masquer dans le sélecteur de modèles.</string>
     <string name="model_visibility_toggle_all">Afficher ou masquer tous les modèles %1$s</string>
@@ -1093,6 +1104,7 @@
     <string name="diagnostics_storage_environment">Environnements Linux</string>
     <string name="diagnostics_storage_alpine">· Alpine</string>
     <string name="diagnostics_storage_debian">· Debian</string>
+    <string name="diagnostics_storage_build_caches">· Caches de compilation</string>
     <string name="diagnostics_storage_leftover">· Restes d’installation</string>
     <string name="diagnostics_storage_workspace">Espace de travail</string>
     <string name="diagnostics_storage_cache">Cache des téléchargements</string>
@@ -1106,6 +1118,13 @@
     <string name="diagnostics_storage_cache_cleared">Cache des téléchargements vidé</string>
     <string name="diagnostics_storage_cache_busy">Une installation est en cours. Réessayez quand elle sera terminée.</string>
     <string name="diagnostics_storage_cache_failed">Impossible de vider le cache des téléchargements</string>
+    <string name="diagnostics_storage_clear_builds">Vider les caches de compilation</string>
+    <string name="diagnostics_storage_clear_builds_title">Vider les caches de compilation ?</string>
+    <string name="diagnostics_storage_clear_builds_body">Cela supprime %1$s de téléchargements et de résultats de compilation que Gradle, npm, pip et Go conservent dans les environnements Linux. La prochaine compilation téléchargera de nouveau ce dont elle a besoin et prendra donc plus de temps. Vos conversations, vos projets et vos connexions restent inchangés.</string>
+    <string name="diagnostics_storage_builds_cleared">Caches de compilation vidés</string>
+    <string name="diagnostics_storage_builds_busy">Un agent, un terminal, une compilation ou une installation est en cours. Réessayez quelques minutes après la fin.</string>
+    <string name="diagnostics_storage_builds_in_use">Un outil de compilation utilise encore ces fichiers. Exécutez ./gradlew --stop ou réessayez plus tard.</string>
+    <string name="diagnostics_storage_builds_failed">Impossible de vider les caches de compilation</string>
     <string name="diagnostics_copy_button">Copier les diagnostics</string>
 
     <!-- Session detail -->
@@ -1721,11 +1740,29 @@
     <string name="agent_accounts_remove_cd">Supprimer %1$s</string>
     <string name="agent_accounts_remove_title">Supprimer ce compte enregistré ?</string>
     <string name="agent_accounts_remove_body">%1$s est oublié sur ce téléphone. Le compte lui-même ne change pas.</string>
+    <string name="agent_accounts_remove_body_active">%1$s reste connecté ici. Seule sa copie enregistrée est oubliée. Pour vous déconnecter, utilisez Se déconnecter plus haut.</string>
     <string name="agent_accounts_remove_confirm">Supprimer</string>
     <string name="agent_accounts_busy">Une discussion est en cours avec cet agent. Changez de compte une fois qu’elle est terminée.</string>
     <string name="agent_accounts_unknown">Cette connexion n’indique aucun compte, elle ne peut donc pas être enregistrée à part.</string>
     <string name="agent_accounts_failed">Impossible de changer de compte. Réessayez.</string>
+    <string name="chat_activity_writing">Rédaction…</string>
+    <string name="chat_activity_tool">Exécution de %1$s…</string>
+    <string name="chat_activity_thinking_more">Réflexion prolongée…</string>
+    <string name="chat_activity_thinking_deep">En pleine réflexion…</string>
+    <string name="chat_activity_tokens">~%1$s tokens</string>
     <string name="workspace_documents_summary">Espace de travail</string>
+    <string name="agent_folders_summary">Compétences et plugins</string>
+    <string name="agent_folder_skills">Compétences de %1$s</string>
+    <string name="agent_folder_plugins">Plugins de %1$s</string>
+    <string name="agent_folder_commands">Commandes de %1$s</string>
+    <string name="agent_folder_agents">Agents de %1$s</string>
     <string name="voice_read_progress_aloud">Lire la progression à voix haute</string>
     <string name="voice_read_progress_aloud_description">Avec le bouton du haut-parleur près du champ de message activé, lit aussi ce que l’agent écrit entre ses étapes, pas seulement la réponse finale.</string>
+    <string name="voice_turn_failed">La réponse a échoué : %1$s</string>
+    <plurals name="subagent_group_count">
+        <item quantity="one">%d sous-agent</item>
+        <item quantity="other">%d sous-agents</item>
+    </plurals>
+    <string name="subagent_group_running">%1$s · %2$d en cours</string>
+    <string name="app_update_available">La version %1$s est disponible</string>
 </resources>

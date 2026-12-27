@@ -117,6 +117,13 @@
     <string name="workspace_delete_retry">Try again</string>
     <string name="workspace_choose_folder">Choose existing folder</string>
     <string name="cd_choose_folder">Choose an existing folder</string>
+    <string name="workspace_new_project">New project</string>
+    <string name="workspace_new_project_title">New project</string>
+    <string name="workspace_new_project_name">Name</string>
+    <string name="workspace_new_project_path">Creates %1$s</string>
+    <string name="workspace_new_project_exists">A folder named %1$s is already in the workspace</string>
+    <string name="workspace_new_project_failed">Couldn’t create the folder</string>
+    <string name="workspace_new_project_create">Create</string>
     <string name="workspace_folder_picker_up">Up one level</string>
     <string name="workspace_folder_picker_empty">No subfolders here.</string>
     <string name="workspace_folder_picker_select">Use this folder</string>
@@ -589,6 +596,10 @@
 
     <!-- Model visibility settings -->
     <string name="model_visibility_row">Visible models</string>
+    <string name="subagent_model_row">Default model for sub-agents</string>
+    <string name="subagent_model_same">Same as main chat</string>
+    <string name="subagent_model_body">OpenCode\'s own sub-agents run on this model. Your chat keeps the model you pick in it.</string>
+    <string name="subagent_model_save_failed">Could not save the sub-agents\' model</string>
     <string name="model_visibility_title">Visible models</string>
     <string name="model_visibility_caption">Uncheck models to hide them from the model picker.</string>
     <string name="model_visibility_toggle_all">Show or hide all %1$s models</string>
@@ -1089,6 +1100,7 @@
     <string name="diagnostics_storage_environment">Linux environments</string>
     <string name="diagnostics_storage_alpine">· Alpine</string>
     <string name="diagnostics_storage_debian">· Debian</string>
+    <string name="diagnostics_storage_build_caches">· Build caches</string>
     <string name="diagnostics_storage_leftover">· Leftover setup files</string>
     <string name="diagnostics_storage_workspace">Workspace</string>
     <string name="diagnostics_storage_cache">Download cache</string>
@@ -1102,6 +1114,13 @@
     <string name="diagnostics_storage_cache_cleared">Download cache cleared</string>
     <string name="diagnostics_storage_cache_busy">An install is running. Try again when it finishes.</string>
     <string name="diagnostics_storage_cache_failed">Couldn\'t clear the download cache</string>
+    <string name="diagnostics_storage_clear_builds">Clear build caches</string>
+    <string name="diagnostics_storage_clear_builds_title">Clear the build caches?</string>
+    <string name="diagnostics_storage_clear_builds_body">This removes %1$s of downloads and build results that Gradle, npm, pip and Go keep in the Linux environments. The next build downloads what it needs again, so it takes longer. Your chats, projects and sign-ins stay as they are.</string>
+    <string name="diagnostics_storage_builds_cleared">Build caches cleared</string>
+    <string name="diagnostics_storage_builds_busy">An agent, a terminal, a build or an install is active. Try again a few minutes after it ends.</string>
+    <string name="diagnostics_storage_builds_in_use">A build tool still has these files open. Run ./gradlew --stop, or try again later.</string>
+    <string name="diagnostics_storage_builds_failed">Couldn\'t clear the build caches</string>
     <string name="diagnostics_copy_button">Copy Diagnostics</string>
 
     <!-- Session detail -->
@@ -1730,11 +1749,29 @@
     <string name="agent_accounts_remove_cd">Remove %1$s</string>
     <string name="agent_accounts_remove_title">Remove this saved account?</string>
     <string name="agent_accounts_remove_body">%1$s is forgotten on this phone. The account itself does not change.</string>
+    <string name="agent_accounts_remove_body_active">%1$s stays signed in here. Only its saved copy is forgotten. To sign out, use Sign out above.</string>
     <string name="agent_accounts_remove_confirm">Remove</string>
     <string name="agent_accounts_busy">A chat is running on this agent. Switch accounts when it has finished.</string>
     <string name="agent_accounts_unknown">This sign-in names no account, so it cannot be kept apart from the others.</string>
     <string name="agent_accounts_failed">Could not change the account. Try again.</string>
+    <string name="chat_activity_writing">Writing…</string>
+    <string name="chat_activity_tool">Running %1$s…</string>
+    <string name="chat_activity_thinking_more">Thinking more…</string>
+    <string name="chat_activity_thinking_deep">Deep in thought…</string>
+    <string name="chat_activity_tokens">~%1$s tokens</string>
     <string name="workspace_documents_summary">Workspace</string>
+    <string name="agent_folders_summary">Skills and plugins</string>
+    <string name="agent_folder_skills">%1$s skills</string>
+    <string name="agent_folder_plugins">%1$s plugins</string>
+    <string name="agent_folder_commands">%1$s commands</string>
+    <string name="agent_folder_agents">%1$s agents</string>
     <string name="voice_read_progress_aloud">Read progress aloud</string>
     <string name="voice_read_progress_aloud_description">With the speaker switch by the message box on, also read what the agent writes between its steps, not only the final answer.</string>
+    <string name="voice_turn_failed">The reply failed: %1$s</string>
+    <plurals name="subagent_group_count">
+        <item quantity="one">%d sub-agent</item>
+        <item quantity="other">%d sub-agents</item>
+    </plurals>
+    <string name="subagent_group_running">%1$s · %2$d running</string>
+    <string name="app_update_available">Version %1$s is available</string>
 </resources>

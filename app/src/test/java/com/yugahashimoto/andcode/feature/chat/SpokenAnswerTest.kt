@@ -63,4 +63,16 @@ class SpokenAnswerTest {
             )
         assertEquals(emptyList<ProgressStretch>(), finishedStretches(messages))
     }
+
+    @Test
+    fun `a failure is read as its first line without URLs or request ids`() {
+        assertEquals("Server is busy", spokenFailure("  Server is busy\n{\"error\":{\"code\":529}}"))
+        assertEquals("Unauthorized", spokenFailure("Unauthorized, url: https://api.example.com, request id: abc123"))
+        assertEquals(
+            "unexpected status 404 Not Found: No route for POST /v1/responses.",
+            spokenFailure("unexpected status 404 Not Found: No route for POST /v1/responses., url: https://api.example.com/v1/responses"),
+        )
+        assertEquals("Out of credits (see for details)", spokenFailure("Out of credits (see https://example.com/billing for details)"))
+        assertEquals(161, spokenFailure("x".repeat(400)).length)
+    }
 }

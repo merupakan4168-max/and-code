@@ -141,6 +141,13 @@
     <string name="workspace_delete_retry">إعادة المحاولة</string>
     <string name="workspace_choose_folder">اختيار مجلد موجود</string>
     <string name="cd_choose_folder">اختيار مجلد موجود</string>
+    <string name="workspace_new_project">مشروع جديد</string>
+    <string name="workspace_new_project_title">مشروع جديد</string>
+    <string name="workspace_new_project_name">الاسم</string>
+    <string name="workspace_new_project_path">سيُنشئ %1$s</string>
+    <string name="workspace_new_project_exists">يوجد مجلد باسم %1$s في مساحة العمل بالفعل</string>
+    <string name="workspace_new_project_failed">تعذّر إنشاء المجلد</string>
+    <string name="workspace_new_project_create">إنشاء</string>
     <string name="workspace_folder_picker_up">مستوى للأعلى</string>
     <string name="workspace_folder_picker_empty">لا توجد مجلدات فرعية هنا.</string>
     <string name="workspace_folder_picker_select">استخدام هذا المجلد</string>
@@ -882,6 +889,10 @@
     <string name="font_size_dialog_title">حجم الخط</string>
     <string name="widget_quick_input_hint">أرسل رسالة…</string>
     <string name="model_visibility_row">النماذج المرئية</string>
+    <string name="subagent_model_row">النموذج الافتراضي للوكلاء الفرعيين</string>
+    <string name="subagent_model_same">نفس نموذج المحادثة</string>
+    <string name="subagent_model_body">يعمل الوكلاء الفرعيون في OpenCode بهذا النموذج. تحتفظ المحادثة بالنموذج الذي تختاره فيها.</string>
+    <string name="subagent_model_save_failed">تعذّر حفظ نموذج الوكلاء الفرعيين</string>
     <string name="model_visibility_title">النماذج المرئية</string>
     <string name="model_visibility_caption">أزل التحديد عن النماذج لإخفائها من قائمة اختيار النموذج.</string>
     <string name="model_visibility_toggle_all">إظهار أو إخفاء كل نماذج %1$s</string>
@@ -1120,6 +1131,7 @@
     <string name="diagnostics_storage_environment">بيئات Linux</string>
     <string name="diagnostics_storage_alpine">· Alpine</string>
     <string name="diagnostics_storage_debian">· Debian</string>
+    <string name="diagnostics_storage_build_caches">· ذاكرة البناء المؤقتة</string>
     <string name="diagnostics_storage_leftover">· ملفات إعداد متبقية</string>
     <string name="diagnostics_storage_workspace">مساحة العمل</string>
     <string name="diagnostics_storage_cache">ذاكرة التنزيلات المؤقتة</string>
@@ -1133,6 +1145,13 @@
     <string name="diagnostics_storage_cache_cleared">تم مسح ذاكرة التنزيلات المؤقتة</string>
     <string name="diagnostics_storage_cache_busy">يجري تثبيت الآن. حاول مرة أخرى عند انتهائه.</string>
     <string name="diagnostics_storage_cache_failed">تعذّر مسح ذاكرة التنزيلات المؤقتة</string>
+    <string name="diagnostics_storage_clear_builds">مسح ذاكرة البناء المؤقتة</string>
+    <string name="diagnostics_storage_clear_builds_title">هل تريد مسح ذاكرة البناء المؤقتة؟</string>
+    <string name="diagnostics_storage_clear_builds_body">سيؤدي هذا إلى حذف %1$s من التنزيلات ونتائج البناء التي يحتفظ بها Gradle وnpm وpip وGo في بيئات Linux. ستنزّل عملية البناء التالية ما تحتاج إليه مرة أخرى، لذلك ستستغرق وقتًا أطول. تبقى محادثاتك ومشاريعك وبيانات تسجيل الدخول كما هي.</string>
+    <string name="diagnostics_storage_builds_cleared">تم مسح ذاكرة البناء المؤقتة</string>
+    <string name="diagnostics_storage_builds_busy">لا يزال وكيل أو طرفية أو عملية بناء أو تثبيت قيد التشغيل. حاول مرة أخرى بعد بضع دقائق من الانتهاء.</string>
+    <string name="diagnostics_storage_builds_in_use">لا تزال أداة بناء تستخدم هذه الملفات. شغّل ‎./gradlew --stop أو حاول مرة أخرى لاحقًا.</string>
+    <string name="diagnostics_storage_builds_failed">تعذّر مسح ذاكرة البناء المؤقتة</string>
     <string name="diagnostics_copy_button">نسخ التشخيص</string>
 
     <!-- Session detail -->
@@ -1780,11 +1799,33 @@
     <string name="agent_accounts_remove_cd">إزالة %1$s</string>
     <string name="agent_accounts_remove_title">هل تريد إزالة هذا الحساب المحفوظ؟</string>
     <string name="agent_accounts_remove_body">سيُنسى %1$s على هذا الهاتف. لن يتغير الحساب نفسه.</string>
+    <string name="agent_accounts_remove_body_active">يبقى %1$s مسجَّل الدخول هنا، وتُنسى نسخته المحفوظة فقط. لتسجيل الخروج، استخدم «تسجيل الخروج» في الأعلى.</string>
     <string name="agent_accounts_remove_confirm">إزالة</string>
     <string name="agent_accounts_busy">تعمل محادثة على هذا الوكيل. بدّل الحساب عند انتهائها.</string>
     <string name="agent_accounts_unknown">لا يحدد تسجيل الدخول هذا أي حساب، لذا لا يمكن حفظه بشكل منفصل.</string>
     <string name="agent_accounts_failed">تعذّر تغيير الحساب. حاول مرة أخرى.</string>
+    <string name="chat_activity_writing">جارٍ الكتابة…</string>
+    <string name="chat_activity_tool">جارٍ تشغيل %1$s…</string>
+    <string name="chat_activity_thinking_more">يفكر أكثر…</string>
+    <string name="chat_activity_thinking_deep">مستغرق في التفكير…</string>
+    <string name="chat_activity_tokens">~%1$s رمز</string>
     <string name="workspace_documents_summary">مساحة العمل</string>
+    <string name="agent_folders_summary">المهارات والإضافات</string>
+    <string name="agent_folder_skills">مهارات %1$s</string>
+    <string name="agent_folder_plugins">إضافات %1$s</string>
+    <string name="agent_folder_commands">أوامر %1$s</string>
+    <string name="agent_folder_agents">وكلاء %1$s</string>
     <string name="voice_read_progress_aloud">قراءة التقدم بصوت عالٍ</string>
     <string name="voice_read_progress_aloud_description">عند تشغيل مفتاح السماعة بجانب مربع الرسالة، اقرأ أيضًا ما يكتبه الوكيل بين خطواته، وليس الإجابة النهائية فقط.</string>
+    <string name="voice_turn_failed">فشل الرد: %1$s</string>
+    <plurals name="subagent_group_count">
+        <item quantity="zero">%d وكيل فرعي</item>
+        <item quantity="one">وكيل فرعي واحد</item>
+        <item quantity="two">وكيلان فرعيان</item>
+        <item quantity="few">%d وكلاء فرعيين</item>
+        <item quantity="many">%d وكيلًا فرعيًا</item>
+        <item quantity="other">%d وكيل فرعي</item>
+    </plurals>
+    <string name="subagent_group_running">%1$s · %2$d قيد التشغيل</string>
+    <string name="app_update_available">الإصدار %1$s متاح</string>
 </resources>

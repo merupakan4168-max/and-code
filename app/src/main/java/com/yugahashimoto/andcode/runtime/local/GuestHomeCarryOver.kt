@@ -56,7 +56,7 @@ internal fun carryOverGuestHome(
  * leaving such a cache behind would break what links to it. A link in place of one of these folders
  * is carried as a link.
  */
-private val DISPOSABLE_HOME_CACHES =
+internal val DISPOSABLE_HOME_CACHES =
     setOf(
         "root/.gradle/caches",
         "root/.gradle/daemon",

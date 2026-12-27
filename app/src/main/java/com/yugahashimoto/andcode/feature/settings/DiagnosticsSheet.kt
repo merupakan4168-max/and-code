@@ -22,6 +22,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -36,9 +37,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.yugahashimoto.andcode.AndCodeApplication
 import com.yugahashimoto.andcode.BuildConfig
 import com.yugahashimoto.andcode.R
 import com.yugahashimoto.andcode.core.diagnostics.CrashLog
+import com.yugahashimoto.andcode.runtime.local.AdbConnectionManager
+import com.yugahashimoto.andcode.runtime.local.GuestBuildCaches
 import com.yugahashimoto.andcode.runtime.local.RuntimeCacheGuard
 import com.yugahashimoto.andcode.runtime.local.RuntimeStorageUsage
 import com.yugahashimoto.andcode.ui.components.LabelValueRow
@@ -66,7 +70,9 @@ fun DiagnosticsSheet(
     val freeMemoryMb = runtime.freeMemory() / (1024L * 1024L)
     val maxMemoryMb = runtime.maxMemory() / (1024L * 1024L)
 
-    val statFs = remember { StatFs(Environment.getDataDirectory().path) }
+    // Bumped after a cache is cleared, so the storage numbers are read again.
+    var usageGeneration by remember { mutableIntStateOf(0) }
+    val statFs = remember(usageGeneration) { StatFs(Environment.getDataDirectory().path) }
     val availableBytes = statFs.availableBytes
     val totalBytes = statFs.totalBytes
 
@@ -81,8 +87,6 @@ fun DiagnosticsSheet(
     // Where the runtime's space goes (#800). Walking a large install takes a moment, so the rows
     // fill in once it is done; a failed walk shows a dash rather than staying on "Calculating".
     val runtimeDirectory = remember { File(context.filesDir, "runtime") }
-    // Bumped after the cache is cleared, so the rows are measured again.
-    var usageGeneration by remember { mutableIntStateOf(0) }
     val runtimeUsage by produceState<Result<RuntimeStorageUsage>?>(initialValue = null, usageGeneration) {
         value = null
         value =
@@ -121,6 +125,7 @@ fun DiagnosticsSheet(
                 appendLine("- Linux environments: ${formatBytes(usage.environment)}")
                 appendLine("  - Alpine: ${formatBytes(usage.alpine)}")
                 appendLine("  - Debian: ${formatBytes(usage.debian)}")
+                appendLine("  - Build caches: ${formatBytes(usage.buildCaches)}")
                 appendLine("  - Leftover setup files: ${formatBytes(usage.leftover)}")
                 appendLine("- Workspace: ${formatBytes(usage.workspace)}")
                 appendLine("- Download cache: ${formatBytes(usage.cache)}")
@@ -192,13 +197,7 @@ fun DiagnosticsSheet(
                     LabelValueRow(label = stringResource(R.string.diagnostics_available), value = formatBytes(availableBytes))
                     LabelValueRow(label = stringResource(R.string.diagnostics_total), value = formatBytes(totalBytes))
                     RuntimeUsageRows(runtimeUsage)
-                    if ((usage?.cache ?: 0L) > 0L) {
-                        ClearCacheButton(
-                            cacheBytes = usage?.cache ?: 0L,
-                            runtimeDirectory = runtimeDirectory,
-                            onCleared = { usageGeneration++ },
-                        )
-                    }
+                    if (usage != null) ClearCacheButtons(usage, runtimeDirectory, onCleared = { usageGeneration++ })
                 }
             }
 
@@ -268,6 +267,9 @@ private fun RuntimeUsageRows(result: Result<RuntimeStorageUsage>?) {
         if (usage.debian > 0L) {
             LabelValueRow(label = stringResource(R.string.diagnostics_storage_debian), value = formatBytes(usage.debian))
         }
+        if (usage.buildCaches > 0L) {
+            LabelValueRow(label = stringResource(R.string.diagnostics_storage_build_caches), value = formatBytes(usage.buildCaches))
+        }
         if (usage.leftover > 0L) {
             LabelValueRow(label = stringResource(R.string.diagnostics_storage_leftover), value = formatBytes(usage.leftover))
         }
@@ -278,49 +280,118 @@ private fun RuntimeUsageRows(result: Result<RuntimeStorageUsage>?) {
     LabelValueRow(label = stringResource(R.string.diagnostics_storage_temp), value = size { it.temp })
 }
 
+private class ClearCacheTexts(
+    val button: Int,
+    val title: Int,
+    val body: Int,
+    val cleared: Int,
+    val busy: Int,
+    val failed: Int,
+    val inUse: Int = busy,
+)
+
+private val DOWNLOAD_CACHE_TEXTS =
+    ClearCacheTexts(
+        button = R.string.diagnostics_storage_clear_cache,
+        title = R.string.diagnostics_storage_clear_cache_title,
+        body = R.string.diagnostics_storage_clear_cache_body,
+        cleared = R.string.diagnostics_storage_cache_cleared,
+        busy = R.string.diagnostics_storage_cache_busy,
+        failed = R.string.diagnostics_storage_cache_failed,
+    )
+
+private val BUILD_CACHES_TEXTS =
+    ClearCacheTexts(
+        button = R.string.diagnostics_storage_clear_builds,
+        title = R.string.diagnostics_storage_clear_builds_title,
+        body = R.string.diagnostics_storage_clear_builds_body,
+        cleared = R.string.diagnostics_storage_builds_cleared,
+        busy = R.string.diagnostics_storage_builds_busy,
+        failed = R.string.diagnostics_storage_builds_failed,
+        inUse = R.string.diagnostics_storage_builds_in_use,
+    )
+
+/** One button for each cache that is not empty. Only one is cleared at a time, as all sizes are read again after it. */
+@Composable
+private fun ClearCacheButtons(
+    usage: RuntimeStorageUsage,
+    runtimeDirectory: File,
+    onCleared: () -> Unit,
+) {
+    val context = LocalContext.current
+    val runtimeWork = remember { (context.applicationContext as AndCodeApplication).runtimeWork }
+    val clearing = remember { mutableStateOf(false) }
+    if (usage.cache > 0L) {
+        ClearCacheButton(
+            texts = DOWNLOAD_CACHE_TEXTS,
+            cacheBytes = usage.cache,
+            clearing = clearing,
+            clear = { RuntimeCacheGuard.clear(runtimeDirectory) },
+            onCleared = onCleared,
+        )
+    }
+    if (usage.buildCaches > 0L) {
+        ClearCacheButton(
+            texts = BUILD_CACHES_TEXTS,
+            cacheBytes = usage.buildCaches,
+            clearing = clearing,
+            clear = {
+                GuestBuildCaches.clear(runtimeDirectory) {
+                    // Reconnecting adb counts as work every so often, but builds nothing.
+                    (runtimeWork.activeTags.value - AdbConnectionManager.ADB_LEASE_TAG).isNotEmpty()
+                }
+            },
+            onCleared = onCleared,
+        )
+    }
+}
+
 /**
- * Empties the download cache (#800). It only holds install archives and package downloads, which
- * the next install or rebuild fetches again, so nothing the user made is lost. An install that is
- * using the cache makes the clear refuse rather than pull an archive out from under it.
+ * Empties a cache of [cacheBytes] after asking (#800). The download cache only holds install archives
+ * and package downloads, which the next install or rebuild fetches again, and the build caches only
+ * what the next build does, so nothing the user made is lost. [clear] refuses while the cache is in
+ * use rather than pull a file out from under an install or a build.
  */
 @Composable
 private fun ClearCacheButton(
+    texts: ClearCacheTexts,
     cacheBytes: Long,
-    runtimeDirectory: File,
+    clearing: MutableState<Boolean>,
+    clear: () -> RuntimeCacheGuard.ClearResult,
     onCleared: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var confirming by remember { mutableStateOf(false) }
-    var clearing by remember { mutableStateOf(false) }
-    val cleared = stringResource(R.string.diagnostics_storage_cache_cleared)
-    val busy = stringResource(R.string.diagnostics_storage_cache_busy)
-    val failed = stringResource(R.string.diagnostics_storage_cache_failed)
+    var refusal by remember { mutableStateOf<Int?>(null) }
+    val cleared = stringResource(texts.cleared)
+    val failed = stringResource(texts.failed)
 
-    TextButton(onClick = { confirming = true }, enabled = !clearing) {
-        Text(stringResource(R.string.diagnostics_storage_clear_cache))
+    TextButton(onClick = { confirming = true }, enabled = !clearing.value) {
+        Text(stringResource(texts.button))
     }
     if (confirming) {
         AlertDialog(
             onDismissRequest = { confirming = false },
-            title = { Text(stringResource(R.string.diagnostics_storage_clear_cache_title)) },
-            text = { Text(stringResource(R.string.diagnostics_storage_clear_cache_body, formatBytes(cacheBytes))) },
+            title = { Text(stringResource(texts.title)) },
+            text = { Text(stringResource(texts.body, formatBytes(cacheBytes))) },
             confirmButton = {
                 TextButton(
                     onClick = {
                         confirming = false
-                        clearing = true
+                        clearing.value = true
                         scope.launch {
-                            val done = withContext(Dispatchers.IO) { runCatching { RuntimeCacheGuard.clear(runtimeDirectory) } }
-                            clearing = false
-                            val message =
-                                when (done.getOrNull()) {
-                                    RuntimeCacheGuard.ClearResult.CLEARED -> cleared
-                                    RuntimeCacheGuard.ClearResult.BUSY -> busy
-                                    RuntimeCacheGuard.ClearResult.INCOMPLETE, null -> failed
+                            val result = withContext(Dispatchers.IO) { runCatching(clear).getOrNull() }
+                            clearing.value = false
+                            when (result) {
+                                RuntimeCacheGuard.ClearResult.BUSY -> refusal = texts.busy
+                                RuntimeCacheGuard.ClearResult.IN_USE -> refusal = texts.inUse
+                                RuntimeCacheGuard.ClearResult.CLEARED, RuntimeCacheGuard.ClearResult.INCOMPLETE, null -> {
+                                    val message = if (result == RuntimeCacheGuard.ClearResult.CLEARED) cleared else failed
+                                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                                    onCleared()
                                 }
-                            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                            onCleared()
+                            }
                         }
                     },
                 ) {
@@ -329,6 +400,16 @@ private fun ClearCacheButton(
             },
             dismissButton = {
                 TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
+    refusal?.let { reason ->
+        // Not a toast: Android cuts those off after two lines, before the part that says what to do.
+        AlertDialog(
+            onDismissRequest = { refusal = null },
+            text = { Text(stringResource(reason)) },
+            confirmButton = {
+                TextButton(onClick = { refusal = null }) { Text(stringResource(R.string.close_description)) }
             },
         )
     }

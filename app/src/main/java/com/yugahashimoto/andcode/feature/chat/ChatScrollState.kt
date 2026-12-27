@@ -7,6 +7,9 @@ import androidx.compose.foundation.lazy.LazyListState
 
 private const val DEFAULT_BOTTOM_TOLERANCE_PX = 4
 
+/** The most items an animated scroll to the bottom may still have ahead of it, see [ChatListViewport.isNearBottom]. */
+private const val MAX_ANIMATED_ITEMS = 3
+
 /**
  * Snapshot of the chat `LazyColumn` geometry needed to tell whether the last item sits completely
  * above the composer or has its bottom edge clipped below the viewport.
@@ -37,6 +40,16 @@ internal data class ChatListViewport(
             lastIndex == null || lastBottom == null -> true
             else -> lastIndex >= totalItemsCount - 1 && lastBottom <= contentBottomPx + tolerancePx
         }
+    }
+
+    /**
+     * True when few enough items lie below the last visible one to animate past them. The list builds
+     * every item an animated scroll passes, so from further up the reader would watch the transcript
+     * go by: opening a chat of 114 messages took 5 s that way on a Galaxy F41.
+     */
+    fun isNearBottom(): Boolean {
+        val lastVisible = lastVisibleItemIndex ?: return false
+        return totalItemsCount - 1 - lastVisible <= MAX_ANIMATED_ITEMS
     }
 
     /**
@@ -133,15 +146,17 @@ internal fun LazyListLayoutInfo.toChatListViewport(): ChatListViewport {
 
 /**
  * Scrolls to the bottom edge of the very last item in the `LazyColumn` (including trailing status
- * items like processing/thinking/error), not just the top of that item.
+ * items like processing/thinking/error), not just the top of that item. [animate] only applies near
+ * the bottom; from further up it jumps, as when a chat opens or the reader returns from old messages.
  */
 internal suspend fun LazyListState.scrollToBottomOfList(animate: Boolean) {
     val totalItems = layoutInfo.totalItemsCount
     if (totalItems <= 0) return
     val lastIndex = totalItems - 1
     val before = layoutInfo.toChatListViewport()
+    val animated = animate && before.isNearBottom()
     if (before.lastVisibleItemIndex == null || before.lastVisibleItemIndex < lastIndex) {
-        if (animate) {
+        if (animated) {
             animateScrollToItem(lastIndex)
         } else {
             scrollToItem(lastIndex)
@@ -149,7 +164,7 @@ internal suspend fun LazyListState.scrollToBottomOfList(animate: Boolean) {
     }
     val overflow = layoutInfo.toChatListViewport().bottomOverflowPx()
     if (overflow > 0) {
-        if (animate) {
+        if (animated) {
             animateScrollBy(overflow.toFloat())
         } else {
             scrollBy(overflow.toFloat())

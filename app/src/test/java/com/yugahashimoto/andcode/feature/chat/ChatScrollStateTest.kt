@@ -82,6 +82,28 @@ class ChatScrollStateTest {
     }
 
     @Test
+    fun `only the last few items are close enough to animate past`() {
+        fun viewport(
+            total: Int,
+            lastVisible: Int?,
+        ) = ChatListViewport(
+            totalItemsCount = total,
+            lastVisibleItemIndex = lastVisible,
+            lastVisibleItemBottomPx = lastVisible?.let { 400 },
+            viewportEndOffsetPx = 432,
+            afterContentPaddingPx = 32,
+        )
+
+        // A chat that just opened shows its first messages while the end is far below.
+        assertFalse(viewport(total = 100, lastVisible = 4).isNearBottom())
+        assertFalse(viewport(total = 100, lastVisible = null).isNearBottom())
+        assertFalse(viewport(total = 10, lastVisible = 5).isNearBottom())
+        // The scroll-down button is tapped just above the end.
+        assertTrue(viewport(total = 10, lastVisible = 6).isNearBottom())
+        assertTrue(viewport(total = 10, lastVisible = 9).isNearBottom())
+    }
+
+    @Test
     fun `opening keyboard shrinks viewport and keeps anchored chat pinned without animation lag`() {
         val initial =
             ChatScrollAnchor()
