@@ -171,6 +171,7 @@ import com.yugahashimoto.andcode.feature.workspace.GitHubAutoAttachChips
 import com.yugahashimoto.andcode.feature.workspace.GitHubReference
 import com.yugahashimoto.andcode.feature.workspace.WorkspaceFolders
 import com.yugahashimoto.andcode.runtime.LocalAgent
+import com.yugahashimoto.andcode.runtime.ModStatusLine
 import com.yugahashimoto.andcode.runtime.PermissionResponse
 import com.yugahashimoto.andcode.runtime.RuntimeTarget
 import com.yugahashimoto.andcode.runtime.SubscriptionRateLimit
@@ -206,7 +207,8 @@ private data class MessageActionTarget(
     val text: String,
     val canEdit: Boolean,
     val canDelete: Boolean,
-    val canReadAloud: Boolean = false,
+    /** Any message with text can be read aloud from its menu, the user's own included (#1008). */
+    val canReadAloud: Boolean = text.isNotBlank(),
 )
 
 private const val DRAFT_SAVE_DEBOUNCE_MS = 400L
@@ -366,6 +368,8 @@ fun ChatHomeScreen(
     onRefreshRateLimits: () -> Unit = {},
     workspaces: List<WorkspaceRef> = emptyList(),
     onSelectWorkspace: (String) -> Unit = {},
+    /** What the agent's mods draw above the message box, or null when nothing is drawn or the user left it off (#896). */
+    modStatus: ModStatusLine? = null,
 ) {
     // Saved state, not plain remember: the Activity is recreated on rotation and other
     // configuration changes, and a remembered field would come back empty. The TextFieldValue
@@ -389,7 +393,12 @@ fun ChatHomeScreen(
             }
         }
     var showModelPicker by remember { mutableStateOf(false) }
+    val openModelPicker: () -> Unit = {
+        onRefreshCatalog()
+        showModelPicker = true
+    }
     var showRateLimitSheet by remember { mutableStateOf(false) }
+    var showChatStatistics by remember { mutableStateOf(false) }
     val errorKind = classifyChatError(state.error)
     val runtimeNotReady = errorKind == ChatErrorKind.RUNTIME_NOT_READY && state.messages.isEmpty()
     val isAtBottom = remember { mutableStateOf(true) }
@@ -800,7 +809,13 @@ fun ChatHomeScreen(
                                             onOpenSubagent = onOpenSubagent,
                                             onImageClick = { selectedImage = it },
                                             onPreviewRequested = { url -> onPreviewRequested(PreviewTarget.Url(url)) },
-                                            onOpenProviderSettings = onOpenProviderSettings,
+                                            errorActions =
+                                                ErrorCardActions(
+                                                    onOpenProviderSettings,
+                                                    openModelPicker,
+                                                    onSendAsyncReply,
+                                                    state.sessionId,
+                                                ),
                                             subagentGroupOpen = entry.id in openSubagentGroups[chatKey].orEmpty(),
                                             onToggleSubagentGroup = {
                                                 val open = openSubagentGroups[chatKey].orEmpty()
@@ -872,15 +887,14 @@ fun ChatHomeScreen(
                                             onOpenLocalSetup = onOpenLocalSetup,
                                             onOpenRemoteSetup = onOpenRemoteSetup,
                                             onOpenProviderSettings = onOpenProviderSettings,
+                                            onPickModel = openModelPicker,
+                                            modelInUse = modelInUse(providers, selectedProviderId, selectedModelId),
                                             onSwitchAgent =
                                                 if (errorKind == ChatErrorKind.RATE_LIMITED ||
                                                     errorKind == ChatErrorKind.MODEL_REGION_LOCKED ||
                                                     errorKind == ChatErrorKind.AUTH_ERROR
                                                 ) {
-                                                    {
-                                                        onRefreshCatalog()
-                                                        showModelPicker = true
-                                                    }
+                                                    openModelPicker
                                                 } else {
                                                     null
                                                 },
@@ -971,6 +985,7 @@ fun ChatHomeScreen(
             if (!runtimeNotReady && state.isReadOnly) {
                 SubagentReadOnlyBar()
             } else if (!runtimeNotReady) {
+                modStatus?.let { ModStatusBar(it) }
                 quote?.let { text ->
                     QuotePreview(
                         text = text,
@@ -1019,14 +1034,13 @@ fun ChatHomeScreen(
                     onMic = onMic,
                     onOpenVoiceSettings = onOpenVoiceSettings,
                     readAnswersAloud = readAnswersAloud,
+                    readingAloud = readingAloud,
+                    onStopReadingAloud = onStopReadingAloud,
                     onReadAnswersAloudChange = onReadAnswersAloudChange,
                     isListening = state.isListening,
                     isSpeechProcessing = state.isSpeechProcessing,
-                    modelLabel = selectedModel?.name ?: selectedModelId ?: stringResource(R.string.chat_model_short_default),
-                    onModelChipClick = {
-                        onRefreshCatalog()
-                        showModelPicker = true
-                    },
+                    modelLabel = composerModelLabel(state, providers, selectedModel?.name ?: selectedModelId),
+                    onModelChipClick = openModelPicker,
                     agents = agents,
                     selectedAgentId = selectedAgentId,
                     onSelectAgent = onSelectAgent,
@@ -1074,10 +1088,7 @@ fun ChatHomeScreen(
                             inputValue = TextFieldValue("")
                             when (suggestion.command.action) {
                                 SlashAction.NEW_CHAT, SlashAction.CLEAR -> onNewChat()
-                                SlashAction.MODEL -> {
-                                    onRefreshCatalog()
-                                    showModelPicker = true
-                                }
+                                SlashAction.MODEL -> openModelPicker()
                                 SlashAction.HELP -> showSlashHelp = true
                                 // The composer opens these pickers itself.
                                 SlashAction.AGENT, SlashAction.ATTACH -> Unit
@@ -1123,6 +1134,8 @@ fun ChatHomeScreen(
                     supportsRateLimits = supportsRateLimits,
                     rateLimitsRefreshing = rateLimitsRefreshing,
                     onRateLimitClick = { showRateLimitSheet = true },
+                    // Tapping the context meter opens the chat's statistics (#1032).
+                    onContextMeterClick = { showChatStatistics = true },
                 )
             }
         }
@@ -1152,6 +1165,14 @@ fun ChatHomeScreen(
                 onClose = { showSidePanel = false },
             )
         }
+    }
+
+    if (showChatStatistics) {
+        ChatStatisticsSheet(
+            usage = state.sessionUsage,
+            messages = state.messages,
+            onDismiss = { showChatStatistics = false },
+        )
     }
 
     if (showRateLimitSheet) {
@@ -1872,6 +1893,10 @@ private fun ChatErrorCard(
     onSwitchAgent: (() -> Unit)? = null,
     historyLoadFailed: Boolean = false,
     onRetryHistoryLoad: () -> Unit = {},
+    /** Opens the model picker, offered first when another model is the way out (#989). */
+    onPickModel: (() -> Unit)? = null,
+    /** The model the chat is on, shown with such an error so it is visible which one hit it. */
+    modelInUse: String? = null,
 ) {
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -1890,7 +1915,17 @@ private fun ChatErrorCard(
                     text = stringResource(guided.second),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (onSwitchAgent != null) {
+                if (modelInUse != null && kind.picksAnotherModel()) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(R.string.chat_error_model_in_use, modelInUse),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (onPickModel != null && kind.picksAnotherModel()) {
+                    GuidedErrorActions(onPickModel, onOpenProviderSettings)
+                } else if (onSwitchAgent != null) {
                     Spacer(Modifier.height(12.dp))
                     Button(onClick = onSwitchAgent) {
                         Text(stringResource(R.string.chat_error_switch_agent))
@@ -2124,6 +2159,9 @@ private fun ChatComposer(
     /** A long press on the mic opens the voice settings: engine, voice and reading aloud (#873). */
     onOpenVoiceSettings: () -> Unit = {},
     readAnswersAloud: Boolean,
+    // While an answer is read aloud, the speaker becomes a Stop that leaves the setting as it is (#873).
+    readingAloud: Boolean = false,
+    onStopReadingAloud: () -> Unit = {},
     onReadAnswersAloudChange: ((Boolean) -> Unit)?,
     isListening: Boolean,
     isSpeechProcessing: Boolean,
@@ -2182,6 +2220,7 @@ private fun ChatComposer(
     supportsRateLimits: Boolean = false,
     rateLimitsRefreshing: Boolean = false,
     onRateLimitClick: () -> Unit = {},
+    onContextMeterClick: (() -> Unit)? = null,
 ) {
     val input = inputValue.text
     val voiceActive = isListening || isSpeechProcessing
@@ -2510,7 +2549,9 @@ private fun ChatComposer(
                     if (isListening) {
                         VolumeMeter(amplitude = 0.5f, idle = true)
                     }
-                    if (onReadAnswersAloudChange != null) {
+                    if (readingAloud) {
+                        StopReadingAloudButton(onClick = onStopReadingAloud)
+                    } else if (onReadAnswersAloudChange != null) {
                         ReadAnswersAloudToggle(checked = readAnswersAloud, onCheckedChange = onReadAnswersAloudChange)
                     }
                     val micContainerColor =
@@ -2654,6 +2695,7 @@ private fun ChatComposer(
                     CompactContextMeter(
                         tokensUsed = contextTokensUsed,
                         contextLimit = contextLimit,
+                        onClick = onContextMeterClick,
                     )
                 }
                 if (isRunning && tokensPerSecond >= 0.05) {
@@ -2929,6 +2971,7 @@ private fun CompactContextButton(
 private fun CompactContextMeter(
     tokensUsed: Long,
     contextLimit: Long,
+    onClick: (() -> Unit)? = null,
 ) {
     // Session token totals can exceed the model window; the meter represents window usage.
     val displayedTokens = tokensUsed.coerceIn(0L, contextLimit)
@@ -2939,10 +2982,15 @@ private fun CompactContextMeter(
             fraction >= 0.7f -> MaterialTheme.colorScheme.tertiary
             else -> MaterialTheme.colorScheme.primary
         }
+    val openLabel = stringResource(R.string.chat_stats_open)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
-        modifier = Modifier.padding(horizontal = 2.dp),
+        modifier =
+            Modifier
+                .then(if (onClick != null) Modifier.clickable(onClickLabel = openLabel, onClick = onClick) else Modifier)
+                .padding(horizontal = 2.dp)
+                .testTag("chat-context-meter"),
     ) {
         LinearProgressIndicator(
             progress = { fraction },

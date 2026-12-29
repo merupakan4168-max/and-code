@@ -60,6 +60,7 @@
     <string name="tool_status_running">Выполняется</string>
     <string name="tool_status_completed">Завершено</string>
     <string name="tool_status_error">Ошибка</string>
+    <string name="tool_status_stopped">Остановлено</string>
     <string name="tool_input_label">Ввод</string>
     <string name="tool_output_label">Вывод</string>
     <string name="tool_output_truncated">…вывод обрезан</string>
@@ -158,6 +159,7 @@
     <string name="chat_read_answers_aloud">Читать ответы вслух</string>
     <string name="action_read_aloud">Прочитать вслух</string>
     <string name="action_stop_reading_aloud">Остановить чтение</string>
+    <string name="read_aloud_piece_failed">Часть ответа не удалось прочитать вслух. Остальное будет прочитано.</string>
     <string name="mic_permission_required">Для голосового ввода требуется разрешение на микрофон (RECORD_AUDIO)</string>
     <string name="voice_response">Озвучивать ответы</string>
     <string name="continuous_conversation">Непрерывный разговор</string>
@@ -192,7 +194,7 @@
     <string name="chat_stall_reason_awaiting_permission">Выполнение ждёт подтверждения. Ответьте на запрос подтверждения, чтобы продолжить.</string>
     <string name="chat_stall_reason_awaiting_question">Выполнение ждёт ответа на вопрос. Ответьте, чтобы продолжить.</string>
     <string name="chat_stall_reason_stream_disconnected">Соединение событий разорвано, поэтому прогресс не доходит до приложения.</string>
-    <string name="chat_stall_reason_provider_retrying">Поставщик модели продолжает возвращать ошибки, среда выполнения повторяет запрос. Если поставщик восстановится, выполнение продолжится; остановите его, если не хотите ждать.</string>
+    <string name="chat_stall_reason_provider_retrying">Поставщик модели ещё не ответил, среда выполнения повторяет запрос. Когда поставщик ответит, выполнение продолжится; остановите его, если не хотите ждать.</string>
     <string name="chat_stall_reason_tool_running">Инструмент %1$s всё ещё работает и ничего не вернул.</string>
     <string name="chat_stall_reason_no_output">Среда выполнения сообщает, что работа идёт, но ничего не выдаёт. Скорее всего, она остановилась.</string>
     <string name="chat_stall_reason_tool_running_unnamed">Инструмент всё ещё работает и ничего не вернул.</string>
@@ -370,10 +372,18 @@
     <string name="unavailable_value">Н/Д</string>
     <string name="memory_label">Память</string>
     <string name="uptime_label">Время работы</string>
+    <string name="runtime_restarts_label">Перезапуски</string>
+    <string name="runtime_last_exit_label">Последний выход</string>
+    <string name="runtime_last_exit_value">Код выхода %1$d в %2$s</string>
     <string name="storage_title">Хранилище</string>
     <string name="runtime_usage_label">Использование среды выполнения</string>
     <string name="device_free_space_label">Свободное место на устройстве</string>
     <string name="opencode_update_title">Обновления OpenCode</string>
+    <string name="opencode_bundled_version_metric">Новая установка начинается с версии</string>
+    <string name="opencode_version_held_note">Проверка обновлений выключена, пока OpenCode остаётся на %1$s.</string>
+    <string name="opencode_hold_version_title">Остаться на этой версии</string>
+    <string name="opencode_hold_version_body">Новые выпуски OpenCode больше не ищутся. Когда обновляется само приложение, OpenCode всё равно поднимается до версии, которая идёт с ним.</string>
+    <string name="opencode_no_rollback_note">На этом устройстве пока нет предыдущей версии. Она сохраняется после первого обновления.</string>
     <string name="agent_version_label">Версия</string>
     <string name="agent_status_ready">Готов</string>
     <string name="agent_status_sign_in_required">Требуется вход</string>
@@ -506,6 +516,7 @@
     <string name="notification_runtime_updating">Обновление локального OpenCode</string>
     <string name="notification_runtime_stopped">Локальный OpenCode остановлен</string>
     <string name="notification_runtime_ready">Локальный OpenCode работает</string>
+    <string name="notification_runtime_stop">Остановить</string>
     <string name="notification_runtime_broken">У локального OpenCode проблема</string>
     <string name="notification_runtime_unsupported_device">Недоступно на этом устройстве</string>
     <string name="notification_channel_local_runtime_description">Статус OpenCode, работающего на этом устройстве Android</string>
@@ -681,6 +692,8 @@
     <string name="voice_settings_row">Настройки голоса</string>
     <string name="provider_settings_row">Настройки провайдеров</string>
     <string name="settings_local_runtime_row">Локальная среда выполнения</string>
+    <string name="keep_runtime_between_turns_row">Держать локальную среду между ответами</string>
+    <string name="keep_runtime_between_turns_row_description">Держит среду выполнения на переднем плане с момента открытия приложения и после каждого ответа, пока вы не нажмёте «Остановить» в уведомлении или не выключите это, чтобы Android не приостановил её до следующего сообщения. Расходует больше заряда и памяти.</string>
     <string name="remote_connection_row">Удалённое подключение</string>
     <string name="settings_workspace_row">Рабочее пространство</string>
     <string name="notifications_row">Уведомления</string>
@@ -873,7 +886,7 @@
     <string name="model_visibility_row">Показываемые модели</string>
     <string name="subagent_model_row">Модель субагентов по умолчанию</string>
     <string name="subagent_model_same">Как в чате</string>
-    <string name="subagent_model_body">Субагенты OpenCode работают на этой модели. Чат сохраняет модель, выбранную в нём.</string>
+    <string name="subagent_model_body">Встроенные субагенты OpenCode, general и explore, работают на этой модели. Остальные агенты и ваш чат остаются на модели чата.</string>
     <string name="subagent_model_save_failed">Не удалось сохранить модель субагентов</string>
     <string name="model_visibility_title">Показываемые модели</string>
     <string name="model_visibility_caption">Снимите отметку с моделей, чтобы скрыть их из списка выбора.</string>
@@ -1025,6 +1038,19 @@
     <string name="chat_error_zen_free_tier_title">Бесплатные модели OpenCode требуют входа в Zen</string>
     <string name="chat_error_zen_free_tier_body">OpenCode ограничивает бесплатные модели официальным рабочим столом и CLI, если вы не войдёте в OpenCode Zen. Подключите OpenCode в Настройки → Провайдеры или используйте другого провайдера.</string>
     <string name="chat_error_zen_free_tier_action">Открыть провайдеры</string>
+    <string name="chat_error_zen_free_quota_title">Бесплатные модели OpenCode достигли лимита</string>
+    <string name="chat_error_zen_free_quota_body">У бесплатных моделей OpenCode Zen есть лимит использования, и сейчас он исчерпан. Через какое-то время он восстановится. Чтобы продолжить сейчас, выберите модель подключённого провайдера или оформите подписку OpenCode Go.</string>
+    <string name="chat_error_interrupted_title">Этот ответ прерван</string>
+    <string name="chat_error_interrupted_body">AndCode закрылся, не дождавшись конца ответа. Сделанное до этого осталось выше, и инструменты сами не запускаются заново. Нажмите «Продолжить», чтобы продолжить отсюда.</string>
+    <string name="chat_error_interrupted_continue">Продолжить</string>
+    <string name="chat_error_runtime_stopped_title">Локальная среда остановилась</string>
+    <string name="chat_error_runtime_stopped_body">Локальная среда остановилась до конца этого ответа. Сделанное до сих пор показано выше, и ни один инструмент не запустится сам. Нажмите «Продолжить», чтобы продолжить отсюда.</string>
+    <string name="chat_error_malformed_tool_call_title">Модель отправила неверный вызов инструмента</string>
+    <string name="chat_error_malformed_tool_call_body">Модель написала вызов инструмента текстом вместо того, чтобы выполнить его, поэтому ничего не запустилось. Отправьте сообщение ещё раз или выберите другую модель, если это повторяется.</string>
+    <string name="tool_error_runtime_stopped">Остановлено, потому что локальная среда остановилась.</string>
+    <string name="chat_interrupted_continue_prompt">Приложение закрылось до того, как закончился твой последний ответ. Продолжи задачу с того места, где остановился. Прежде чем запускать инструмент снова, проверь, в каком состоянии то, что он делал.</string>
+    <string name="chat_error_pick_model">Выбрать другую модель</string>
+    <string name="chat_error_model_in_use">В этом чате используется %1$s</string>
     <string name="chat_error_region_locked_title">Эта модель недоступна в вашем регионе</string>
     <string name="chat_error_region_locked_body">Модель этого чата (или модель среды по умолчанию, если она не выбрана) недоступна там, где вы находитесь. Выберите другую модель в списке моделей или подключите провайдера в Настройки → Провайдеры.</string>
     <string name="chat_copy_code">Скопировать код</string>
@@ -1475,6 +1501,29 @@
     <string name="chat_usage_title">Расход в этом чате</string>
     <string name="chat_usage_tokens">Вход %1$s · выход %2$s</string>
     <string name="chat_usage_cached">Из кэша: %1$s</string>
+    <string name="chat_stats_title">Статистика чата</string>
+    <string name="chat_stats_open">Открыть статистику чата</string>
+    <string name="chat_stats_read">Прочитано моделью</string>
+    <string name="chat_stats_written">Написано моделью</string>
+    <string name="chat_stats_reasoning">Рассуждения</string>
+    <string name="chat_stats_cache_read">Из кэша</string>
+    <string name="chat_stats_cache_write">Записано в кэш</string>
+    <string name="chat_stats_cost">Стоимость</string>
+    <string name="chat_stats_messages">Сообщения</string>
+    <string name="chat_stats_messages_value">Ваших: %1$d · ответов: %2$d</string>
+    <string name="chat_stats_reply_time">Время на ответы</string>
+    <string name="chat_stats_tools">Вызовы инструментов</string>
+    <string name="chat_stats_tools_breakdown">Правок: %1$d · команд: %2$d · чтений: %3$d</string>
+    <string name="chat_stats_text_share">Доля текста чата</string>
+    <string name="chat_stats_text_share_value">Ваши %1$d%% · ответы %2$d%% · вывод инструментов %3$d%%</string>
+    <string name="chat_stats_text_share_shortened">Часть вывода инструментов хранится в приложении сокращённой, поэтому здесь она учитывается в сокращённом виде.</string>
+    <string name="chat_file_wrote">Записан</string>
+    <string name="chat_file_edited">Изменён</string>
+    <string name="chat_file_deleted">Удалён</string>
+    <string name="chat_file_more">и ещё файлов: %1$d</string>
+    <string name="chat_stats_by_model">По моделям</string>
+    <string name="chat_stats_subagents_excluded">Только этот чат. Расход каждого субагента считается в его собственном чате.</string>
+    <string name="chat_subagent_model_unknown">Модель пока неизвестна</string>
     <string name="usage_agent_server">Сервер OpenCode</string>
     <string name="usage_busiest_day">Самый активный день: %1$s</string>
     <string name="usage_by_agent">По агентам</string>
@@ -1517,6 +1566,18 @@
         <item quantity="few">%d хода</item>
         <item quantity="many">%d ходов</item>
         <item quantity="other">%d хода</item>
+    </plurals>
+    <plurals name="usage_subchats">
+        <item quantity="one">%d подчат</item>
+        <item quantity="few">%d подчата</item>
+        <item quantity="many">%d подчатов</item>
+        <item quantity="other">%d подчата</item>
+    </plurals>
+    <plurals name="usage_subchats_uncounted">
+        <item quantity="one">У %d подчата нет счёта токенов, поэтому его расход не показан</item>
+        <item quantity="few">У %d подчатов нет счёта токенов, поэтому их расход не показан</item>
+        <item quantity="many">У %d подчатов нет счёта токенов, поэтому их расход не показан</item>
+        <item quantity="other">У %d подчата нет счёта токенов, поэтому их расход не показан</item>
     </plurals>
     <plurals name="usage_unreadable">
         <item quantity="one">Не удалось прочитать %d чат; его данные не учтены.</item>
@@ -1670,6 +1731,8 @@
     <string name="interrupted_run_ok">Понятно</string>
     <string name="claude_import_terminal_sessions_title">Импорт сессий из терминала</string>
     <string name="claude_import_terminal_sessions_subtitle">Показывать в боковом меню действие для импорта чатов Claude Code, начатых в терминале</string>
+    <string name="claude_mod_status_line_title">Строка состояния модов</string>
+    <string name="claude_mod_status_line_subtitle">Показывать то, что рисуют моды Claude Code, над полем сообщения. Использует внутренние сообщения Claude Code; изменение действует для новых чатов</string>
     <string name="drawer_import_from_terminal">Импортировать из терминала</string>
     <string name="drawer_import_terminal_sessions_none">Нет новых терминальных сессий для импорта</string>
     <string name="drawer_import_terminal_sessions_project_count">%1$d в %2$s</string>
@@ -1788,4 +1851,25 @@
     </plurals>
     <string name="subagent_group_running">%1$s · выполняется: %2$d</string>
     <string name="app_update_available">Доступна версия %1$s</string>
+    <string name="root_exec_mode_title">Выполнение root-команд</string>
+    <string name="root_exec_mode_description">Выполнение разовых root-команд нативно вне PRoot через /system/bin/su. Поддерживается только «Спрашивать каждый раз» (автопринятие разрешений не применяется), а каждое подтверждение требует биометрии или блокировки экрана. Реальный контроль — диалог с полным текстом команды; проверка шаблонов служит лишь базовым предохранителем. Оставьте профили ReSukiSU для AndCode и com.termux в режиме «Спрашивать каждый раз».</string>
+    <string name="privileged_mode_disabled">Отключено</string>
+    <string name="privileged_mode_ask">Спрашивать каждый раз</string>
+    <string name="privileged_confirm_root_title">Подтвердите root-команду</string>
+    <string name="privileged_confirm_root_warning">Команда выполнится нативно вне PRoot через /system/bin/su. Автоподтверждение разрешений не применяется; ReSukiSU также запросит подтверждение.</string>
+    <string name="privileged_confirm_termux_title">Подтвердите команду Termux</string>
+    <string name="privileged_confirm_termux_warning">Команда будет выполнена в приложении Termux через RunCommand. Автоподтверждение разрешений не применяется.</string>
+    <string name="privileged_confirm_termux_root_title">Подтвердите root-команду в Termux</string>
+    <string name="privileged_confirm_termux_root_warning">Эта команда Termux запрашивает root (su/sudo/tsu). Автоподтверждение разрешений не применяется; ReSukiSU отдельно запросит разрешение для com.termux.</string>
+    <string name="privileged_confirm_cwd">Рабочий каталог: %1$s</string>
+    <string name="privileged_confirm_timeout">Таймаут: %1$d с</string>
+    <string name="privileged_confirm_allow_once">Разрешить один раз</string>
+    <string name="privileged_confirm_deny">Отклонить</string>
+    <string name="termux_exec_mode_title">Выполнение команд в Termux</string>
+    <string name="termux_exec_mode_description">Передача разовых команд установленному приложению Termux (com.termux) через RunCommand. Поддерживается только «Спрашивать каждый раз», а каждое подтверждение требует биометрии или блокировки экрана. Вручную включите allow-external-apps=true в Termux (~/.termux/termux.properties). Termux не видит /workspace (используйте /storage/emulated/0/).</string>
+    <string name="privileged_clear_audit_log_title">Очистить журнал привилегированных команд</string>
+    <string name="privileged_clear_audit_log_body">Удаляет сохранённую историю root- и Termux-команд (до 200 последних записей) из приватного журнала аудита AndCode.</string>
+    <string name="privileged_clear_audit_log_confirm">Очистить журнал</string>
+    <string name="privileged_biometric_subtitle">Подтвердите выполнение команды с помощью биометрии или блокировки экрана.</string>
+    <string name="privileged_biometric_not_secure">Настройте блокировку экрана (PIN, графический ключ, пароль или биометрию) в настройках Android перед выполнением привилегированных команд.</string>
 </resources>

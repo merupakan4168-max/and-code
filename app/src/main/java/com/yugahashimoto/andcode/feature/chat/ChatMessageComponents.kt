@@ -203,8 +203,8 @@ fun TimelineEntryRow(
     onOpenActivity: (String) -> Unit = {},
     onOpenSubagent: (SubagentMeta) -> Unit = {},
     onImageClick: (ChatImageSource) -> Unit = {},
-    onOpenProviderSettings: (() -> Unit)? = null,
     onPreviewRequested: (String) -> Unit = {},
+    errorActions: ErrorCardActions = ErrorCardActions(),
     /** Whether a [TimelineEntry.SubagentGroup] shows its cards; closed until the user opens it (#942). */
     subagentGroupOpen: Boolean = false,
     onToggleSubagentGroup: () -> Unit = {},
@@ -213,12 +213,20 @@ fun TimelineEntryRow(
         is TimelineEntry.UserMessage -> MessageBubble(entry.message, onImageClick)
         is TimelineEntry.Body -> MarkdownText(entry.section, onImageClick = onImageClick, onPreviewRequested = onPreviewRequested)
         is TimelineEntry.Image -> ImagePartView(entry.part, onImageClick)
-        is TimelineEntry.Error -> ErrorPartCard(entry.part, onOpenProviderSettings)
+        is TimelineEntry.Error -> ErrorPartCard(entry.part, errorActions)
         is TimelineEntry.Activity ->
-            AssistantActivityRow(
-                parts = entry.parts,
-                onClick = { onOpenActivity(entry.id) },
-            )
+            if (entry.fileChanges.isNotEmpty()) {
+                FileChangeRows(
+                    part = entry.parts.singleOrNull() as? ChatPart.Tool,
+                    changes = entry.fileChanges,
+                    onClick = { onOpenActivity(entry.id) },
+                )
+            } else {
+                AssistantActivityRow(
+                    parts = entry.parts,
+                    onClick = { onOpenActivity(entry.id) },
+                )
+            }
         is TimelineEntry.Subagent ->
             SubagentCard(
                 meta = entry.meta,
@@ -240,9 +248,14 @@ fun TimelineEntryRow(
 @Composable
 private fun ErrorPartCard(
     part: ChatPart.Error,
-    onOpenProviderSettings: (() -> Unit)?,
+    actions: ErrorCardActions,
 ) {
-    val guided = guidedErrorText(classifyChatError(part.message))
+    val onOpenProviderSettings = actions.onOpenProviderSettings
+    val onPickModel = actions.onPickModel
+    val onSendReply = actions.onSendReply
+    val sessionId = actions.sessionId
+    val kind = classifyChatError(part.message)
+    val guided = guidedErrorText(kind)
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
@@ -277,7 +290,11 @@ private fun ErrorPartCard(
                 color = MaterialTheme.colorScheme.onSurface,
                 style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
             )
-            if (guided != null && onOpenProviderSettings != null) {
+            if (kind.offersContinue()) {
+                if (onSendReply != null && sessionId != null) InterruptedTurnActions(sessionId, onSendReply)
+            } else if (guided != null && onPickModel != null && kind.picksAnotherModel()) {
+                GuidedErrorActions(onPickModel, onOpenProviderSettings)
+            } else if (guided != null && onOpenProviderSettings != null) {
                 Spacer(Modifier.height(12.dp))
                 Button(onClick = onOpenProviderSettings) {
                     Text(stringResource(R.string.chat_error_zen_free_tier_action))
@@ -750,7 +767,8 @@ private fun CodeBlockView(code: String) {
     val context = LocalContext.current
     // Code fences can hold generated output of any size. Show a bounded slice, but copy the full
     // `code` from the button below.
-    val boundedCode = remember(code) { boundTextForDisplay(code) }
+    // Bounded first, so a block of megabytes is not copied whole just to drop its blank edges.
+    val boundedCode = remember(code) { boundTextForDisplay(code).let { it.copy(text = it.text.withoutBlankEdgeLines()) } }
     Surface(
         modifier = Modifier.fillMaxWidth().replyActions(),
         shape = RoundedCornerShape(10.dp),

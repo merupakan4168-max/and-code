@@ -40,6 +40,7 @@ import com.yugahashimoto.andcode.di.appModule
 import com.yugahashimoto.andcode.di.viewModelModule
 import com.yugahashimoto.andcode.feature.actions.ProjectActionsFileReader
 import com.yugahashimoto.andcode.feature.androidcontrol.AndroidControlBridge
+import com.yugahashimoto.andcode.feature.androidcontrol.AndroidUiTreeSerializer
 import com.yugahashimoto.andcode.feature.androidcontrol.AppAndroidControlExecutor
 import com.yugahashimoto.andcode.feature.androidcontrol.MainScreenScreenshot
 import com.yugahashimoto.andcode.feature.androidcontrol.SettledScreenExecutor
@@ -48,6 +49,16 @@ import com.yugahashimoto.andcode.feature.androidcontrol.agentdisplay.agentDispla
 import com.yugahashimoto.andcode.feature.androidcontrol.agentdisplay.createAgentDisplaySession
 import com.yugahashimoto.andcode.feature.androidcontrol.agentdisplay.withAgentDisplay
 import com.yugahashimoto.andcode.feature.androidcontrol.apkArchivePackageName
+import com.yugahashimoto.andcode.feature.androidcontrol.privileged.AndroidDeviceLockChecker
+import com.yugahashimoto.andcode.feature.androidcontrol.privileged.AndroidTermuxCommandRunner
+import com.yugahashimoto.andcode.feature.androidcontrol.privileged.AndroidTermuxStatusProvider
+import com.yugahashimoto.andcode.feature.androidcontrol.privileged.FilePrivilegedAuditLogger
+import com.yugahashimoto.andcode.feature.androidcontrol.privileged.FileSuBinaryInspector
+import com.yugahashimoto.andcode.feature.androidcontrol.privileged.NativeRootCommandRunner
+import com.yugahashimoto.andcode.feature.androidcontrol.privileged.PrivilegedExecConfirmationBus
+import com.yugahashimoto.andcode.feature.androidcontrol.privileged.PrivilegedExecController
+import com.yugahashimoto.andcode.feature.androidcontrol.privileged.PrivilegedExecMode
+import com.yugahashimoto.andcode.feature.androidcontrol.privileged.TermuxRuntimeConfig
 import com.yugahashimoto.andcode.feature.assistant.AnswerReader
 import com.yugahashimoto.andcode.feature.assistant.ttsSettings
 import com.yugahashimoto.andcode.feature.chat.InterruptedRunTracker
@@ -96,6 +107,8 @@ import com.yugahashimoto.andcode.runtime.local.GitCredentialHelper
 import com.yugahashimoto.andcode.runtime.local.GuestAdbLogPruner
 import com.yugahashimoto.andcode.runtime.local.GuestAdbServer
 import com.yugahashimoto.andcode.runtime.local.GuestBuildCaches
+import com.yugahashimoto.andcode.runtime.local.KeepAliveInputs
+import com.yugahashimoto.andcode.runtime.local.KeepAliveNeed
 import com.yugahashimoto.andcode.runtime.local.LocalOpenCodeAcpRuntime
 import com.yugahashimoto.andcode.runtime.local.LocalOpenCodeBackend
 import com.yugahashimoto.andcode.runtime.local.LocalProviderCredentialStore
@@ -108,6 +121,7 @@ import com.yugahashimoto.andcode.runtime.local.LocalRuntimeMessages
 import com.yugahashimoto.andcode.runtime.local.LocalRuntimeProcessLauncher
 import com.yugahashimoto.andcode.runtime.local.LocalRuntimeReleaseClient
 import com.yugahashimoto.andcode.runtime.local.LocalRuntimeServiceController
+import com.yugahashimoto.andcode.runtime.local.LocalRuntimeStops
 import com.yugahashimoto.andcode.runtime.local.LocalRuntimeTarget
 import com.yugahashimoto.andcode.runtime.local.LocalRuntimeUpdater
 import com.yugahashimoto.andcode.runtime.local.LocalTerminalSessionFactory
@@ -124,6 +138,7 @@ import com.yugahashimoto.andcode.runtime.local.applyOpenCodeSystemPrompt
 import com.yugahashimoto.andcode.runtime.local.createGuestAdbServer
 import com.yugahashimoto.andcode.runtime.local.createGuestAdbShell
 import com.yugahashimoto.andcode.runtime.local.isInProgress
+import com.yugahashimoto.andcode.runtime.local.keepAliveNeeds
 import com.yugahashimoto.andcode.startup.CatalogReconcileInitializer
 import com.yugahashimoto.andcode.startup.RuntimeAutoStartInitializer
 import com.yugahashimoto.andcode.startup.selectRuntimeExplicitly
@@ -346,6 +361,12 @@ class AndCodeApplication : Application() {
     lateinit var deviceStorageAccess: DeviceStorageAccess
         private set
 
+    /** Per-call host confirmation queue for native root and Termux execution; never auto-accepted. */
+    val privilegedExecConfirmationBus: PrivilegedExecConfirmationBus = PrivilegedExecConfirmationBus()
+
+    lateinit var privilegedAuditLogger: FilePrivilegedAuditLogger
+        private set
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.applyTo(newBase))
     }
@@ -353,19 +374,27 @@ class AndCodeApplication : Application() {
     /**
      * Holds the local runtime's keep-alive while an OpenCode, Claude Code or Antigravity turn runs
      * (#841). One combined flow, so one runtime going idle cannot stop it while another is mid-turn.
+     * With [AppPreferences.keepRuntimeBetweenTurns] on, the hold is taken when the app opens or a turn
+     * runs and kept until Stop on the notification or the setting releases it (#1012, #1036).
      */
     private fun holdKeepAliveDuringTurns(openCode: LocalOpenCodeAcpRuntime) {
         applicationScope.launch {
             combine(
-                openCode.needsForeground,
-                claudeCodeRuntime.needsForeground,
-                antigravityRuntime.needsForeground,
-            ) { openCodeBusy, claudeBusy, antigravityBusy ->
-                openCodeBusy || claudeBusy || antigravityBusy
-            }.dropWhile { !it }
-                .collectLatest { needed ->
-                    if (needed) {
-                        localRuntimeController.startKeepAlive()
+                combine(openCode.needsForeground, claudeCodeRuntime.needsForeground, antigravityRuntime.needsForeground) { a, b, c ->
+                    a || b || c
+                },
+                keepRuntimeBetweenTurns,
+                LocalRuntimeStops.requests,
+                // With keeping on, opening the app takes the hold too (#1036), but only while the
+                // runtime is installed and usable: a hold for none would only keep the phone awake.
+                appForeground.foreground,
+                localRuntimeManager.state.map { it is LocalRuntimeStatus.Ready }.distinctUntilChanged(),
+                ::KeepAliveInputs,
+            ).keepAliveNeeds()
+                .dropWhile { it == KeepAliveNeed.None }
+                .collectLatest { need ->
+                    if (need != KeepAliveNeed.None) {
+                        localRuntimeController.startKeepAlive(betweenTurns = need == KeepAliveNeed.BetweenTurns)
                     } else {
                         delay(CODEX_KEEPALIVE_STOP_GRACE_MS)
                         localRuntimeController.stopKeepAlive()
@@ -373,6 +402,8 @@ class AndCodeApplication : Application() {
                 }
         }
     }
+
+    private val keepRuntimeBetweenTurns by lazy { preferences.state.map { it.keepRuntimeBetweenTurns }.distinctUntilChanged() }
 
     override fun onCreate() {
         super.onCreate()
@@ -513,6 +544,7 @@ class AndCodeApplication : Application() {
                 accessCoordinator,
                 claudeMessages,
                 githubToken = { settings.githubToken },
+                modStatusEnabled = { settings.claudeModStatusLineEnabled },
             )
         // One store for every agent that can carry a preset, so a prompt the user wrote for Claude
         // Code is the same one OpenCode offers. Claude Code passes it per session on the command
@@ -541,10 +573,16 @@ class AndCodeApplication : Application() {
         // Codex is a child of this process, so it is cut off from the network the moment the app has
         // nothing in the foreground on some devices: hold the app there while Codex is signing in or
         // running a turn (see CodexKeepAliveService).
+        // The "keep between replies" setting holds Codex too (#1012).
         applicationScope.launch {
-            codexRuntime.needsForeground.collectLatest { needed ->
-                if (needed) {
-                    CodexKeepAliveService.start(this@AndCodeApplication)
+            combine(
+                codexRuntime.needsForeground,
+                keepRuntimeBetweenTurns,
+                LocalRuntimeStops.requests,
+                ::KeepAliveInputs,
+            ).keepAliveNeeds().collectLatest { need ->
+                if (need != KeepAliveNeed.None) {
+                    CodexKeepAliveService.start(this@AndCodeApplication, betweenTurns = need == KeepAliveNeed.BetweenTurns)
                 } else {
                     // A short grace before stopping: a sign-in cancelled the moment it began would
                     // otherwise stop the service before its onCreate reached startForeground, which
@@ -903,11 +941,38 @@ class AndCodeApplication : Application() {
                 androidControlWorkspace,
             )
         val androidAdbState = { adbConnectionManager.state.value }
+        privilegedAuditLogger = FilePrivilegedAuditLogger(File(filesDir, FilePrivilegedAuditLogger.DEFAULT_RELATIVE_PATH))
+        val termuxStatusProvider = AndroidTermuxStatusProvider(this)
+        val privilegedExecController =
+            PrivilegedExecController(
+                workspaceDir = androidControlWorkspace,
+                rootExecMode = { PrivilegedExecMode.fromWire(preferences.state.value.rootExecMode) },
+                suBinaryInspector = FileSuBinaryInspector(),
+                rootCommandRunner = NativeRootCommandRunner(),
+                confirmer = privilegedExecConfirmationBus,
+                auditLogger = privilegedAuditLogger,
+                termux =
+                    TermuxRuntimeConfig(
+                        mode = { PrivilegedExecMode.fromWire(preferences.state.value.termuxExecMode) },
+                        statusProvider = termuxStatusProvider,
+                        commandRunner = AndroidTermuxCommandRunner(this, termuxStatusProvider),
+                    ),
+                deviceLockChecker = AndroidDeviceLockChecker(this),
+            )
+        // Block Accessibility/UI access to AndCode itself whenever root or Termux mode is active
+        // (while leaving debug builds of AndCode inspectable when both privileged modes are off).
+        applicationScope.launch {
+            preferences.state
+                .map(::isPrivilegedControlActive)
+                .distinctUntilChanged()
+                .collect(AndroidUiTreeSerializer::setBlockSelfPackage)
+        }
         val androidControlBridge =
             AndroidControlBridge(
                 workspaceDir = androidControlWorkspace,
                 isEnabled = { preferences.state.value.androidDeviceControlEnabled },
                 isApkInstallEnabled = { preferences.state.value.androidApkInstallEnabled },
+                privilegedExec = privilegedExecController,
                 executor =
                     withAgentDisplay(
                         base =
@@ -1054,3 +1119,10 @@ class AndCodeApplication : Application() {
         private const val SESSIONS_WAKELOCK_TAG = "opencode:sessions"
     }
 }
+
+private fun isPrivilegedControlActive(prefs: com.yugahashimoto.andcode.data.settings.AppPreferences): Boolean =
+    prefs.androidDeviceControlEnabled &&
+        (
+            PrivilegedExecMode.fromWire(prefs.rootExecMode) != PrivilegedExecMode.DISABLED ||
+                PrivilegedExecMode.fromWire(prefs.termuxExecMode) != PrivilegedExecMode.DISABLED
+        )

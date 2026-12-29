@@ -225,4 +225,82 @@ class UsageReportTest {
 
         assertEquals(listOf(2L), turns.map { it.output })
     }
+
+    private fun subchat(
+        id: String,
+        parent: String,
+        vararg turns: TurnUsage,
+    ) = ChatUsage(
+        RuntimeSessionRef("rt", LocalAgent.CLAUDE_CODE, OpenCodeSession(id = id, title = id, parentId = parent)),
+        turns.toList(),
+    )
+
+    @Test
+    fun `sub-chats fold under their main chat, which keeps only its own use`() {
+        val chats =
+            listOf(
+                chat("main", LocalAgent.CLAUDE_CODE, turn(0)),
+                subchat("s1", "main", turn(0), turn(1)),
+                subchat("s2", "main", turn(0)),
+                subchat("s1a", "s1", turn(0)),
+                chat("other", LocalAgent.CLAUDE_CODE, turn(0), turn(0)),
+            )
+
+        val report = UsageReport.build(chats, UsageRange.WEEK, now, zone)
+
+        assertEquals(listOf("main", "other"), report.topChats.map { it.ref.session.id })
+        val main = report.topChats.first()
+        assertEquals(1, main.totals.turns)
+        assertEquals(listOf("s1", "s1a", "s2").sorted(), main.subchats.map { it.ref.session.id }.sorted())
+        assertEquals(4, main.subchatTotals.turns)
+        assertEquals(5, report.activeChats)
+    }
+
+    @Test
+    fun `sub-chats with no counts at all are named on their main chat's row`() {
+        val chats =
+            listOf(
+                chat("main", LocalAgent.OPEN_CODE, turn(0)),
+                subchat("counted", "main", turn(0)),
+                subchat("u1", "main"),
+                subchat("u2", "main"),
+                // Under a sub-chat that has no row of its own either.
+                subchat("u1a", "u1"),
+                // A loop of parent links reaches no row and is left out.
+                subchat("loop-a", "loop-b"),
+                subchat("loop-b", "loop-a"),
+            )
+
+        val report = UsageReport.build(chats, UsageRange.WEEK, now, zone)
+
+        val main = report.topChats.single()
+        assertEquals(listOf("counted"), main.subchats.map { it.ref.session.id })
+        assertEquals(3, main.uncountedSubchats)
+
+        // Under a sub-chat whose only use falls outside the range, so it has no row this week.
+        val older = UsageReport.build(chats + subchat("old", "main", turn(40)) + subchat("u-old", "old"), UsageRange.WEEK, now, zone)
+        assertEquals(4, older.topChats.single().uncountedSubchats)
+    }
+
+    @Test
+    fun `a sub-chat whose main chat used nothing in the range stays a row of its own`() {
+        val chats = listOf(chat("main", LocalAgent.CLAUDE_CODE, turn(40)), subchat("s1", "main", turn(0)))
+
+        val report = UsageReport.build(chats, UsageRange.WEEK, now, zone)
+
+        assertEquals(listOf("s1"), report.topChats.map { it.ref.session.id })
+        assertTrue(report.topChats.single().subchats.isEmpty())
+    }
+
+    @Test
+    fun `parent links that loop leave each chat a row of its own`() {
+        val rows =
+            foldSubchats(
+                listOf(subchat("a", "b", turn(0)), subchat("b", "a", turn(0))).map { usage ->
+                    ChatUsageRow(usage.ref, UsageTotals() + usage.turns.single(), 0L)
+                },
+            )
+
+        assertEquals(listOf("a", "b"), rows.map { it.ref.session.id })
+    }
 }

@@ -37,7 +37,15 @@ sealed interface TimelineEntry {
         val part: ChatPart.Error,
     ) : TimelineEntry
 
-    data class Activity(override val id: String, val parts: List<ChatPart>) : TimelineEntry
+    /**
+     * A collapsed run of reasoning and tool steps, or one call that changed files, which shows as a row
+     * per file instead ([fileChanges] not empty) so the transcript says which files it touched (#1032).
+     */
+    data class Activity(
+        override val id: String,
+        val parts: List<ChatPart>,
+        val fileChanges: List<FileChange> = emptyList(),
+    ) : TimelineEntry
 
     /** An inline Claude Code `Task` / `Agent` subagent run surfaced directly in the chat timeline. */
     data class Subagent(
@@ -134,13 +142,13 @@ fun groupConversationTimeline(messages: List<ChatMessage>): List<TimelineEntry> 
     // happened to reuse a prior call's id.
     val todoIdOccurrences = mutableMapOf<String, Int>()
 
-    fun flush() {
+    fun flush(fileChanges: List<FileChange> = emptyList()) {
         if (pending.isEmpty()) return
         val firstId = pending.first().id
         val occurrence = firstIdOccurrences[firstId] ?: 0
         firstIdOccurrences[firstId] = occurrence + 1
         val id = if (occurrence == 0) "activity:$firstId" else "activity:$firstId:$occurrence"
-        entries += TimelineEntry.Activity(id, pending.toList())
+        entries += TimelineEntry.Activity(id, pending.toList(), fileChanges)
         pending.clear()
     }
 
@@ -190,6 +198,12 @@ fun groupConversationTimeline(messages: List<ChatMessage>): List<TimelineEntry> 
                     flush()
                     entries += TimelineEntry.Subagent("subagent:${part.id}", part, part.subagent)
                 }
+                // A call that wrote, edited or deleted files gets rows of its own, in order (#1032).
+                part is ChatPart.Tool && part.fileChanges.isNotEmpty() -> {
+                    flush()
+                    pending += part
+                    flush(part.fileChanges)
+                }
                 part is ChatPart.Image -> {
                     flush()
                     entries += TimelineEntry.Image("image:${part.id}", message.id, part)
@@ -203,7 +217,7 @@ fun groupConversationTimeline(messages: List<ChatMessage>): List<TimelineEntry> 
                 part !is ChatPart.Text -> pending += part
                 part.text.isNotBlank() -> {
                     flush()
-                    entries += TimelineEntry.Body("body:${part.id}", message.id, part)
+                    entries += bodyOrLeakNotice(message.id, part)
                 }
                 else -> Unit
             }
@@ -212,6 +226,19 @@ fun groupConversationTimeline(messages: List<ChatMessage>): List<TimelineEntry> 
     flush()
     flushTurnFooter()
     return entries.withSubagentGroups().withUniqueIds()
+}
+
+/**
+ * A reply text as a body row, without tool-call markup the model leaked into it (#1028), or a notice
+ * card when that markup was all it held, so the user sees why nothing ran instead of a wall of tags.
+ */
+private fun bodyOrLeakNotice(
+    messageId: String,
+    part: ChatPart.Text,
+): TimelineEntry {
+    val shown = part.text.withoutLeakedToolCalls()
+    if (shown.isBlank()) return TimelineEntry.Error("error:${part.id}", ChatPart.Error(part.id, MALFORMED_TOOL_CALL_MESSAGE))
+    return TimelineEntry.Body("body:${part.id}", messageId, if (shown === part.text) part else part.copy(text = shown))
 }
 
 /** A turn with this many sub-agent runs or more shows them as one [TimelineEntry.SubagentGroup] row. */

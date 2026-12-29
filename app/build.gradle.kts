@@ -148,8 +148,8 @@ android {
         applicationId = "com.yugahashimoto.andcode"
         minSdk = 26
         targetSdk = 35
-        versionCode = 124
-        versionName = "1.2.93"
+        versionCode = 130
+        versionName = "1.2.99"
         buildConfigField("String", "GITHUB_CLIENT_ID", "\"$githubClientId\"")
         buildConfigField("boolean", "IS_PLAY_DISTRIBUTION", "false")
         // Only the GitHub build looks for a newer release; F-Droid and Play update the app themselves (#928).
@@ -365,8 +365,9 @@ dependencies {
     // QR code scanning for connection setup
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
 
-    // Encrypted SharedPreferences
+    // Encrypted SharedPreferences & biometric/device-credential confirmation for privileged ops
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
+    implementation("androidx.biometric:biometric:1.1.0")
     implementation("androidx.documentfile:documentfile:1.0.1")
 
     // Coroutines

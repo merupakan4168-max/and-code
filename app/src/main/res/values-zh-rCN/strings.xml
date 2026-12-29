@@ -60,6 +60,7 @@
     <string name="tool_status_running">运行中</string>
     <string name="tool_status_completed">已完成</string>
     <string name="tool_status_error">错误</string>
+    <string name="tool_status_stopped">已停止</string>
     <string name="tool_input_label">输入</string>
     <string name="tool_output_label">输出</string>
     <string name="tool_output_truncated">…输出已截断</string>
@@ -140,6 +141,7 @@
     <string name="chat_read_answers_aloud">朗读回答</string>
     <string name="action_read_aloud">朗读</string>
     <string name="action_stop_reading_aloud">停止朗读</string>
+    <string name="read_aloud_piece_failed">回答的一部分无法朗读，其余部分会继续朗读。</string>
     <string name="mic_permission_required">语音输入需要麦克风权限（RECORD_AUDIO）</string>
     <string name="voice_response">朗读回复</string>
     <string name="continuous_conversation">连续对话</string>
@@ -171,7 +173,7 @@
     <string name="chat_stall_reason_awaiting_permission">运行正在等待授权。回应授权请求后即可继续。</string>
     <string name="chat_stall_reason_awaiting_question">运行正在等待问题的回答。回答后即可继续。</string>
     <string name="chat_stall_reason_stream_disconnected">事件连接已断开，进展无法传回应用。</string>
-    <string name="chat_stall_reason_provider_retrying">模型提供商持续返回错误，运行时正在重试。提供商恢复后会继续；不想等待请停止运行。</string>
+    <string name="chat_stall_reason_provider_retrying">模型提供商尚未响应，运行时正在重试。提供商响应后会继续；不想等待请停止运行。</string>
     <string name="chat_stall_reason_tool_running">工具 %1$s 仍在运行，尚未返回结果。</string>
     <string name="chat_stall_reason_no_output">运行时仍报告正在工作，但没有任何输出，很可能已经停止。</string>
     <string name="chat_stall_reason_tool_running_unnamed">有工具仍在运行，尚未返回结果。</string>
@@ -346,10 +348,18 @@
     <string name="unavailable_value">不适用</string>
     <string name="memory_label">内存</string>
     <string name="uptime_label">运行时间</string>
+    <string name="runtime_restarts_label">重启次数</string>
+    <string name="runtime_last_exit_label">上次退出</string>
+    <string name="runtime_last_exit_value">%2$s 退出,退出码 %1$d</string>
     <string name="storage_title">存储</string>
     <string name="runtime_usage_label">运行时使用量</string>
     <string name="device_free_space_label">设备可用空间</string>
     <string name="opencode_update_title">OpenCode 更新</string>
+    <string name="opencode_bundled_version_metric">新安装时使用的版本</string>
+    <string name="opencode_version_held_note">OpenCode 保持在 %1$s，因此不会检查更新。</string>
+    <string name="opencode_hold_version_title">保持此版本</string>
+    <string name="opencode_hold_version_body">不再查找更新的 OpenCode 版本。应用本身更新时，仍会把 OpenCode 升到应用自带的版本。</string>
+    <string name="opencode_no_rollback_note">此设备上还没有可退回的旧版本。第一次更新后会保留一个。</string>
     <string name="agent_version_label">版本</string>
     <string name="agent_status_ready">可用</string>
     <string name="agent_status_sign_in_required">需要登录</string>
@@ -482,6 +492,7 @@
     <string name="notification_runtime_updating">正在更新本地 OpenCode</string>
     <string name="notification_runtime_stopped">本地 OpenCode 已停止</string>
     <string name="notification_runtime_ready">本地 OpenCode 正在运行</string>
+    <string name="notification_runtime_stop">停止</string>
     <string name="notification_runtime_broken">本地 OpenCode 出现问题</string>
     <string name="notification_runtime_unsupported_device">此设备不可用</string>
     <string name="notification_channel_local_runtime_description">在此 Android 设备上运行的 OpenCode 的状态</string>
@@ -657,6 +668,8 @@
     <string name="voice_settings_row">语音设置</string>
     <string name="provider_settings_row">提供商设置</string>
     <string name="settings_local_runtime_row">本地运行环境</string>
+    <string name="keep_runtime_between_turns_row">回复之间保持本地运行时</string>
+    <string name="keep_runtime_between_turns_row_description">从打开应用起以及每次回复后，都让运行时保持在前台，直到你在通知中点“停止”或关闭此项，这样 Android 不会在你发下一条消息前暂停它。会消耗更多电量和内存。</string>
     <string name="remote_connection_row">远程连接</string>
     <string name="settings_workspace_row">工作区</string>
     <string name="notifications_row">通知</string>
@@ -846,7 +859,7 @@
     <string name="model_visibility_row">显示的模型</string>
     <string name="subagent_model_row">子代理的默认模型</string>
     <string name="subagent_model_same">与聊天相同</string>
-    <string name="subagent_model_body">OpenCode 的子代理使用此模型运行。聊天仍使用你在其中选择的模型。</string>
+    <string name="subagent_model_body">OpenCode 内置的子代理 general 和 explore 使用此模型。其他代理和你的对话保持对话的模型。</string>
     <string name="subagent_model_save_failed">无法保存子代理的模型</string>
     <string name="model_visibility_title">显示的模型</string>
     <string name="model_visibility_caption">取消勾选的模型将不会出现在模型选择器中。</string>
@@ -998,6 +1011,19 @@
     <string name="chat_error_zen_free_tier_title">OpenCode 免费模型需要登录 Zen</string>
     <string name="chat_error_zen_free_tier_body">除非登录 OpenCode Zen，否则 OpenCode 仅允许在官方桌面端和 CLI 中使用免费模型。请在设置 → 提供方中连接 OpenCode，或使用其他提供方。</string>
     <string name="chat_error_zen_free_tier_action">打开提供方</string>
+    <string name="chat_error_zen_free_quota_title">OpenCode 免费模型已达上限</string>
+    <string name="chat_error_zen_free_quota_body">OpenCode Zen 的免费模型有使用额度，目前已用完，过一段时间会恢复。要立即继续，请选择已连接提供商的模型，或订阅 OpenCode Go。</string>
+    <string name="chat_error_interrupted_title">此回复已中断</string>
+    <string name="chat_error_interrupted_body">AndCode 在此回复完成前关闭了。已完成的内容保留在上方，工具不会自行重新运行。点按“继续”即可从这里接着进行。</string>
+    <string name="chat_error_interrupted_continue">继续</string>
+    <string name="chat_error_runtime_stopped_title">本地运行时已停止</string>
+    <string name="chat_error_runtime_stopped_body">本地运行时在此回复完成前停止了。已完成的内容保留在上方，工具不会自行再次运行。点按“继续”即可从这里接着进行。</string>
+    <string name="chat_error_malformed_tool_call_title">模型发送了损坏的工具调用</string>
+    <string name="chat_error_malformed_tool_call_body">模型把工具调用写成了文本而没有真正调用，所以什么都没有运行。请重新发送消息，如果反复出现请换一个模型。</string>
+    <string name="tool_error_runtime_stopped">因本地运行时停止而中断。</string>
+    <string name="chat_interrupted_continue_prompt">上一次回复完成前应用已关闭。请从停下的地方继续这项任务。重新运行之前，请先检查工具正在进行的操作的当前状态。</string>
+    <string name="chat_error_pick_model">选择其他模型</string>
+    <string name="chat_error_model_in_use">此聊天使用 %1$s</string>
     <string name="chat_error_region_locked_title">此模型在你所在的地区不可用</string>
     <string name="chat_error_region_locked_body">此聊天使用的模型（未选择时为运行时的默认模型）在你所在的地区不提供。请在模型选择器中选择其他模型，或在设置 → 提供方中连接一个提供方。</string>
     <string name="chat_copy_code">复制代码</string>
@@ -1448,6 +1474,29 @@
     <string name="chat_usage_title">此聊天的用量</string>
     <string name="chat_usage_tokens">输入 %1$s · 输出 %2$s</string>
     <string name="chat_usage_cached">其中 %1$s 来自缓存</string>
+    <string name="chat_stats_title">聊天统计</string>
+    <string name="chat_stats_open">打开聊天统计</string>
+    <string name="chat_stats_read">模型读取</string>
+    <string name="chat_stats_written">模型输出</string>
+    <string name="chat_stats_reasoning">推理</string>
+    <string name="chat_stats_cache_read">来自缓存</string>
+    <string name="chat_stats_cache_write">写入缓存</string>
+    <string name="chat_stats_cost">费用</string>
+    <string name="chat_stats_messages">消息</string>
+    <string name="chat_stats_messages_value">你的 %1$d 条 · 回复 %2$d 条</string>
+    <string name="chat_stats_reply_time">回复用时</string>
+    <string name="chat_stats_tools">工具调用</string>
+    <string name="chat_stats_tools_breakdown">编辑 %1$d · 命令 %2$d · 读取 %3$d</string>
+    <string name="chat_stats_text_share">聊天文字占比</string>
+    <string name="chat_stats_text_share_value">你的 %1$d%% · 回复 %2$d%% · 工具输出 %3$d%%</string>
+    <string name="chat_stats_text_share_shortened">部分工具输出在应用中是缩短后保存的，因此这里按缩短后的长度计算。</string>
+    <string name="chat_file_wrote">已写入</string>
+    <string name="chat_file_edited">已编辑</string>
+    <string name="chat_file_deleted">已删除</string>
+    <string name="chat_file_more">还有 %1$d 个文件</string>
+    <string name="chat_stats_by_model">按模型</string>
+    <string name="chat_stats_subagents_excluded">仅此对话。每个子代理的用量在它自己的对话中统计。</string>
+    <string name="chat_subagent_model_unknown">模型尚未知</string>
     <string name="usage_agent_server">OpenCode 服务器</string>
     <string name="usage_busiest_day">用量最多的一天：%1$s</string>
     <string name="usage_by_agent">按智能体</string>
@@ -1484,6 +1533,12 @@
     <string name="usage_total_tokens">Token 总数</string>
     <plurals name="usage_turns">
         <item quantity="other">%d 轮</item>
+    </plurals>
+    <plurals name="usage_subchats">
+        <item quantity="other">%d 个子聊天</item>
+    </plurals>
+    <plurals name="usage_subchats_uncounted">
+        <item quantity="other">%d 个子对话在这里没有令牌计数，所以未显示其用量</item>
     </plurals>
     <plurals name="usage_unreadable">
         <item quantity="other">有 %d 个聊天无法读取，其用量未计入。</item>
@@ -1619,6 +1674,8 @@
     <string name="interrupted_run_ok">知道了</string>
     <string name="claude_import_terminal_sessions_title">导入终端会话</string>
     <string name="claude_import_terminal_sessions_subtitle">在抽屉菜单中显示操作以导入在终端中启动的 Claude Code 聊天</string>
+    <string name="claude_mod_status_line_title">Mod 状态行</string>
+    <string name="claude_mod_status_line_subtitle">在消息框上方显示 Claude Code mod 绘制的内容。使用 Claude Code 的内部消息；更改对新聊天生效</string>
     <string name="drawer_import_from_terminal">从终端导入</string>
     <string name="drawer_import_terminal_sessions_none">没有可导入的新终端会话</string>
     <string name="drawer_import_terminal_sessions_project_count">%2$s 中 %1$d 个</string>
@@ -1728,4 +1785,25 @@
     </plurals>
     <string name="subagent_group_running">%1$s · %2$d 个运行中</string>
     <string name="app_update_available">新版本 %1$s 已发布</string>
+    <string name="root_exec_mode_title">Root 命令执行</string>
+    <string name="root_exec_mode_description">通过 /system/bin/su 在 PRoot 之外原生执行单次 root 命令。仅支持“每次询问”（永不被自动接受权限绕过），且每次批准均需生物识别或锁屏验证。显示完整命令的逐次确认弹窗才是真正的安全控制，基础模式检查仅作简单提示。请将 AndCode 与 com.termux 的 ReSukiSU 配置保持为“每次询问”。</string>
+    <string name="privileged_mode_disabled">已禁用</string>
+    <string name="privileged_mode_ask">每次询问</string>
+    <string name="privileged_confirm_root_title">确认 Root 命令</string>
+    <string name="privileged_confirm_root_warning">此命令将在 PRoot 之外通过 /system/bin/su 原生运行。自动批准权限不适用；ReSukiSU 也会在授予 root 前单独询问。</string>
+    <string name="privileged_confirm_termux_title">确认 Termux 命令</string>
+    <string name="privileged_confirm_termux_warning">此命令将通过 RunCommand 委托给 Termux 应用执行。自动批准权限不适用。</string>
+    <string name="privileged_confirm_termux_root_title">确认 Termux Root 命令</string>
+    <string name="privileged_confirm_termux_root_warning">此 Termux 命令请求 root（su/sudo/tsu）。自动批准权限不适用；ReSukiSU 将为 com.termux 单独弹出确认。</string>
+    <string name="privileged_confirm_cwd">工作目录：%1$s</string>
+    <string name="privileged_confirm_timeout">超时：%1$d 秒</string>
+    <string name="privileged_confirm_allow_once">仅允许本次</string>
+    <string name="privileged_confirm_deny">拒绝</string>
+    <string name="termux_exec_mode_title">Termux 命令执行</string>
+    <string name="termux_exec_mode_description">通过 RunCommand 将单次命令委托给已安装的 Termux 应用（com.termux）。仅支持“每次询问”，且每次批准均需生物识别或锁屏验证。请在 Termux（~/.termux/termux.properties）中手动启用 allow-external-apps=true。Termux 无法访问 /workspace（请使用 /storage/emulated/0/）。</string>
+    <string name="privileged_clear_audit_log_title">清除特权命令日志</string>
+    <string name="privileged_clear_audit_log_body">删除 AndCode 私有审计日志中保存的 root 和 Termux 命令历史（最多保留最近 200 条）。</string>
+    <string name="privileged_clear_audit_log_confirm">清除日志</string>
+    <string name="privileged_biometric_subtitle">请使用生物识别或设备锁屏验证以运行此命令。</string>
+    <string name="privileged_biometric_not_secure">运行特权命令前，请先在 Android 设置中配置屏幕锁定（PIN、图案、密码或生物识别）。</string>
 </resources>

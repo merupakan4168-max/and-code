@@ -60,6 +60,7 @@
     <string name="tool_status_running">実行中</string>
     <string name="tool_status_completed">完了</string>
     <string name="tool_status_error">エラー</string>
+    <string name="tool_status_stopped">中断</string>
     <string name="tool_input_label">入力</string>
     <string name="tool_output_label">出力</string>
     <string name="tool_output_truncated">…出力を省略しました</string>
@@ -140,6 +141,7 @@
     <string name="chat_read_answers_aloud">回答を読み上げる</string>
     <string name="action_read_aloud">読み上げる</string>
     <string name="action_stop_reading_aloud">読み上げを止める</string>
+    <string name="read_aloud_piece_failed">返答の一部を読み上げられませんでした。残りは続けて読み上げます。</string>
     <string name="mic_permission_required">音声入力にはマイクの権限（RECORD_AUDIO）が必要です</string>
     <string name="voice_response">応答を音声で読み上げる</string>
     <string name="continuous_conversation">連続会話</string>
@@ -171,7 +173,7 @@
     <string name="chat_stall_reason_awaiting_permission">承認待ちで止まっています。許可リクエストに回答すると再開します。</string>
     <string name="chat_stall_reason_awaiting_question">質問への回答待ちで止まっています。回答すると再開します。</string>
     <string name="chat_stall_reason_stream_disconnected">イベント接続が切れているため、進捗がアプリに届いていません。</string>
-    <string name="chat_stall_reason_provider_retrying">モデルプロバイダーがエラーを返し続けており、ランタイムが再試行しています。プロバイダーが回復すれば続行されます。待たない場合は停止してください。</string>
+    <string name="chat_stall_reason_provider_retrying">モデルプロバイダーからまだ応答がなく、ランタイムが再試行しています。プロバイダーが応答すれば続行されます。待たない場合は停止してください。</string>
     <string name="chat_stall_reason_tool_running">ツール %1$s の実行が終わっていません。</string>
     <string name="chat_stall_reason_no_output">ランタイムは実行中と報告していますが、出力がありません。停止している可能性が高いです。</string>
     <string name="chat_stall_reason_tool_running_unnamed">ツールの実行が終わっていません。</string>
@@ -346,10 +348,18 @@
     <string name="unavailable_value">取得不可</string>
     <string name="memory_label">メモリ</string>
     <string name="uptime_label">稼働時間</string>
+    <string name="runtime_restarts_label">再起動回数</string>
+    <string name="runtime_last_exit_label">最後の終了</string>
+    <string name="runtime_last_exit_value">%2$s に終了コード %1$d</string>
     <string name="storage_title">保存容量</string>
     <string name="runtime_usage_label">ランタイム使用量</string>
     <string name="device_free_space_label">端末の空き容量</string>
     <string name="opencode_update_title">OpenCodeの更新</string>
+    <string name="opencode_bundled_version_metric">新規インストール時のバージョン</string>
+    <string name="opencode_version_held_note">OpenCodeを%1$sのままにしているので、更新の確認はしていません。</string>
+    <string name="opencode_hold_version_title">このバージョンのままにする</string>
+    <string name="opencode_hold_version_body">新しいOpenCodeのリリースを探さなくなります。アプリ自体を更新したときは、アプリ同梱のバージョンまでは上がります。</string>
+    <string name="opencode_no_rollback_note">この端末にはまだ戻せる古いバージョンがありません。最初の更新のあとに1つ残ります。</string>
     <string name="agent_version_label">バージョン</string>
     <string name="agent_status_ready">使用可能</string>
     <string name="agent_status_sign_in_required">サインインが必要</string>
@@ -482,6 +492,7 @@
     <string name="notification_runtime_updating">ローカルランタイムを更新中</string>
     <string name="notification_runtime_stopped">ローカルランタイムは停止中</string>
     <string name="notification_runtime_ready">ローカルランタイムが稼働中</string>
+    <string name="notification_runtime_stop">停止</string>
     <string name="notification_runtime_broken">ローカルランタイムで問題が発生</string>
     <string name="notification_runtime_unsupported_device">この端末では利用できません</string>
     <string name="notification_channel_local_runtime_description">Android端末内で実行するローカルランタイムの状態</string>
@@ -604,7 +615,7 @@
     <string name="model_visibility_row">表示するモデル</string>
     <string name="subagent_model_row">サブエージェントの既定のモデル</string>
     <string name="subagent_model_same">チャットと同じ</string>
-    <string name="subagent_model_body">OpenCodeのサブエージェントはこのモデルで動きます。チャットでは選んだモデルのままです。</string>
+    <string name="subagent_model_body">OpenCode標準のサブエージェント（general と explore）がこのモデルで動きます。ほかのエージェントとチャットはチャットのモデルのままです。</string>
     <string name="subagent_model_save_failed">サブエージェントのモデルを保存できませんでした</string>
     <string name="model_visibility_title">表示するモデル</string>
     <string name="model_visibility_caption">チェックを外したモデルはモデル一覧から非表示になります。</string>
@@ -674,6 +685,8 @@
     <string name="voice_settings_row">音声設定</string>
     <string name="provider_settings_row">プロバイダ設定</string>
     <string name="settings_local_runtime_row">ローカルランタイム</string>
+    <string name="keep_runtime_between_turns_row">返答の合間もローカルランタイムを維持</string>
+    <string name="keep_runtime_between_turns_row_description">アプリを開いた時点から、そして返答のあとも、通知の「停止」を押すかこの設定をオフにするまでランタイムを前面に保ちます。次のメッセージまでにAndroidが止めないようにするためです。電池とメモリをより多く使います。</string>
     <string name="remote_connection_row">リモート接続</string>
     <string name="settings_workspace_row">ワークスペース</string>
     <string name="notifications_row">通知</string>
@@ -1010,6 +1023,19 @@
     <string name="chat_error_zen_free_tier_title">OpenCodeの無料モデルはZenへのログインが必要です</string>
     <string name="chat_error_zen_free_tier_body">OpenCodeの無料モデルは、公式のデスクトップ/CLI以外ではZenにサインインしないと使えません。設定 → プロバイダでOpenCodeに接続するか、別のプロバイダを使ってください。</string>
     <string name="chat_error_zen_free_tier_action">プロバイダを開く</string>
+    <string name="chat_error_zen_free_quota_title">OpenCodeの無料モデルが上限に達しました</string>
+    <string name="chat_error_zen_free_quota_body">OpenCode Zenの無料モデルには使える量の上限があり、今はそれを使い切っています。しばらくすると戻ります。今すぐ続けるには、接続したプロバイダーのモデルを選ぶか、OpenCode Goに登録してください。</string>
+    <string name="chat_error_interrupted_title">この返答は中断されました</string>
+    <string name="chat_error_interrupted_body">返答が終わる前にAndCodeが閉じられました。ここまでの内容は上に残っていて、ツールが勝手にやり直されることはありません。「続ける」を押すと、ここから続けます。</string>
+    <string name="chat_error_interrupted_continue">続ける</string>
+    <string name="chat_error_runtime_stopped_title">ローカルランタイムが止まりました</string>
+    <string name="chat_error_runtime_stopped_body">この返答が終わる前にローカルランタイムが止まりました。ここまでの内容は上に残っていて、ツールが勝手にもう一度動くことはありません。「続ける」で続きから再開できます。</string>
+    <string name="chat_error_malformed_tool_call_title">モデルが壊れたツール呼び出しを送りました</string>
+    <string name="chat_error_malformed_tool_call_body">モデルがツール呼び出しを実行せずに文字として書いたため、何も実行されませんでした。もう一度送信するか、繰り返す場合は別のモデルを選んでください。</string>
+    <string name="tool_error_runtime_stopped">ローカルランタイムが止まったため中断しました。</string>
+    <string name="chat_interrupted_continue_prompt">前回の返答が終わる前にアプリが閉じられました。止まったところから作業を続けてください。ツールが途中だった作業は、やり直す前に今の状態を確かめてください。</string>
+    <string name="chat_error_pick_model">別のモデルを選ぶ</string>
+    <string name="chat_error_model_in_use">このチャットのモデル: %1$s</string>
     <string name="chat_error_region_locked_title">このモデルはお住まいの地域では使えません</string>
     <string name="chat_error_region_locked_body">このチャットのモデル（未選択ならランタイムの既定モデル）は、この地域では提供されていません。モデル選択で別のモデルを選ぶか、設定 → プロバイダでプロバイダに接続してください。</string>
     <string name="chat_copy_code">コードをコピー</string>
@@ -1473,6 +1499,29 @@
     <string name="chat_usage_title">このチャットの使用量</string>
     <string name="chat_usage_tokens">入力 %1$s · 出力 %2$s</string>
     <string name="chat_usage_cached">うち %1$s はキャッシュから</string>
+    <string name="chat_stats_title">チャットの統計</string>
+    <string name="chat_stats_open">チャットの統計を開く</string>
+    <string name="chat_stats_read">モデルが読んだ量</string>
+    <string name="chat_stats_written">モデルが書いた量</string>
+    <string name="chat_stats_reasoning">思考</string>
+    <string name="chat_stats_cache_read">キャッシュから</string>
+    <string name="chat_stats_cache_write">キャッシュへの書き込み</string>
+    <string name="chat_stats_cost">料金</string>
+    <string name="chat_stats_messages">メッセージ</string>
+    <string name="chat_stats_messages_value">あなた %1$d件 · 返答 %2$d件</string>
+    <string name="chat_stats_reply_time">返答にかかった時間</string>
+    <string name="chat_stats_tools">ツール呼び出し</string>
+    <string name="chat_stats_tools_breakdown">編集 %1$d · コマンド %2$d · 読み取り %3$d</string>
+    <string name="chat_stats_text_share">チャットの文字量の内訳</string>
+    <string name="chat_stats_text_share_value">あなた %1$d%% · 返答 %2$d%% · ツールの出力 %3$d%%</string>
+    <string name="chat_stats_text_share_shortened">ツールの出力の一部はアプリ内で短縮して保存されているため、ここでは短縮後の量で数えています。</string>
+    <string name="chat_file_wrote">作成</string>
+    <string name="chat_file_edited">編集</string>
+    <string name="chat_file_deleted">削除</string>
+    <string name="chat_file_more">ほか %1$d ファイル</string>
+    <string name="chat_stats_by_model">モデル別</string>
+    <string name="chat_stats_subagents_excluded">このチャットのみです。サブエージェントの使用量はそれぞれのチャットで数えます。</string>
+    <string name="chat_subagent_model_unknown">モデルはまだ不明</string>
     <string name="usage_agent_server">OpenCode サーバー</string>
     <string name="usage_busiest_day">最も多かった日: %1$s</string>
     <string name="usage_by_agent">エージェント別</string>
@@ -1509,6 +1558,12 @@
     <string name="usage_total_tokens">合計トークン</string>
     <plurals name="usage_turns">
         <item quantity="other">%d ターン</item>
+    </plurals>
+    <plurals name="usage_subchats">
+        <item quantity="other">サブチャット %d 件</item>
+    </plurals>
+    <plurals name="usage_subchats_uncounted">
+        <item quantity="other">%d件のサブチャットはここでトークン数が取れないため、使用量に出ていません</item>
     </plurals>
     <plurals name="usage_unreadable">
         <item quantity="other">%d 件のチャットを読み込めなかったため、その使用量は含まれていません。</item>
@@ -1639,6 +1694,8 @@
     <string name="interrupted_run_ok">OK</string>
     <string name="claude_import_terminal_sessions_title">ターミナルセッションのインポート</string>
     <string name="claude_import_terminal_sessions_subtitle">ターミナルで開始した Claude Code チャットをドロワーからインポートできるようにします</string>
+    <string name="claude_mod_status_line_title">modのステータス行</string>
+    <string name="claude_mod_status_line_subtitle">Claude Codeのmodが描く内容をメッセージ欄の上に表示します。Claude Code内部のメッセージを使います。変更は新しいチャットから反映されます</string>
     <string name="drawer_import_from_terminal">ターミナルからインポート</string>
     <string name="drawer_import_terminal_sessions_none">インポートできる新しいターミナルセッションはありません</string>
     <string name="drawer_import_terminal_sessions_project_count">%2$s に %1$d 件</string>
@@ -1748,4 +1805,25 @@
     </plurals>
     <string name="subagent_group_running">%1$s・%2$d 件実行中</string>
     <string name="app_update_available">バージョン %1$s が公開されています</string>
+    <string name="root_exec_mode_title">Rootコマンド実行</string>
+    <string name="root_exec_mode_description">PRoot の外で /system/bin/su 経由の単発 root コマンドをネイティブ実行します。「毎回確認」のみ対応（権限の自動承認は常に無効）で、毎回生体認証または画面ロック認証が必要です。正確なコマンドを表示する毎回確認ダイアログが本来の防御であり、危険パターン検査は簡易ガードにすぎません。AndCode と com.termux の ReSukiSU プロファイルも「毎回確認」にしてください。</string>
+    <string name="privileged_mode_disabled">無効</string>
+    <string name="privileged_mode_ask">毎回確認</string>
+    <string name="privileged_confirm_root_title">Rootコマンドの確認</string>
+    <string name="privileged_confirm_root_warning">このコマンドはPRoot外で /system/bin/su によりネイティブ実行されます。権限の自動承認は適用されず、ReSukiSUでも確認が表示されます。</string>
+    <string name="privileged_confirm_termux_title">Termuxコマンドの確認</string>
+    <string name="privileged_confirm_termux_warning">このコマンドは RunCommand 経由で Termux アプリで実行されます。権限の自動承認は適用されません。</string>
+    <string name="privileged_confirm_termux_root_title">Termux Rootコマンドの確認</string>
+    <string name="privileged_confirm_termux_root_warning">このTermuxコマンドはroot権限（su/sudo/tsu）を要求します。権限の自動承認は適用されず、ReSukiSUが com.termux 用に別途確認を表示します。</string>
+    <string name="privileged_confirm_cwd">作業ディレクトリ: %1$s</string>
+    <string name="privileged_confirm_timeout">タイムアウト: %1$d 秒</string>
+    <string name="privileged_confirm_allow_once">今回のみ許可</string>
+    <string name="privileged_confirm_deny">拒否</string>
+    <string name="termux_exec_mode_title">Termuxコマンド実行</string>
+    <string name="termux_exec_mode_description">インストール済みの Termux（com.termux）へ RunCommand 経由で単発コマンドを委譲します。「毎回確認」のみ対応で、毎回生体認証または画面ロック認証が必要です。Termux の ~/.termux/termux.properties で allow-external-apps=true を手動有効化してください。Termux から /workspace は見えません（/storage/emulated/0/ を使用）。</string>
+    <string name="privileged_clear_audit_log_title">特権コマンドログを削除</string>
+    <string name="privileged_clear_audit_log_body">AndCodeのプライベート監査ログに保存されたrootおよびTermuxコマンド履歴（直近最大200件）を削除します。</string>
+    <string name="privileged_clear_audit_log_confirm">ログを削除</string>
+    <string name="privileged_biometric_subtitle">このコマンドを実行するには、生体認証または端末の画面ロックで本人確認してください。</string>
+    <string name="privileged_biometric_not_secure">特権コマンドを実行する前に、Android の設定で画面ロック（PIN・パターン・パスワードまたは生体認証）を設定してください。</string>
 </resources>

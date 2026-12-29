@@ -2116,6 +2116,52 @@ class ChatViewModelTest {
             assertFalse(viewModel.uiState.value.isRunning)
         }
 
+    @Test
+    fun `stopping Claude Code leaves no command on screen as running`() =
+        runTest(dispatcher) {
+            fun tool(
+                id: String,
+                status: String,
+            ) = OpenCodePart(id = id, type = "tool", tool = "Bash", state = mapOf("status" to JsonPrimitive(status)))
+            val backend = FakeRuntimeTargetBackend(RuntimeCapabilities(), agent = LocalAgent.CLAUDE_CODE)
+            val viewModel = ChatViewModel(backend)
+            advanceUntilIdle()
+
+            fun statuses() = viewModel.uiState.value.messages.flatMap { it.parts }.filterIsInstance<ChatPart.Tool>().map { it.status }
+            viewModel.sendMessage("Long task")
+            runCurrent()
+            // The poll during the turn replaces the streamed bubble, so nothing on screen counts as streaming any more.
+            backend.transcript =
+                listOf(
+                    OpenCodeMessage(
+                        info = OpenCodeMessageInfo(id = "m1", sessionId = "s1", role = "assistant", time = OpenCodeTime(created = 1)),
+                        parts = listOf(tool("t1", "completed"), tool("t2", "running")),
+                    ),
+                )
+            advanceTimeBy(RESPONSE_POLL_INTERVAL_MS + 1)
+            assertEquals(listOf(ToolStatus.COMPLETED, ToolStatus.RUNNING), statuses())
+
+            viewModel.abort()
+            runCurrent()
+
+            assertEquals(listOf(ToolStatus.COMPLETED, ToolStatus.ERROR), statuses())
+            assertFalse(viewModel.uiState.value.isRunning)
+        }
+
+    @Test
+    fun `a subagent that ends with its agent takes its running tools along`() {
+        val running = ChatPart.Tool(id = "c1", name = "Bash", status = ToolStatus.RUNNING)
+        val done = running.copy(id = "c2", status = ToolStatus.COMPLETED)
+        val run = SubagentMeta.ClaudeRun("t1", "Explore", null, null, state = SubagentState.STARTED, parts = listOf(done, running))
+
+        val card = ChatPart.Tool(id = "t1", name = "Task", status = ToolStatus.RUNNING, subagent = run).stopped() as ChatPart.Tool
+
+        val ended = card.subagent as SubagentMeta.ClaudeRun
+        assertEquals(ToolStatus.ERROR, card.status)
+        assertEquals(SubagentState.FAILED, ended.state)
+        assertEquals(listOf(ToolStatus.COMPLETED, ToolStatus.ERROR), ended.parts.map { (it as ChatPart.Tool).status })
+    }
+
     /**
      * Antigravity runs each turn as a one-shot process (see AntigravityRuntime.send); the default
      * "interrupt" send behavior would kill that process mid-turn, which surfaced to the user as
@@ -3580,7 +3626,8 @@ class ChatViewModelTest {
             advanceUntilIdle()
             viewModel.selectVariant("high")
             viewModel.openSession("s2")
-            assertNull(viewModel.uiState.value.selectedVariant)
+            // A chat with no level of its own starts from the one last picked for its model (#1007).
+            assertEquals("high", viewModel.uiState.value.selectedVariant)
             advanceUntilIdle()
             viewModel.selectVariant("low")
             viewModel.sendMessage("second")
@@ -3594,7 +3641,7 @@ class ChatViewModelTest {
             assertEquals(listOf("s2" to "low", "s1" to "high"), backend.sentPrompts.map { it.first to it.second.variant })
 
             viewModel.newSession()
-            assertNull(viewModel.uiState.value.selectedVariant)
+            assertEquals("low", viewModel.uiState.value.selectedVariant)
             viewModel.openSession("s2")
             advanceUntilIdle()
             assertEquals("low", viewModel.uiState.value.selectedVariant)
@@ -4010,6 +4057,87 @@ class ChatViewModelTest {
         }
 
     @Test
+    fun `a chat with no level of its own starts from the level last picked for that model`() =
+        runTest(dispatcher) {
+            val backend = FakeBackend()
+            val store = SessionEffortRepository(InMemorySharedPreferences())
+            val vm = ChatViewModel(backend, effortStore = store)
+            vm.openSession("s1")
+            advanceUntilIdle()
+            vm.selectConfiguration("p", "model-a", null)
+            vm.selectVariant("high")
+
+            vm.openSession("s2")
+            advanceUntilIdle()
+            assertEquals("high", vm.uiState.value.selectedVariant)
+            vm.newSession()
+            assertEquals("high", vm.uiState.value.selectedVariant)
+            // The level outlives the app process.
+            val restarted = ChatViewModel(backend, effortStore = store)
+            restarted.selectConfiguration("p", "model-a", null)
+            assertEquals("high", restarted.uiState.value.selectedVariant)
+
+            // Another model has no level picked yet, so it starts from its default.
+            vm.selectConfiguration("p", "model-b", null)
+            assertNull(vm.uiState.value.selectedVariant)
+        }
+
+    @Test
+    fun `a level a model no longer offers is not carried into other chats`() =
+        runTest(dispatcher) {
+            val backend = FakeBackend()
+            var catalogue: RuntimeModelCatalogue? = null
+            val vm = ChatViewModel(backend, runtimeCatalogue = { catalogue })
+            advanceUntilIdle()
+            vm.selectConfiguration("p", "m", null)
+            vm.selectVariant("max")
+            vm.newSession()
+            assertEquals("max", vm.uiState.value.selectedVariant)
+
+            val model = OpenCodeModel("m", variants = mapOf("low" to JsonPrimitive("low"), "high" to JsonPrimitive("high")))
+            catalogue =
+                RuntimeModelCatalogue(
+                    runtimeId = backend.id,
+                    providers = ProviderCatalog(all = listOf(OpenCodeProvider("p", models = mapOf("m" to model))), connected = listOf("p")),
+                    isRefreshing = false,
+                )
+            vm.revalidateModelSelection()
+
+            assertEquals("m", vm.uiState.value.selectedModelId)
+            assertNull(vm.uiState.value.selectedVariant)
+        }
+
+    @Test
+    fun `switching models and switching back restores each model's effort level`() =
+        runTest(dispatcher) {
+            val backend = FakeBackend()
+            val store = SessionEffortRepository(InMemorySharedPreferences())
+            val vm = ChatViewModel(backend, effortStore = store)
+            vm.openSession("s1")
+            advanceUntilIdle()
+
+            vm.selectConfiguration("p", "model-a", null)
+            vm.selectVariant("high")
+            assertEquals("high", vm.uiState.value.selectedVariant)
+
+            // Switching to model-b clears active effort without forgetting model-a's effort.
+            vm.selectConfiguration("p", "model-b", null)
+            assertNull(vm.uiState.value.selectedVariant)
+            assertNull(store.load(backend.id, "s1"))
+
+            // Switching back to model-a restores high and persists it across reopen.
+            vm.selectConfiguration("p", "model-a", null)
+            assertEquals("high", vm.uiState.value.selectedVariant)
+            assertEquals(SessionEffort("p", "model-a", "high"), store.load(backend.id, "s1"))
+
+            val reopened = ChatViewModel(backend, effortStore = store)
+            reopened.openSession("s1")
+            advanceUntilIdle()
+            assertEquals("model-a", reopened.uiState.value.selectedModelId)
+            assertEquals("high", reopened.uiState.value.selectedVariant)
+        }
+
+    @Test
     fun `an offline prompt uses the selection at reconnect`() =
         runTest(dispatcher) {
             val backend = FakeRuntimeTargetBackend(RuntimeCapabilities(abortsBeforeInterrupt = true))
@@ -4054,7 +4182,8 @@ class ChatViewModelTest {
             assertEquals("m", viewModel.uiState.value.selectedModelId)
             viewModel.openSession("s1")
             advanceUntilIdle()
-            assertNull(viewModel.uiState.value.selectedVariant)
+            // The chat's own level is gone; the one last picked for the model carries over (#1007).
+            assertEquals("high", viewModel.uiState.value.selectedVariant)
         }
 
     @Test

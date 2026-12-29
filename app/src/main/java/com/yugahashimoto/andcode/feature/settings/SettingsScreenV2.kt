@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -26,6 +28,7 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Compress
 import androidx.compose.material.icons.filled.DataObject
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Folder
@@ -45,6 +48,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Router
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.SystemUpdate
@@ -121,6 +125,11 @@ fun SettingsScreenV2(
     onToggleAndroidDeviceControl: (Boolean) -> Unit = {},
     androidApkInstallEnabled: Boolean = false,
     onToggleAndroidApkInstall: (Boolean) -> Unit = {},
+    rootExecMode: String = "disabled",
+    onRootExecModeChange: (String) -> Unit = {},
+    termuxExecMode: String = "disabled",
+    onTermuxExecModeChange: (String) -> Unit = {},
+    onClearPrivilegedAuditLog: () -> Unit = {},
     onOpenAndroidAccessibilitySettings: () -> Unit = {},
     onOpenAndroidNotificationAccessSettings: () -> Unit = {},
     onOpenRemoteConnection: () -> Unit,
@@ -173,6 +182,8 @@ fun SettingsScreenV2(
     autoArchiveMaxSessions: Int = 50,
     onAutoArchiveMaxSessionsChange: (Int) -> Unit = {},
     wakeWordEnabled: Boolean = false,
+    keepRuntimeBetweenTurns: Boolean = false,
+    onKeepRuntimeBetweenTurnsChange: (Boolean) -> Unit = {},
 ) {
     var showThemeDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
@@ -182,6 +193,9 @@ fun SettingsScreenV2(
     var showCompactionThresholdDialog by remember { mutableStateOf(false) }
     var showAutoArchiveStaleDaysDialog by remember { mutableStateOf(false) }
     var showAutoArchiveMaxSessionsDialog by remember { mutableStateOf(false) }
+    var showRootExecModeDialog by remember { mutableStateOf(false) }
+    var showTermuxExecModeDialog by remember { mutableStateOf(false) }
+    var showClearAuditLogDialog by remember { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
@@ -443,6 +457,14 @@ fun SettingsScreenV2(
                     onClick = onOpenLocalRuntime,
                 )
                 SettingsDivider()
+                SettingsToggleRow(
+                    icon = Icons.Default.Terminal,
+                    title = stringResource(R.string.keep_runtime_between_turns_row),
+                    subtitle = stringResource(R.string.keep_runtime_between_turns_row_description),
+                    checked = keepRuntimeBetweenTurns,
+                    onCheckedChange = onKeepRuntimeBetweenTurnsChange,
+                )
+                SettingsDivider()
                 val androidControlStatus = rememberAndroidControlStatus()
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     SettingsRow(
@@ -539,6 +561,36 @@ fun SettingsScreenV2(
                     AgentDisplaySettingsRow(
                         androidControlEnabled = androidDeviceControlEnabled,
                         adbConnected = androidControlStatus.adbConnected,
+                    )
+                    SettingsDivider()
+                    SettingsRow(
+                        icon = Icons.Default.Security,
+                        title = stringResource(R.string.root_exec_mode_title),
+                        trailing = {
+                            StatusPill(
+                                text = privilegedModeLabel(rootExecMode),
+                                active = rootExecMode != "disabled",
+                            )
+                        },
+                        onClick = { showRootExecModeDialog = true },
+                    )
+                    SettingsDivider()
+                    SettingsRow(
+                        icon = Icons.Default.Terminal,
+                        title = stringResource(R.string.termux_exec_mode_title),
+                        trailing = {
+                            StatusPill(
+                                text = privilegedModeLabel(termuxExecMode),
+                                active = termuxExecMode != "disabled",
+                            )
+                        },
+                        onClick = { showTermuxExecModeDialog = true },
+                    )
+                    SettingsDivider()
+                    SettingsRow(
+                        icon = Icons.Default.DeleteOutline,
+                        title = stringResource(R.string.privileged_clear_audit_log_title),
+                        onClick = { showClearAuditLogDialog = true },
                     )
                 }
                 SettingsDivider()
@@ -716,6 +768,127 @@ fun SettingsScreenV2(
             confirmButton = {
                 TextButton(onClick = { showLanguageDialog = false }) {
                     Text(stringResource(R.string.close_description))
+                }
+            },
+        )
+    }
+
+    if (showRootExecModeDialog) {
+        AlertDialog(
+            onDismissRequest = { showRootExecModeDialog = false },
+            title = { Text(stringResource(R.string.root_exec_mode_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.root_exec_mode_description),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    listOf(
+                        "disabled" to R.string.privileged_mode_disabled,
+                        "ask" to R.string.privileged_mode_ask,
+                    ).forEach { (mode, labelRes) ->
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        onRootExecModeChange(mode)
+                                        showRootExecModeDialog = false
+                                    }
+                                    .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(
+                                selected = rootExecMode == mode,
+                                onClick = {
+                                    onRootExecModeChange(mode)
+                                    showRootExecModeDialog = false
+                                },
+                            )
+                            Text(
+                                text = stringResource(labelRes),
+                                modifier = Modifier.padding(start = 8.dp),
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showRootExecModeDialog = false }) {
+                    Text(stringResource(R.string.close_description))
+                }
+            },
+        )
+    }
+
+    if (showTermuxExecModeDialog) {
+        AlertDialog(
+            onDismissRequest = { showTermuxExecModeDialog = false },
+            title = { Text(stringResource(R.string.termux_exec_mode_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.termux_exec_mode_description),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    listOf(
+                        "disabled" to R.string.privileged_mode_disabled,
+                        "ask" to R.string.privileged_mode_ask,
+                    ).forEach { (mode, labelRes) ->
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        onTermuxExecModeChange(mode)
+                                        showTermuxExecModeDialog = false
+                                    }
+                                    .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(
+                                selected = termuxExecMode == mode,
+                                onClick = {
+                                    onTermuxExecModeChange(mode)
+                                    showTermuxExecModeDialog = false
+                                },
+                            )
+                            Text(
+                                text = stringResource(labelRes),
+                                modifier = Modifier.padding(start = 8.dp),
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showTermuxExecModeDialog = false }) {
+                    Text(stringResource(R.string.close_description))
+                }
+            },
+        )
+    }
+
+    if (showClearAuditLogDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearAuditLogDialog = false },
+            title = { Text(stringResource(R.string.privileged_clear_audit_log_title)) },
+            text = { Text(stringResource(R.string.privileged_clear_audit_log_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onClearPrivilegedAuditLog()
+                        showClearAuditLogDialog = false
+                    },
+                ) {
+                    Text(stringResource(R.string.privileged_clear_audit_log_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearAuditLogDialog = false }) {
+                    Text(stringResource(R.string.cancel))
                 }
             },
         )
@@ -1040,44 +1213,56 @@ internal fun SettingsRow(
     trailing: (@Composable () -> Unit)? = null,
     onClick: () -> Unit,
 ) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .padding(horizontal = Spacing.md, vertical = Spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-    ) {
-        SettingsIconTile {
+    // A long value, such as a provider and model name, is shortened instead of squeezing the title
+    // into a column one letter wide (#1033). On a narrow row it goes under the title instead.
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val stacked = value != null && maxWidth < SettingsRowDefaults.StackValueBelowWidth
+        val valueMaxWidth = maxWidth * SettingsRowDefaults.VALUE_WIDTH_FRACTION
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onClick)
+                    .padding(horizontal = Spacing.md, vertical = Spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            SettingsIconTile {
+                Icon(
+                    icon,
+                    contentDescription = stringResource(R.string.cd_setting),
+                    modifier = Modifier.size(SettingsRowDefaults.GlyphSize),
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                if (stacked) value?.let { SettingsRowValue(it) }
+            }
+            if (!stacked) value?.let { SettingsRowValue(it, Modifier.widthIn(max = valueMaxWidth)) }
+            trailing?.invoke()
             Icon(
-                icon,
-                contentDescription = stringResource(R.string.cd_setting),
-                modifier = Modifier.size(SettingsRowDefaults.GlyphSize),
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = stringResource(R.string.cd_navigate),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
             )
         }
-        Text(
-            title,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        value?.let {
-            Text(
-                text = it,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        trailing?.invoke()
-        Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = stringResource(R.string.cd_navigate),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(20.dp),
-        )
     }
+}
+
+@Composable
+private fun SettingsRowValue(
+    value: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = value,
+        modifier = modifier,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
@@ -1143,9 +1328,24 @@ internal object SettingsRowDefaults {
     /** With the row's vertical padding, a 32 dp tile keeps each row at the 48 dp touch target. */
     val TileSize = 32.dp
     val GlyphSize = 18.dp
+
+    /** Below this row width a value goes under its title, so the title keeps room on a narrow phone (#1033). */
+    val StackValueBelowWidth = 360.dp
+
+    /** The share of a wider row's width that its value may take beside the title. */
+    const val VALUE_WIDTH_FRACTION = 0.35f
     const val OUTLINE_ALPHA = 0.6f
     const val DISABLED_ALPHA = 0.5f
 }
+
+@Composable
+private fun privilegedModeLabel(mode: String): String =
+    stringResource(
+        when (mode) {
+            "ask" -> R.string.privileged_mode_ask
+            else -> R.string.privileged_mode_disabled
+        },
+    )
 
 @Composable
 internal fun StatusPill(

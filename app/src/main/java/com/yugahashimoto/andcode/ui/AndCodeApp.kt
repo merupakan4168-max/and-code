@@ -97,6 +97,7 @@ import com.yugahashimoto.andcode.data.settings.SessionEffortRepository
 import com.yugahashimoto.andcode.feature.actions.ProjectActionsOverlay
 import com.yugahashimoto.andcode.feature.actions.ProjectActionsViewModel
 import com.yugahashimoto.andcode.feature.activity.ActivityViewModel
+import com.yugahashimoto.andcode.feature.androidcontrol.privileged.PrivilegedExecConfirmDialog
 import com.yugahashimoto.andcode.feature.androidcontrol.rememberAndroidControlStatus
 import com.yugahashimoto.andcode.feature.androidcontrol.shouldShowAndroidControlSetup
 import com.yugahashimoto.andcode.feature.archive.ArchiveScreen
@@ -1397,6 +1398,34 @@ fun AndCodeApp(
         navController.navigate(ROUTE_CHAT) { launchSingleTop = true }
     }
 
+    // The chat on screen, kept in the saved instance state: when Android ends the process while the
+    // app is in the background, coming back reopens that chat instead of a blank one (#1010). A
+    // launch from scratch has no saved state and starts as before.
+    var openChatToRestore by rememberSaveable { mutableStateOf<List<String>?>(null) }
+    val chatOnRestore = remember { openChatToRestore }
+    LaunchedEffect(Unit) {
+        val (runtimeId, sessionId, title) = chatOnRestore ?: return@LaunchedEffect
+        // A notification tap that started the app wins: it names the chat the user asked for. A chat
+        // already open means only the activity was recreated (a rotation): nothing was lost.
+        val skip = pendingSession != null || chatDeepLink != null || chatState.sessionId != null
+        if (skip || !app.settings.onboardingCompleted) return@LaunchedEffect
+        if (runtimeId != selectedRuntime?.id || runtimeId == LOCAL_RUNTIME_ID) app.selectRuntime(runtimeId)
+        // Left for the chat screen to open, without moving the user off the screen they came back to.
+        pendingSession = sessionId to title
+    }
+    LaunchedEffect(chatState.sessionId, chatState.sessionTitle, chatState.isReadOnly, chatState.parentSession, selectedRuntime?.id) {
+        val sessionId = chatState.sessionId
+        val runtimeId = selectedRuntime?.id
+        // Only a chat the user started themselves; a sub-chat or read-only view is not one to come back to.
+        val topLevel = !chatState.isReadOnly && chatState.parentSession == null
+        openChatToRestore =
+            if (sessionId != null && runtimeId != null && topLevel) {
+                listOf(runtimeId, sessionId, chatState.sessionTitle.ifBlank { sessionId })
+            } else {
+                null
+            }
+    }
+
     LaunchedEffect(drawerState.isOpen, discoveryKey, chatState.sessionId) {
         if (!drawerState.isOpen) return@LaunchedEffect
         keyboardController?.hide()
@@ -1812,6 +1841,9 @@ fun AndCodeApp(
                                         ?: kotlinx.coroutines.flow.MutableStateFlow(null)
                                 }
                             val activeRateLimit by activeRateLimitFlow.collectAsState()
+                            val modStatusLines by remember(selectedRuntime?.id) {
+                                selectedRuntime?.modStatusLines ?: kotlinx.coroutines.flow.MutableStateFlow(emptyMap())
+                            }.collectAsState()
                             var rateLimitsRefreshing by remember(selectedRuntime?.id) { mutableStateOf(false) }
                             LaunchedEffect(selectedRuntime?.id) {
                                 val target = selectedRuntime ?: return@LaunchedEffect
@@ -2046,6 +2078,10 @@ fun AndCodeApp(
                                 },
                                 workspaces = workspaceState.workspaces,
                                 onSelectWorkspace = chatViewModel::selectWorkspace,
+                                modStatus =
+                                    chatState.sessionId
+                                        ?.takeIf { preferences.claudeModStatusLineEnabled }
+                                        ?.let(modStatusLines::get),
                                 onMic = requestVoiceInput,
                                 onOpenVoiceSettings = { navController.navigate(ROUTE_SETTINGS_VOICE) { launchSingleTop = true } },
                                 readAnswersAloud = preferences.readAnswersAloud,
@@ -2466,6 +2502,8 @@ fun AndCodeApp(
                     }
                 }
             }
+            // After the drawer, so that a recreated activity also adds this handler after those of the content.
+            CloseDrawerOnBack(drawerState, onClose = { closeDrawer() })
             SnackbarHost(
                 hostState = snackbarHostState,
                 modifier =
@@ -2577,6 +2615,15 @@ fun AndCodeApp(
                     navController.navigate(ADB_SETTINGS_ROUTE) { launchSingleTop = true }
                 },
                 onDismiss = { showAndroidControlSetup = false },
+            )
+        }
+
+        val pendingPrivilegedPrompt by app.privilegedExecConfirmationBus.currentPrompt.collectAsState()
+        pendingPrivilegedPrompt?.let { prompt ->
+            PrivilegedExecConfirmDialog(
+                prompt = prompt,
+                onAllow = { app.privilegedExecConfirmationBus.respond(prompt.id, approved = true) },
+                onDeny = { app.privilegedExecConfirmationBus.respond(prompt.id, approved = false) },
             )
         }
     }

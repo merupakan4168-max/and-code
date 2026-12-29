@@ -60,6 +60,7 @@
     <string name="tool_status_running">Em execução</string>
     <string name="tool_status_completed">Concluído</string>
     <string name="tool_status_error">Erro</string>
+    <string name="tool_status_stopped">Parada</string>
     <string name="tool_input_label">Entrada</string>
     <string name="tool_output_label">Saída</string>
     <string name="tool_output_truncated">…saída truncada</string>
@@ -152,6 +153,7 @@
     <string name="chat_read_answers_aloud">Ler as respostas em voz alta</string>
     <string name="action_read_aloud">Ler em voz alta</string>
     <string name="action_stop_reading_aloud">Parar de ler</string>
+    <string name="read_aloud_piece_failed">Uma parte da resposta não pôde ser lida em voz alta. O resto continua sendo lido.</string>
     <string name="mic_permission_required">A permissão de microfone (RECORD_AUDIO) é necessária para a entrada de voz</string>
     <string name="voice_response">Ler respostas em voz alta</string>
     <string name="continuous_conversation">Conversa contínua</string>
@@ -185,7 +187,7 @@
     <string name="chat_stall_reason_awaiting_permission">A execução está parada aguardando uma aprovação. Responda à solicitação de aprovação para continuar.</string>
     <string name="chat_stall_reason_awaiting_question">A execução está parada aguardando a resposta de uma pergunta. Responda para continuar.</string>
     <string name="chat_stall_reason_stream_disconnected">A conexão de eventos caiu, então o progresso não chega ao app.</string>
-    <string name="chat_stall_reason_provider_retrying">O provedor do modelo continua retornando erros e o runtime está tentando novamente. A execução continua se o provedor se recuperar; interrompa-a se preferir não esperar.</string>
+    <string name="chat_stall_reason_provider_retrying">O provedor do modelo ainda não respondeu e o runtime está tentando novamente. A execução continua quando o provedor responder; interrompa-a se preferir não esperar.</string>
     <string name="chat_stall_reason_tool_running">A ferramenta %1$s continua em execução e não retornou nada.</string>
     <string name="chat_stall_reason_no_output">O runtime ainda informa que está trabalhando, mas não produz nada. Provavelmente parou.</string>
     <string name="chat_stall_reason_tool_running_unnamed">Uma ferramenta continua em execução e não retornou nada.</string>
@@ -362,10 +364,18 @@
     <string name="unavailable_value">N/D</string>
     <string name="memory_label">Memória</string>
     <string name="uptime_label">Tempo de atividade</string>
+    <string name="runtime_restarts_label">Reinícios</string>
+    <string name="runtime_last_exit_label">Última saída</string>
+    <string name="runtime_last_exit_value">Código de saída %1$d às %2$s</string>
     <string name="storage_title">Armazenamento</string>
     <string name="runtime_usage_label">Uso do ambiente de execução</string>
     <string name="device_free_space_label">Espaço livre do dispositivo</string>
     <string name="opencode_update_title">Atualizações do OpenCode</string>
+    <string name="opencode_bundled_version_metric">Uma instalação nova começa com</string>
+    <string name="opencode_version_held_note">A busca por atualizações está desligada enquanto o OpenCode fica na %1$s.</string>
+    <string name="opencode_hold_version_title">Ficar nesta versão</string>
+    <string name="opencode_hold_version_body">Para de procurar versões novas do OpenCode. Quando o próprio app é atualizado, o OpenCode ainda sobe até a versão que vem com o app.</string>
+    <string name="opencode_no_rollback_note">Ainda não há uma versão anterior neste aparelho. Uma é guardada após a primeira atualização.</string>
     <string name="agent_version_label">Versão</string>
     <string name="agent_status_ready">Pronto</string>
     <string name="agent_status_sign_in_required">Login necessário</string>
@@ -498,6 +508,7 @@
     <string name="notification_runtime_updating">Atualizando OpenCode local</string>
     <string name="notification_runtime_stopped">OpenCode local está parado</string>
     <string name="notification_runtime_ready">OpenCode local está em execução</string>
+    <string name="notification_runtime_stop">Parar</string>
     <string name="notification_runtime_broken">OpenCode local tem um problema</string>
     <string name="notification_runtime_unsupported_device">Não disponível neste dispositivo</string>
     <string name="notification_channel_local_runtime_description">Status do OpenCode em execução neste dispositivo Android</string>
@@ -673,6 +684,8 @@
     <string name="voice_settings_row">Configurações de voz</string>
     <string name="provider_settings_row">Configurações de provedores</string>
     <string name="settings_local_runtime_row">Ambiente de execução local</string>
+    <string name="keep_runtime_between_turns_row">Manter o ambiente local entre respostas</string>
+    <string name="keep_runtime_between_turns_row_description">Mantém o runtime em primeiro plano desde que você abre o app e depois de cada resposta, até tocar em Parar na notificação ou desativar isto, para que o Android não o pause antes da próxima mensagem. Usa mais bateria e memória.</string>
     <string name="remote_connection_row">Conexão remota</string>
     <string name="settings_workspace_row">Espaço de trabalho</string>
     <string name="notifications_row">Notificações</string>
@@ -864,7 +877,7 @@
     <string name="model_visibility_row">Modelos visíveis</string>
     <string name="subagent_model_row">Modelo padrão dos subagentes</string>
     <string name="subagent_model_same">Igual ao chat</string>
-    <string name="subagent_model_body">Os subagentes do OpenCode usam este modelo. O chat mantém o modelo que você escolher nele.</string>
+    <string name="subagent_model_body">Os subagentes integrados do OpenCode, general e explore, usam este modelo. Os outros agentes e o seu chat continuam no modelo do chat.</string>
     <string name="subagent_model_save_failed">Não foi possível salvar o modelo dos subagentes</string>
     <string name="model_visibility_title">Modelos visíveis</string>
     <string name="model_visibility_caption">Desmarque os modelos para ocultá-los do seletor de modelos.</string>
@@ -1016,6 +1029,19 @@
     <string name="chat_error_zen_free_tier_title">Os modelos gratuitos do OpenCode precisam de login no Zen</string>
     <string name="chat_error_zen_free_tier_body">O OpenCode limita os modelos gratuitos ao desktop e à CLI oficiais, a menos que você entre no OpenCode Zen. Conecte o OpenCode em Configurações → Provedores, ou use outro provedor.</string>
     <string name="chat_error_zen_free_tier_action">Abrir provedores</string>
+    <string name="chat_error_zen_free_quota_title">Os modelos gratuitos do OpenCode chegaram ao limite</string>
+    <string name="chat_error_zen_free_quota_body">Os modelos gratuitos do OpenCode Zen têm uma cota de uso, e ela acabou por enquanto. Ela se renova depois de um tempo. Para continuar agora, escolha um modelo de um provedor que você conectou ou assine o OpenCode Go.</string>
+    <string name="chat_error_interrupted_title">Esta resposta foi interrompida</string>
+    <string name="chat_error_interrupted_body">O AndCode fechou antes de esta resposta terminar. O que foi feito até agora está acima, e nenhuma ferramenta roda de novo sozinha. Toque em Continuar para seguir daqui.</string>
+    <string name="chat_error_interrupted_continue">Continuar</string>
+    <string name="chat_error_runtime_stopped_title">O ambiente local parou</string>
+    <string name="chat_error_runtime_stopped_body">O ambiente local parou antes de esta resposta terminar. O que foi feito até aqui está acima, e nenhuma ferramenta roda de novo sozinha. Toque em Continuar para seguir daqui.</string>
+    <string name="chat_error_malformed_tool_call_title">O modelo enviou uma chamada de ferramenta inválida</string>
+    <string name="chat_error_malformed_tool_call_body">O modelo escreveu a chamada de ferramenta como texto em vez de fazê-la, então nada foi executado. Envie sua mensagem de novo ou escolha outro modelo se isso continuar.</string>
+    <string name="tool_error_runtime_stopped">Parou porque o ambiente local parou.</string>
+    <string name="chat_interrupted_continue_prompt">O app fechou antes de sua última resposta terminar. Continue a tarefa de onde parou. Verifique o estado do que uma ferramenta estava fazendo antes de executá-la de novo.</string>
+    <string name="chat_error_pick_model">Escolher outro modelo</string>
+    <string name="chat_error_model_in_use">Este chat usa %1$s</string>
     <string name="chat_error_region_locked_title">Este modelo não está disponível na sua região</string>
     <string name="chat_error_region_locked_body">O modelo deste chat, ou o padrão do runtime quando nenhum é escolhido, não é oferecido onde você está. Escolha outro modelo no seletor de modelos ou conecte um provedor em Configurações → Provedores.</string>
     <string name="chat_copy_code">Copiar código</string>
@@ -1466,6 +1492,29 @@
     <string name="chat_usage_title">Uso neste chat</string>
     <string name="chat_usage_tokens">%1$s de entrada · %2$s de saída</string>
     <string name="chat_usage_cached">%1$s do cache</string>
+    <string name="chat_stats_title">Estatísticas do chat</string>
+    <string name="chat_stats_open">Abrir estatísticas do chat</string>
+    <string name="chat_stats_read">Lido pelo modelo</string>
+    <string name="chat_stats_written">Escrito pelo modelo</string>
+    <string name="chat_stats_reasoning">Raciocínio</string>
+    <string name="chat_stats_cache_read">Do cache</string>
+    <string name="chat_stats_cache_write">Gravado no cache</string>
+    <string name="chat_stats_cost">Custo</string>
+    <string name="chat_stats_messages">Mensagens</string>
+    <string name="chat_stats_messages_value">%1$d seus · %2$d respostas</string>
+    <string name="chat_stats_reply_time">Tempo respondendo</string>
+    <string name="chat_stats_tools">Chamadas de ferramentas</string>
+    <string name="chat_stats_tools_breakdown">%1$d edições · %2$d comandos · %3$d leituras</string>
+    <string name="chat_stats_text_share">Divisão do texto do chat</string>
+    <string name="chat_stats_text_share_value">%1$d%% seus · %2$d%% respostas · %3$d%% saída de ferramentas</string>
+    <string name="chat_stats_text_share_shortened">Parte da saída de ferramentas fica encurtada no app, então aqui conta pelo tamanho encurtado.</string>
+    <string name="chat_file_wrote">Escrito</string>
+    <string name="chat_file_edited">Editado</string>
+    <string name="chat_file_deleted">Excluído</string>
+    <string name="chat_file_more">e mais %1$d arquivos</string>
+    <string name="chat_stats_by_model">Por modelo</string>
+    <string name="chat_stats_subagents_excluded">Só este chat. O uso de cada subagente conta no próprio chat dele.</string>
+    <string name="chat_subagent_model_unknown">Modelo ainda desconhecido</string>
     <string name="usage_agent_server">Servidor OpenCode</string>
     <string name="usage_busiest_day">Dia de maior uso: %1$s</string>
     <string name="usage_by_agent">Por agente</string>
@@ -1506,6 +1555,16 @@
         <item quantity="one">%d turno</item>
         <item quantity="many">%d turnos</item>
         <item quantity="other">%d turnos</item>
+    </plurals>
+    <plurals name="usage_subchats">
+        <item quantity="one">%d subchat</item>
+        <item quantity="many">%d subchats</item>
+        <item quantity="other">%d subchats</item>
+    </plurals>
+    <plurals name="usage_subchats_uncounted">
+        <item quantity="one">%d subconversa não tem contagem de tokens aqui, então seu uso não aparece</item>
+        <item quantity="many">%d subconversas não têm contagem de tokens aqui, então seu uso não aparece</item>
+        <item quantity="other">%d subconversas não têm contagem de tokens aqui, então seu uso não aparece</item>
     </plurals>
     <plurals name="usage_unreadable">
         <item quantity="one">%d chat não pôde ser lido; o uso dele não está incluído.</item>
@@ -1653,6 +1712,8 @@
     <string name="interrupted_run_ok">Entendi</string>
     <string name="claude_import_terminal_sessions_title">Importar sessões do terminal</string>
     <string name="claude_import_terminal_sessions_subtitle">Mostrar uma ação no menu lateral para importar chats do Claude Code iniciados no terminal</string>
+    <string name="claude_mod_status_line_title">Linha de status dos mods</string>
+    <string name="claude_mod_status_line_subtitle">Mostra o que seus mods do Claude Code desenham, acima da caixa de mensagem. Usa mensagens internas do Claude Code; a mudança vale para chats novos</string>
     <string name="drawer_import_from_terminal">Importar do terminal</string>
     <string name="drawer_import_terminal_sessions_none">Nenhuma nova sessão de terminal para importar</string>
     <string name="drawer_import_terminal_sessions_project_count">%1$d em %2$s</string>
@@ -1765,4 +1826,25 @@
     </plurals>
     <string name="subagent_group_running">%1$s · %2$d em execução</string>
     <string name="app_update_available">A versão %1$s está disponível</string>
+    <string name="root_exec_mode_title">Execução de comandos root</string>
+    <string name="root_exec_mode_description">Executa comandos root pontuais nativamente fora do PRoot via /system/bin/su. Apenas \"Perguntar sempre\" é suportado (nunca ignorado pela aceitação automática de permissões) e cada aprovação exige verificação biométrica ou de bloqueio de tela. O diálogo por chamada mostrando o comando exato é o controle real; checagens básicas de padrões são apenas um obstáculo leve. Mantenha os perfis do ReSukiSU para AndCode e com.termux em \"Perguntar sempre\".</string>
+    <string name="privileged_mode_disabled">Desativado</string>
+    <string name="privileged_mode_ask">Perguntar sempre</string>
+    <string name="privileged_confirm_root_title">Confirmar comando root</string>
+    <string name="privileged_confirm_root_warning">Este comando será executado nativamente fora do PRoot via /system/bin/su. A aprovação automática não se aplica; o ReSukiSU também pedirá confirmação.</string>
+    <string name="privileged_confirm_termux_title">Confirmar comando do Termux</string>
+    <string name="privileged_confirm_termux_warning">Este comando será executado no app Termux via RunCommand. A aprovação automática de permissões não se aplica.</string>
+    <string name="privileged_confirm_termux_root_title">Confirmar comando root no Termux</string>
+    <string name="privileged_confirm_termux_root_warning">Este comando do Termux solicita root (su/sudo/tsu). A aprovação automática não se aplica; o ReSukiSU solicitará separadamente para com.termux.</string>
+    <string name="privileged_confirm_cwd">Diretório de trabalho: %1$s</string>
+    <string name="privileged_confirm_timeout">Tempo limite: %1$d s</string>
+    <string name="privileged_confirm_allow_once">Permitir uma vez</string>
+    <string name="privileged_confirm_deny">Negar</string>
+    <string name="termux_exec_mode_title">Execução de comandos no Termux</string>
+    <string name="termux_exec_mode_description">Delega comandos pontuais ao app Termux instalado (com.termux) via RunCommand. Apenas \"Perguntar sempre\" é suportado e cada aprovação exige verificação biométrica ou de bloqueio de tela. Ative manualmente allow-external-apps=true no Termux (~/.termux/termux.properties). O Termux não acessa /workspace (use /storage/emulated/0/).</string>
+    <string name="privileged_clear_audit_log_title">Limpar registro de comandos privilegiados</string>
+    <string name="privileged_clear_audit_log_body">Remove o histórico salvo de comandos root e Termux (até 200 entradas recentes) do registro privado do AndCode.</string>
+    <string name="privileged_clear_audit_log_confirm">Limpar registro</string>
+    <string name="privileged_biometric_subtitle">Confirme com biometria ou o bloqueio de tela do dispositivo para executar este comando.</string>
+    <string name="privileged_biometric_not_secure">Configure um bloqueio de tela (PIN, padrão, senha ou biometria) nas configurações do Android antes de executar comandos privilegiados.</string>
 </resources>

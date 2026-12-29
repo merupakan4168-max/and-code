@@ -60,6 +60,7 @@
     <string name="tool_status_running">در حال اجرا</string>
     <string name="tool_status_completed">تمام شد</string>
     <string name="tool_status_error">خطا</string>
+    <string name="tool_status_stopped">متوقف شد</string>
     <string name="tool_input_label">ورودی</string>
     <string name="tool_output_label">خروجی</string>
     <string name="tool_output_truncated">…خروجی کوتاه شد</string>
@@ -146,6 +147,7 @@
     <string name="chat_read_answers_aloud">خواندن پاسخ‌ها با صدای بلند</string>
     <string name="action_read_aloud">خواندن با صدای بلند</string>
     <string name="action_stop_reading_aloud">توقف خواندن</string>
+    <string name="read_aloud_piece_failed">بخشی از پاسخ با صدای بلند خوانده نشد. بقیه‌اش همچنان خوانده می‌شود.</string>
     <string name="mic_permission_required">برای ورودی صوتی، مجوز میکروفون (RECORD_AUDIO) لازم است</string>
     <string name="voice_response">خواندن پاسخ‌ها با صدای بلند</string>
     <string name="continuous_conversation">گفتگوی پیوسته</string>
@@ -178,7 +180,7 @@
     <string name="chat_stall_reason_awaiting_permission">اجرا روی یک تأیید گیر کرده. برای ادامه به درخواست تأیید جواب بدهید.</string>
     <string name="chat_stall_reason_awaiting_question">اجرا روی یک سؤال گیر کرده. برای ادامه جواب بدهید.</string>
     <string name="chat_stall_reason_stream_disconnected">اتصال رویداد قطع است، برای همین پیشرفت به برنامه نمی‌رسد.</string>
-    <string name="chat_stall_reason_provider_retrying">ارائه‌دهنده مدل مدام خطا می‌دهد و runtime(محیط اجرا) در حال تلاش دوباره است. اگر ارائه‌دهنده درست شود اجرا ادامه پیدا می‌کند؛ اگر نمی‌خواهید صبر کنید متوقفش کنید.</string>
+    <string name="chat_stall_reason_provider_retrying">ارائه‌دهنده مدل هنوز پاسخ نداده است و runtime(محیط اجرا) در حال تلاش دوباره است. وقتی ارائه‌دهنده پاسخ دهد اجرا ادامه پیدا می‌کند؛ اگر نمی‌خواهید صبر کنید متوقفش کنید.</string>
     <string name="chat_stall_reason_tool_running">ابزار %1$s هنوز در حال اجراست و خبری نداده.</string>
     <string name="chat_stall_reason_no_output">runtime(محیط اجرا) هنوز می‌گوید اجرا در حال کار است ولی هیچ خروجی‌ای نمی‌دهد. احتمالاً متوقف شده.</string>
     <string name="chat_stall_reason_tool_running_unnamed">یک ابزار هنوز در حال اجراست و خبری نداده.</string>
@@ -340,10 +342,18 @@
     <string name="unavailable_value">ناموجود</string>
     <string name="memory_label">حافظه</string>
     <string name="uptime_label">مدت روشن بودن</string>
+    <string name="runtime_restarts_label">دفعات راه‌اندازی دوباره</string>
+    <string name="runtime_last_exit_label">آخرین خروج</string>
+    <string name="runtime_last_exit_value">کد خروج %1$d در %2$s</string>
     <string name="storage_title">حافظه ذخیره‌سازی</string>
     <string name="runtime_usage_label">مصرف runtime(محیط اجرا)</string>
     <string name="device_free_space_label">فضای آزاد گوشی</string>
     <string name="opencode_update_title">به‌روزرسانی‌های OpenCode</string>
+    <string name="opencode_bundled_version_metric">نصب تازه با این نسخه شروع می‌شود</string>
+    <string name="opencode_version_held_note">تا وقتی OpenCode روی %1$s می‌ماند، بررسی به‌روزرسانی خاموش است.</string>
+    <string name="opencode_hold_version_title">ماندن روی همین نسخه</string>
+    <string name="opencode_hold_version_body">دیگر دنبال نسخه‌های تازه‌ی OpenCode نمی‌گردد. وقتی خود برنامه به‌روز شود، OpenCode باز هم تا نسخه‌ی همراه برنامه بالا می‌رود.</string>
+    <string name="opencode_no_rollback_note">هنوز نسخه‌ی قبلی‌ای روی این دستگاه نیست. بعد از اولین به‌روزرسانی یکی نگه داشته می‌شود.</string>
     <string name="agent_version_label">نسخه</string>
     <string name="agent_status_ready">آماده</string>
     <string name="agent_status_sign_in_required">نیاز به ورود</string>
@@ -476,6 +486,7 @@
     <string name="notification_runtime_updating">در حال به‌روزرسانی runtime(محیط اجرا) محلی</string>
     <string name="notification_runtime_stopped">runtime(محیط اجرا) محلی خاموش است</string>
     <string name="notification_runtime_ready">runtime(محیط اجرا) محلی روشن است</string>
+    <string name="notification_runtime_stop">توقف</string>
     <string name="notification_runtime_broken">runtime(محیط اجرا) محلی مشکل دارد</string>
     <string name="notification_runtime_unsupported_device">روی این دستگاه در دسترس نیست</string>
     <string name="notification_channel_local_runtime_description">وضعیت runtime(محیط اجرا) محلی روی این دستگاه اندروید</string>
@@ -598,7 +609,7 @@
     <string name="model_visibility_row">مدل‌های قابل مشاهده</string>
     <string name="subagent_model_row">مدل پیش‌فرض زیرعامل‌ها</string>
     <string name="subagent_model_same">همان مدل گفتگو</string>
-    <string name="subagent_model_body">زیرعامل‌های OpenCode با این مدل کار می‌کنند. گفتگو همان مدلی را که در آن انتخاب کرده‌اید نگه می‌دارد.</string>
+    <string name="subagent_model_body">زیرعامل‌های داخلی OpenCode، یعنی general و explore، با این مدل اجرا می‌شوند. عامل‌های دیگر و گفتگوی شما با مدل گفتگو می‌مانند.</string>
     <string name="subagent_model_save_failed">ذخیرهٔ مدل زیرعامل‌ها ممکن نشد</string>
     <string name="model_visibility_title">مدل‌های قابل مشاهده</string>
     <string name="model_visibility_caption">برای پنهان کردن مدل‌ها از انتخاب‌گر، تیکشان را بردارید.</string>
@@ -671,6 +682,8 @@
     <string name="voice_settings_row">تنظیمات صدا</string>
     <string name="provider_settings_row">تنظیمات ارائه‌دهنده</string>
     <string name="settings_local_runtime_row">runtime(محیط اجرا) محلی</string>
+    <string name="keep_runtime_between_turns_row">نگه داشتن محیط اجرای محلی بین پاسخ‌ها</string>
+    <string name="keep_runtime_between_turns_row_description">محیط اجرا را از زمان باز کردن برنامه و پس از هر پاسخ در پیش‌زمینه نگه می‌دارد تا وقتی در اعلانش توقف را بزنید یا این را خاموش کنید، تا Android پیش از پیام بعدی آن را متوقف نکند. باتری و حافظهٔ بیشتری مصرف می‌کند.</string>
     <string name="remote_connection_row">اتصال راه دور</string>
     <string name="settings_workspace_row">فضای کاری</string>
     <string name="notifications_row">اعلان‌ها</string>
@@ -1009,6 +1022,19 @@
     <string name="chat_error_zen_free_tier_title">مدل‌های رایگان OpenCode به ورود OpenCode Zen نیاز دارند</string>
     <string name="chat_error_zen_free_tier_body">OpenCode مدل‌های رایگانش را فقط به دسکتاپ و CLI(خط فرمان) رسمی می‌دهد مگر اینکه به OpenCode Zen وارد شوید. در تنظیمات → ارائه‌دهندگان، OpenCode را وصل کنید یا از ارائه‌دهنده دیگری استفاده کنید.</string>
     <string name="chat_error_zen_free_tier_action">باز کردن ارائه‌دهندگان</string>
+    <string name="chat_error_zen_free_quota_title">مدل‌های رایگان OpenCode به سقف رسیدند</string>
+    <string name="chat_error_zen_free_quota_body">مدل‌های رایگان OpenCode Zen سهمیه استفاده دارند و فعلاً تمام شده است. پس از مدتی دوباره در دسترس می‌شود. برای ادامه همین حالا، مدلی از ارائه‌دهنده‌ای که وصل کرده‌اید انتخاب کنید یا مشترک OpenCode Go شوید.</string>
+    <string name="chat_error_interrupted_title">این پاسخ قطع شد</string>
+    <string name="chat_error_interrupted_body">AndCode پیش از تمام شدن این پاسخ بسته شد. آنچه تا اینجا انجام شده بالا مانده است و هیچ ابزاری خودبه‌خود دوباره اجرا نمی‌شود. برای ادامه از اینجا، «ادامه» را بزنید.</string>
+    <string name="chat_error_interrupted_continue">ادامه</string>
+    <string name="chat_error_runtime_stopped_title">محیط اجرای محلی متوقف شد</string>
+    <string name="chat_error_runtime_stopped_body">محیط اجرای محلی پیش از پایان این پاسخ متوقف شد. آنچه تا اینجا انجام شده در بالا است و هیچ ابزاری خودبه‌خود دوباره اجرا نمی‌شود. برای ادامه از اینجا روی ادامه بزنید.</string>
+    <string name="chat_error_malformed_tool_call_title">مدل یک فراخوانی ابزار خراب فرستاد</string>
+    <string name="chat_error_malformed_tool_call_body">مدل فراخوانی ابزار را به‌جای انجام دادن، به‌صورت متن نوشت، پس چیزی اجرا نشد. پیامتان را دوباره بفرستید، یا اگر تکرار شد مدل دیگری انتخاب کنید.</string>
+    <string name="tool_error_runtime_stopped">چون محیط اجرای محلی متوقف شد، متوقف شد.</string>
+    <string name="chat_interrupted_continue_prompt">برنامه پیش از تمام شدن پاسخ قبلی‌ات بسته شد. کار را از همان جایی که ماندی ادامه بده. پیش از اجرای دوباره‌ی یک ابزار، وضعیت کاری را که انجام می‌داد بررسی کن.</string>
+    <string name="chat_error_pick_model">انتخاب مدل دیگر</string>
+    <string name="chat_error_model_in_use">این گفتگو از %1$s استفاده می‌کند</string>
     <string name="chat_error_region_locked_title">این مدل در منطقه شما در دسترس نیست</string>
     <string name="chat_error_region_locked_body">مدلی که این گفتگو استفاده کرد، یا پیش‌فرض runtime(محیط اجرا) وقتی مدلی انتخاب نشده، در منطقه شما ارائه نمی‌شود. در انتخاب‌گر مدل، مدل دیگری انتخاب کنید یا در تنظیمات → ارائه‌دهندگان یک ارائه‌دهنده وصل کنید.</string>
     <string name="chat_copy_code">کپی کد</string>
@@ -1485,6 +1511,29 @@
     <string name="chat_usage_title">مصرف در این گفتگو</string>
     <string name="chat_usage_tokens">%1$s ورودی · %2$s خروجی</string>
     <string name="chat_usage_cached">%1$s از حافظه پنهان داده شد</string>
+    <string name="chat_stats_title">آمار گفتگو</string>
+    <string name="chat_stats_open">باز کردن آمار گفتگو</string>
+    <string name="chat_stats_read">خوانده‌شده توسط مدل</string>
+    <string name="chat_stats_written">نوشته‌شده توسط مدل</string>
+    <string name="chat_stats_reasoning">استدلال</string>
+    <string name="chat_stats_cache_read">از حافظهٔ نهان</string>
+    <string name="chat_stats_cache_write">نوشته‌شده در حافظهٔ نهان</string>
+    <string name="chat_stats_cost">هزینه</string>
+    <string name="chat_stats_messages">پیام‌ها</string>
+    <string name="chat_stats_messages_value">%1$d از شما · %2$d پاسخ</string>
+    <string name="chat_stats_reply_time">زمان صرف‌شده برای پاسخ</string>
+    <string name="chat_stats_tools">فراخوانی ابزارها</string>
+    <string name="chat_stats_tools_breakdown">%1$d ویرایش · %2$d فرمان · %3$d خواندن</string>
+    <string name="chat_stats_text_share">سهم متن گفتگو</string>
+    <string name="chat_stats_text_share_value">%1$d%% از شما · %2$d%% پاسخ‌ها · %3$d%% خروجی ابزار</string>
+    <string name="chat_stats_text_share_shortened">بخشی از خروجی ابزارها در برنامه کوتاه‌شده نگه داشته می‌شود، پس اینجا با همان اندازهٔ کوتاه‌شده شمرده می‌شود.</string>
+    <string name="chat_file_wrote">نوشته شد</string>
+    <string name="chat_file_edited">ویرایش شد</string>
+    <string name="chat_file_deleted">حذف شد</string>
+    <string name="chat_file_more">و %1$d فایل دیگر</string>
+    <string name="chat_stats_by_model">بر اساس مدل</string>
+    <string name="chat_stats_subagents_excluded">فقط این گفتگو. مصرف هر زیرعامل در گفتگوی خودش شمرده می‌شود.</string>
+    <string name="chat_subagent_model_unknown">مدل هنوز معلوم نیست</string>
     <string name="usage_agent_server">سرور OpenCode</string>
     <string name="usage_busiest_day">شلوغ‌ترین روز: %1$s</string>
     <string name="usage_by_agent">بر اساس عامل</string>
@@ -1523,6 +1572,14 @@
     <plurals name="usage_turns">
         <item quantity="one">%d نوبت</item>
         <item quantity="other">%d نوبت</item>
+    </plurals>
+    <plurals name="usage_subchats">
+        <item quantity="one">%d گفتگوی فرعی</item>
+        <item quantity="other">%d گفتگوی فرعی</item>
+    </plurals>
+    <plurals name="usage_subchats_uncounted">
+        <item quantity="one">%d گفت‌وگوی فرعی اینجا شمارش توکن ندارد، برای همین مصرفش نشان داده نمی‌شود</item>
+        <item quantity="other">%d گفت‌وگوی فرعی اینجا شمارش توکن ندارند، برای همین مصرفشان نشان داده نمی‌شود</item>
     </plurals>
     <plurals name="usage_unreadable">
         <item quantity="one">%d گفتگو خوانده نشد، برای همین مصرفش موجود نیست.</item>
@@ -1659,6 +1716,8 @@
     <string name="interrupted_run_ok">فهمیدم</string>
     <string name="claude_import_terminal_sessions_title">وارد کردن نشست‌های ترمینال</string>
     <string name="claude_import_terminal_sessions_subtitle">نمایش یک اکشن در کشو برای وارد کردن گفتگوهای Claude Code که در ترمینال شروع شده‌اند</string>
+    <string name="claude_mod_status_line_title">خط وضعیت ماد</string>
+    <string name="claude_mod_status_line_subtitle">آنچه مادهای Claude Code شما می‌کشند بالای کادر پیام نشان داده می‌شود. از پیام‌های داخلی Claude Code استفاده می‌کند؛ تغییر در گفتگوهای جدید اعمال می‌شود</string>
     <string name="drawer_import_from_terminal">وارد کردن از ترمینال</string>
     <string name="drawer_import_terminal_sessions_none">هیچ نشست ترمینال جدیدی برای وارد کردن نیست</string>
     <string name="drawer_import_terminal_sessions_project_count">%1$d در %2$s</string>
@@ -1771,4 +1830,25 @@
     </plurals>
     <string name="subagent_group_running">%1$s · %2$d در حال اجرا</string>
     <string name="app_update_available">نسخهٔ %1$s منتشر شده است</string>
+    <string name="root_exec_mode_title">اجرای دستورات روت</string>
+    <string name="root_exec_mode_description">اجرای دستورات یک‌باره root به‌صورت بومی خارج از PRoot از طریق /system/bin/su. فقط حالت \"هر بار پرسیده شود\" پشتیبانی می‌شود (توسط پذیرش خودکار مجوزها دور زده نمی‌شود) و هر تأیید به احراز هویت بیومتریک یا قفل صفحه نیاز دارد. پنجره تأیید هر اجرا که دستور کامل را نشان می‌دهد کنترل واقعی است؛ بررسی الگوها فقط یک مانع ساده است. پروفایل‌های ReSukiSU برای AndCode و com.termux را روی \"هر بار پرسیده شود\" نگه دارید.</string>
+    <string name="privileged_mode_disabled">غیرفعال</string>
+    <string name="privileged_mode_ask">هر بار بپرس</string>
+    <string name="privileged_confirm_root_title">تأیید دستور روت</string>
+    <string name="privileged_confirm_root_warning">این دستور به صورت بومی خارج از PRoot با /system/bin/su اجرا می‌شود. تأیید خودکار مجوزها اعمال نمی‌شود؛ ReSukiSU نیز پیش از اعطای روت می‌پرسد.</string>
+    <string name="privileged_confirm_termux_title">تأیید دستور Termux</string>
+    <string name="privileged_confirm_termux_warning">این دستور از طریق RunCommand در برنامه Termux اجرا می‌شود. تأیید خودکار مجوزها اعمال نمی‌شود.</string>
+    <string name="privileged_confirm_termux_root_title">تأیید دستور روت در Termux</string>
+    <string name="privileged_confirm_termux_root_warning">این دستور Termux دسترسی روت (su/sudo/tsu) می‌خواهد. تأیید خودکار مجوزها اعمال نمی‌شود؛ ReSukiSU جداگانه برای com.termux می‌پرسد.</string>
+    <string name="privileged_confirm_cwd">پوشه کاری: %1$s</string>
+    <string name="privileged_confirm_timeout">مهلت زمانی: %1$d ثانیه</string>
+    <string name="privileged_confirm_allow_once">اجازه یک‌باره</string>
+    <string name="privileged_confirm_deny">رد کردن</string>
+    <string name="termux_exec_mode_title">اجرای دستورات Termux</string>
+    <string name="termux_exec_mode_description">واگذاری دستورات یک‌باره به برنامه نصب‌شده Termux (com.termux) از طریق RunCommand. فقط حالت \"هر بار پرسیده شود\" پشتیبانی می‌شود و هر تأیید به احراز هویت بیومتریک یا قفل صفحه نیاز دارد. گزینه allow-external-apps=true را به‌صورت دستی در Termux (~/.termux/termux.properties) فعال کنید. Termux به /workspace دسترسی ندارد (از /storage/emulated/0/ استفاده کنید).</string>
+    <string name="privileged_clear_audit_log_title">پاک کردن گزارش دستورات ویژه</string>
+    <string name="privileged_clear_audit_log_body">تاریخچه ذخیره‌شده دستورات روت و Termux (تا ۲۰۰ مورد اخیر) را از گزارش خصوصی AndCode حذف می‌کند.</string>
+    <string name="privileged_clear_audit_log_confirm">پاک کردن گزارش</string>
+    <string name="privileged_biometric_subtitle">برای اجرای این دستور با بیومتریک یا قفل صفحه دستگاه احراز هویت کنید.</string>
+    <string name="privileged_biometric_not_secure">پیش از اجرای دستورات سطح بالا، یک قفل صفحه (پین، الگو، رمز عبور یا بیومتریک) در تنظیمات Android تنظیم کنید.</string>
 </resources>

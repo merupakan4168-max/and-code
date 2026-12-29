@@ -14,9 +14,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SystemUpdate
@@ -242,6 +244,8 @@ fun ClaudeCodeAgentSettingsScreen(
     onBack: () -> Unit,
     importTerminalSessionsEnabled: Boolean = false,
     onToggleImportTerminalSessions: (Boolean) -> Unit = {},
+    modStatusLineEnabled: Boolean = false,
+    onToggleModStatusLine: (Boolean) -> Unit = {},
     onRemove: () -> Unit = {},
     accounts: AgentAccountsState? = null,
     accountActions: AgentAccountActions? = null,
@@ -304,6 +308,14 @@ fun ClaudeCodeAgentSettingsScreen(
                 checked = importTerminalSessionsEnabled,
                 onCheckedChange = onToggleImportTerminalSessions,
             )
+            SettingsDivider()
+            SettingsToggleRow(
+                icon = Icons.Default.Extension,
+                title = stringResource(R.string.claude_mod_status_line_title),
+                subtitle = stringResource(R.string.claude_mod_status_line_subtitle),
+                checked = modStatusLineEnabled,
+                onCheckedChange = onToggleModStatusLine,
+            )
         }
     }
 }
@@ -336,6 +348,7 @@ fun OpenCodeAgentSettingsScreen(
     onOpenMcp: () -> Unit,
     onBack: () -> Unit,
     subagentModel: SubagentModelActions? = null,
+    onToggleVersionHold: (Boolean) -> Unit = {},
 ) {
     AgentSettingsScaffold(title = stringResource(LocalAgent.OPEN_CODE.displayNameRes), onBack = onBack) {
         AgentCardSection {
@@ -415,6 +428,16 @@ fun OpenCodeAgentSettingsScreen(
             )
             SettingsDivider()
             AgentMcpSettingsRow(onOpenMcp)
+            if (state.installed) {
+                SettingsDivider()
+                SettingsToggleRow(
+                    icon = Icons.Default.Lock,
+                    title = stringResource(R.string.opencode_hold_version_title),
+                    subtitle = stringResource(R.string.opencode_hold_version_body),
+                    checked = state.versionHeld,
+                    onCheckedChange = onToggleVersionHold,
+                )
+            }
         }
     }
 
@@ -482,9 +505,23 @@ private fun OpenCodeUpdateCard(
             }
         }
         Spacer(Modifier.padding(vertical = Spacing.xs))
+        // The app ships one version and installs it into a new environment; an update moves past it (#994).
+        // Worded as what a new install starts with, so it does not read as a version on offer.
+        val bundled = state.bundledVersion
+        if (!bundled.isNullOrBlank() && bundled != state.version) {
+            AgentMetricRow(stringResource(R.string.opencode_bundled_version_metric), bundled)
+            Spacer(Modifier.padding(vertical = Spacing.xs))
+        }
 
-        when (val check = state.updateCheck) {
-            null -> {
+        val check = state.updateCheck
+        when {
+            check == null && state.versionHeld -> {
+                Text(
+                    stringResource(R.string.opencode_version_held_note, state.version.orEmpty()),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            check == null -> {
                 Text(stringResource(R.string.check_update_source_note), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.padding(vertical = 5.dp))
                 OutlinedButton(
@@ -497,7 +534,7 @@ private fun OpenCodeUpdateCard(
                     Text(stringResource(R.string.check_for_update_button))
                 }
             }
-            is LocalRuntimeUpdateCheck.UpToDate -> {
+            check is LocalRuntimeUpdateCheck.UpToDate -> {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
@@ -518,7 +555,7 @@ private fun OpenCodeUpdateCard(
                     Text(stringResource(R.string.recheck_button))
                 }
             }
-            is LocalRuntimeUpdateCheck.Available -> {
+            check is LocalRuntimeUpdateCheck.Available -> {
                 val requiredBytes = check.release.asset.requiredFreeBytes
                 val enoughSpace = state.freeBytes >= requiredBytes
                 Text(
@@ -564,6 +601,13 @@ private fun OpenCodeUpdateCard(
             Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
 
+        if (state.rollbackVersion == null) {
+            Spacer(Modifier.padding(vertical = 7.dp))
+            HorizontalDivider()
+            Spacer(Modifier.padding(vertical = 7.dp))
+            Text(stringResource(R.string.previous_version_label), fontWeight = FontWeight.Medium)
+            Text(stringResource(R.string.opencode_no_rollback_note), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         state.rollbackVersion?.let { rollbackVersion ->
             Spacer(Modifier.padding(vertical = 7.dp))
             HorizontalDivider()

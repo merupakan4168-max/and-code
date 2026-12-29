@@ -60,6 +60,7 @@
     <string name="tool_status_running">En ejecución</string>
     <string name="tool_status_completed">Completado</string>
     <string name="tool_status_error">Error</string>
+    <string name="tool_status_stopped">Detenida</string>
     <string name="tool_input_label">Entrada</string>
     <string name="tool_output_label">Salida</string>
     <string name="tool_output_truncated">…salida truncada</string>
@@ -152,6 +153,7 @@
     <string name="chat_read_answers_aloud">Leer las respuestas en voz alta</string>
     <string name="action_read_aloud">Leer en voz alta</string>
     <string name="action_stop_reading_aloud">Dejar de leer</string>
+    <string name="read_aloud_piece_failed">No se pudo leer en voz alta una parte de la respuesta. El resto se sigue leyendo.</string>
     <string name="mic_permission_required">Se requiere el permiso de micrófono (RECORD_AUDIO) para la entrada de voz</string>
     <string name="voice_response">Leer respuestas en voz alta</string>
     <string name="continuous_conversation">Conversación continua</string>
@@ -185,7 +187,7 @@
     <string name="chat_stall_reason_awaiting_permission">La ejecución está bloqueada esperando una aprobación. Responde la solicitud de aprobación para continuar.</string>
     <string name="chat_stall_reason_awaiting_question">La ejecución está bloqueada esperando la respuesta a una pregunta. Respóndela para continuar.</string>
     <string name="chat_stall_reason_stream_disconnected">La conexión de eventos está caída, así que el progreso no llega a la app.</string>
-    <string name="chat_stall_reason_provider_retrying">El proveedor del modelo sigue devolviendo errores y el runtime está reintentando. La ejecución continuará si el proveedor se recupera; detén la ejecución si prefieres no esperar.</string>
+    <string name="chat_stall_reason_provider_retrying">El proveedor del modelo aún no ha respondido y el runtime está reintentando. La ejecución continuará cuando el proveedor responda; detén la ejecución si prefieres no esperar.</string>
     <string name="chat_stall_reason_tool_running">La herramienta %1$s sigue en ejecución y no ha respondido.</string>
     <string name="chat_stall_reason_no_output">El runtime sigue informando que trabaja, pero no produce nada. Probablemente se haya detenido.</string>
     <string name="chat_stall_reason_tool_running_unnamed">Una herramienta sigue en ejecución y no ha respondido.</string>
@@ -362,10 +364,18 @@
     <string name="unavailable_value">N/D</string>
     <string name="memory_label">Memoria</string>
     <string name="uptime_label">Tiempo de actividad</string>
+    <string name="runtime_restarts_label">Reinicios</string>
+    <string name="runtime_last_exit_label">Última salida</string>
+    <string name="runtime_last_exit_value">Código de salida %1$d a las %2$s</string>
     <string name="storage_title">Almacenamiento</string>
     <string name="runtime_usage_label">Uso del entorno de ejecución</string>
     <string name="device_free_space_label">Espacio libre del dispositivo</string>
     <string name="opencode_update_title">Actualizaciones de OpenCode</string>
+    <string name="opencode_bundled_version_metric">Una instalación nueva empieza con</string>
+    <string name="opencode_version_held_note">Las comprobaciones de actualización están desactivadas mientras OpenCode se queda en %1$s.</string>
+    <string name="opencode_hold_version_title">Quedarse en esta versión</string>
+    <string name="opencode_hold_version_body">Deja de buscar versiones nuevas de OpenCode. Cuando la app se actualiza, OpenCode sube igualmente hasta la versión que trae la app.</string>
+    <string name="opencode_no_rollback_note">Aún no hay una versión anterior en este dispositivo. Se guarda una tras la primera actualización.</string>
     <string name="agent_version_label">Versión</string>
     <string name="agent_status_ready">Listo</string>
     <string name="agent_status_sign_in_required">Requiere inicio de sesión</string>
@@ -498,6 +508,7 @@
     <string name="notification_runtime_updating">Actualizando OpenCode local</string>
     <string name="notification_runtime_stopped">OpenCode local está detenido</string>
     <string name="notification_runtime_ready">OpenCode local está en ejecución</string>
+    <string name="notification_runtime_stop">Detener</string>
     <string name="notification_runtime_broken">OpenCode local tiene un problema</string>
     <string name="notification_runtime_unsupported_device">No disponible en este dispositivo</string>
     <string name="notification_channel_local_runtime_description">Estado de OpenCode ejecutándose en este dispositivo Android</string>
@@ -673,6 +684,8 @@
     <string name="voice_settings_row">Ajustes de voz</string>
     <string name="provider_settings_row">Ajustes de proveedores</string>
     <string name="settings_local_runtime_row">Entorno de ejecución local</string>
+    <string name="keep_runtime_between_turns_row">Mantener el entorno local entre respuestas</string>
+    <string name="keep_runtime_between_turns_row_description">Mantiene el runtime en primer plano desde que abres la app y después de cada respuesta, hasta que pulses Detener en su notificación o desactives esto, para que Android no lo pause antes de tu siguiente mensaje. Usa más batería y memoria.</string>
     <string name="remote_connection_row">Conexión remota</string>
     <string name="settings_workspace_row">Espacio de trabajo</string>
     <string name="notifications_row">Notificaciones</string>
@@ -864,7 +877,7 @@
     <string name="model_visibility_row">Modelos visibles</string>
     <string name="subagent_model_row">Modelo predeterminado de los subagentes</string>
     <string name="subagent_model_same">Igual que el chat</string>
-    <string name="subagent_model_body">Los subagentes de OpenCode usan este modelo. El chat conserva el modelo que elijas en él.</string>
+    <string name="subagent_model_body">Los subagentes integrados de OpenCode, general y explore, usan este modelo. Los demás agentes y tu chat siguen con el modelo del chat.</string>
     <string name="subagent_model_save_failed">No se pudo guardar el modelo de los subagentes</string>
     <string name="model_visibility_title">Modelos visibles</string>
     <string name="model_visibility_caption">Desmarca los modelos para ocultarlos del selector de modelos.</string>
@@ -1016,6 +1029,19 @@
     <string name="chat_error_zen_free_tier_title">Los modelos gratis de OpenCode necesitan inicio de sesión en Zen</string>
     <string name="chat_error_zen_free_tier_body">OpenCode limita sus modelos gratis al escritorio y la CLI oficiales a menos que inicies sesión en OpenCode Zen. Conecta OpenCode en Ajustes → Proveedores, o usa otro proveedor.</string>
     <string name="chat_error_zen_free_tier_action">Abrir proveedores</string>
+    <string name="chat_error_zen_free_quota_title">Los modelos gratuitos de OpenCode llegaron a su límite</string>
+    <string name="chat_error_zen_free_quota_body">Los modelos gratuitos de OpenCode Zen tienen un cupo de uso y ahora está agotado. Se renueva al cabo de un tiempo. Para seguir ahora, elige un modelo de un proveedor que hayas conectado o suscríbete a OpenCode Go.</string>
+    <string name="chat_error_interrupted_title">Esta respuesta se interrumpió</string>
+    <string name="chat_error_interrupted_body">AndCode se cerró antes de que terminara esta respuesta. Lo hecho hasta ahora está arriba y ninguna herramienta vuelve a ejecutarse sola. Toca Continuar para seguir desde aquí.</string>
+    <string name="chat_error_interrupted_continue">Continuar</string>
+    <string name="chat_error_runtime_stopped_title">El entorno local se detuvo</string>
+    <string name="chat_error_runtime_stopped_body">El entorno local se detuvo antes de que terminara esta respuesta. Lo que hizo hasta ahora está arriba y ninguna herramienta vuelve a ejecutarse sola. Toca Continuar para seguir desde aquí.</string>
+    <string name="chat_error_malformed_tool_call_title">El modelo envió una llamada a herramienta rota</string>
+    <string name="chat_error_malformed_tool_call_body">El modelo escribió su llamada a herramienta como texto en lugar de hacerla, así que no se ejecutó nada. Vuelve a enviar tu mensaje o elige otro modelo si sigue pasando.</string>
+    <string name="tool_error_runtime_stopped">Se detuvo porque el entorno local se detuvo.</string>
+    <string name="chat_interrupted_continue_prompt">La app se cerró antes de que terminara tu última respuesta. Continúa la tarea desde donde te quedaste. Comprueba el estado de lo que estaba haciendo una herramienta antes de volver a ejecutarla.</string>
+    <string name="chat_error_pick_model">Elegir otro modelo</string>
+    <string name="chat_error_model_in_use">Este chat usa %1$s</string>
     <string name="chat_error_region_locked_title">Este modelo no está disponible en tu región</string>
     <string name="chat_error_region_locked_body">El modelo de este chat, o el predeterminado del runtime si no eliges ninguno, no se ofrece donde estás. Elige otro modelo en el selector de modelos o conecta un proveedor en Ajustes → Proveedores.</string>
     <string name="chat_copy_code">Copiar código</string>
@@ -1466,6 +1492,29 @@
     <string name="chat_usage_title">Uso en este chat</string>
     <string name="chat_usage_tokens">%1$s de entrada · %2$s de salida</string>
     <string name="chat_usage_cached">%1$s desde la caché</string>
+    <string name="chat_stats_title">Estadísticas del chat</string>
+    <string name="chat_stats_open">Abrir estadísticas del chat</string>
+    <string name="chat_stats_read">Leído por el modelo</string>
+    <string name="chat_stats_written">Escrito por el modelo</string>
+    <string name="chat_stats_reasoning">Razonamiento</string>
+    <string name="chat_stats_cache_read">Desde la caché</string>
+    <string name="chat_stats_cache_write">Escrito en la caché</string>
+    <string name="chat_stats_cost">Coste</string>
+    <string name="chat_stats_messages">Mensajes</string>
+    <string name="chat_stats_messages_value">%1$d tuyos · %2$d respuestas</string>
+    <string name="chat_stats_reply_time">Tiempo respondiendo</string>
+    <string name="chat_stats_tools">Llamadas a herramientas</string>
+    <string name="chat_stats_tools_breakdown">%1$d ediciones · %2$d comandos · %3$d lecturas</string>
+    <string name="chat_stats_text_share">Reparto del texto del chat</string>
+    <string name="chat_stats_text_share_value">%1$d%% tuyo · %2$d%% respuestas · %3$d%% salida de herramientas</string>
+    <string name="chat_stats_text_share_shortened">Parte de la salida de herramientas se guarda acortada en la app, así que aquí cuenta con su tamaño acortado.</string>
+    <string name="chat_file_wrote">Escrito</string>
+    <string name="chat_file_edited">Editado</string>
+    <string name="chat_file_deleted">Eliminado</string>
+    <string name="chat_file_more">y %1$d archivos más</string>
+    <string name="chat_stats_by_model">Por modelo</string>
+    <string name="chat_stats_subagents_excluded">Solo este chat. El uso de cada subagente cuenta en su propio chat.</string>
+    <string name="chat_subagent_model_unknown">Modelo aún desconocido</string>
     <string name="usage_agent_server">Servidor OpenCode</string>
     <string name="usage_busiest_day">Día de más uso: %1$s</string>
     <string name="usage_by_agent">Por agente</string>
@@ -1506,6 +1555,16 @@
         <item quantity="one">%d turno</item>
         <item quantity="many">%d turnos</item>
         <item quantity="other">%d turnos</item>
+    </plurals>
+    <plurals name="usage_subchats">
+        <item quantity="one">%d subchat</item>
+        <item quantity="many">%d subchats</item>
+        <item quantity="other">%d subchats</item>
+    </plurals>
+    <plurals name="usage_subchats_uncounted">
+        <item quantity="one">%d subchat no tiene recuento de tokens aquí, así que su uso no aparece</item>
+        <item quantity="many">%d subchats no tienen recuento de tokens aquí, así que su uso no aparece</item>
+        <item quantity="other">%d subchats no tienen recuento de tokens aquí, así que su uso no aparece</item>
     </plurals>
     <plurals name="usage_unreadable">
         <item quantity="one">No se pudo leer %d chat; su uso no se incluye.</item>
@@ -1653,6 +1712,8 @@
     <string name="interrupted_run_ok">Entendido</string>
     <string name="claude_import_terminal_sessions_title">Importar sesiones de terminal</string>
     <string name="claude_import_terminal_sessions_subtitle">Mostrar una acción en el menú lateral para importar chats de Claude Code iniciados en la terminal</string>
+    <string name="claude_mod_status_line_title">Línea de estado de mods</string>
+    <string name="claude_mod_status_line_subtitle">Muestra lo que dibujan tus mods de Claude Code, encima del cuadro de mensaje. Usa mensajes internos de Claude Code; el cambio se aplica a los chats nuevos</string>
     <string name="drawer_import_from_terminal">Importar desde terminal</string>
     <string name="drawer_import_terminal_sessions_none">No hay nuevas sesiones de terminal para importar</string>
     <string name="drawer_import_terminal_sessions_project_count">%1$d en %2$s</string>
@@ -1765,4 +1826,25 @@
     </plurals>
     <string name="subagent_group_running">%1$s · %2$d en curso</string>
     <string name="app_update_available">La versión %1$s está disponible</string>
+    <string name="root_exec_mode_title">Ejecución de comandos root</string>
+    <string name="root_exec_mode_description">Ejecuta comandos root puntuales de forma nativa fuera de PRoot mediante /system/bin/su. Solo se admite \"Preguntar siempre\" (nunca omitido por Aceptar permisos automáticamente) y cada aprobación requiere verificación biométrica o de bloqueo de pantalla. El diálogo por llamada con el comando exacto es el control real; las comprobaciones de patrones son solo un aviso básico. Mantén los perfiles de ReSukiSU para AndCode y com.termux en \"Preguntar siempre\".</string>
+    <string name="privileged_mode_disabled">Desactivado</string>
+    <string name="privileged_mode_ask">Preguntar siempre</string>
+    <string name="privileged_confirm_root_title">Confirmar comando root</string>
+    <string name="privileged_confirm_root_warning">Este comando se ejecutará de forma nativa fuera de PRoot mediante /system/bin/su. La aceptación automática no se aplica; ReSukiSU también pedirá confirmación.</string>
+    <string name="privileged_confirm_termux_title">Confirmar comando de Termux</string>
+    <string name="privileged_confirm_termux_warning">Este comando se ejecutará en la app Termux mediante RunCommand. La aceptación automática de permisos no se aplica.</string>
+    <string name="privileged_confirm_termux_root_title">Confirmar comando root en Termux</string>
+    <string name="privileged_confirm_termux_root_warning">Este comando de Termux solicita root (su/sudo/tsu). La aceptación automática no se aplica; ReSukiSU preguntará por separado para com.termux.</string>
+    <string name="privileged_confirm_cwd">Directorio de trabajo: %1$s</string>
+    <string name="privileged_confirm_timeout">Tiempo límite: %1$d s</string>
+    <string name="privileged_confirm_allow_once">Permitir una vez</string>
+    <string name="privileged_confirm_deny">Denegar</string>
+    <string name="termux_exec_mode_title">Ejecución de comandos en Termux</string>
+    <string name="termux_exec_mode_description">Delega comandos puntuales a la app Termux instalada (com.termux) mediante RunCommand. Solo se admite \"Preguntar siempre\" y cada aprobación requiere verificación biométrica o de bloqueo de pantalla. Activa manualmente allow-external-apps=true en Termux (~/.termux/termux.properties). Termux no puede acceder a /workspace (usa /storage/emulated/0/).</string>
+    <string name="privileged_clear_audit_log_title">Borrar registro de comandos privilegiados</string>
+    <string name="privileged_clear_audit_log_body">Elimina el historial guardado de comandos root y Termux (hasta 200 entradas recientes) del registro privado de AndCode.</string>
+    <string name="privileged_clear_audit_log_confirm">Borrar registro</string>
+    <string name="privileged_biometric_subtitle">Verifica con biometría o el bloqueo de pantalla del dispositivo para ejecutar este comando.</string>
+    <string name="privileged_biometric_not_secure">Configura un bloqueo de pantalla (PIN, patrón, contraseña o biometría) en los ajustes de Android antes de ejecutar comandos con privilegios.</string>
 </resources>

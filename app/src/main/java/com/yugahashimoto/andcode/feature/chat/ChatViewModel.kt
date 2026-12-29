@@ -13,6 +13,7 @@ import com.yugahashimoto.andcode.core.api.OpenCodeFileChange
 import com.yugahashimoto.andcode.core.api.OpenCodeMessage
 import com.yugahashimoto.andcode.core.api.OpenCodeMessageError
 import com.yugahashimoto.andcode.core.api.OpenCodeModel
+import com.yugahashimoto.andcode.core.api.OpenCodeModelReference
 import com.yugahashimoto.andcode.core.api.OpenCodePart
 import com.yugahashimoto.andcode.core.api.OpenCodeSession
 import com.yugahashimoto.andcode.core.api.OpenCodeSkill
@@ -111,6 +112,8 @@ sealed interface ChatPart {
         val error: String? = null,
         val todos: List<TodoItem> = emptyList(),
         val subagent: SubagentMeta? = null,
+        /** The files this call wrote, edited or deleted, each shown as its own row (#1032). */
+        val fileChanges: List<FileChange> = emptyList(),
     ) : ChatPart
 
     data class Patch(override val id: String, val files: List<String>, val messageId: String) : ChatPart
@@ -124,6 +127,16 @@ sealed interface ChatPart {
 
     /** The model/provider failed; carries the human-readable error reported by the runtime. */
     data class Error(override val id: String, val message: String) : ChatPart
+}
+
+/** This part once its agent has ended: a tool that was still running will never finish, and neither will one inside it. */
+internal fun ChatPart.stopped(): ChatPart {
+    if (this !is ChatPart.Tool || (status != ToolStatus.RUNNING && status != ToolStatus.PENDING)) return this
+    val run = subagent as? SubagentMeta.ClaudeRun
+    return copy(
+        status = ToolStatus.ERROR,
+        subagent = run?.copy(state = SubagentState.FAILED, parts = run.parts.map(ChatPart::stopped)) ?: subagent,
+    )
 }
 
 /**
@@ -499,6 +512,7 @@ internal fun OpenCodePart.toChatPart(messageId: String): ChatPart? {
                 error = errorText,
                 todos = parsedTodos,
                 subagent = subagent,
+                fileChanges = fileChangesOf(toolName, stateMap["input"], stateMap["metadata"]),
             )
         }
         "patch" -> ChatPart.Patch(partId, extractPatchFiles(stateMap), messageId)
@@ -603,6 +617,15 @@ internal fun List<ChatPart>.withMessageError(
 
 private fun JsonElement.jsonPrimitiveOrNull(): String? = (this as? JsonPrimitive)?.contentOrNull ?: (this as? JsonPrimitive)?.content
 
+/** The model the last reply that names one ran on. */
+internal fun lastReplyModel(messages: List<OpenCodeMessage>): OpenCodeModelReference? =
+    messages.asReversed().firstNotNullOfOrNull { message ->
+        message.info
+            .takeUnless { it.role.equals("user", ignoreCase = true) }
+            ?.effectiveModel
+            ?.takeIf { it.modelId.isNotBlank() }
+    }
+
 internal fun parseToolStatus(value: String?): ToolStatus =
     when (value) {
         "pending" -> ToolStatus.PENDING
@@ -692,6 +715,12 @@ data class ChatUiState(
     /** Non-null while the open session is a subagent session spawned by [ParentSessionRef.id]. */
     val parentSession: ParentSessionRef? = null,
     /**
+     * The model the open chat's own replies ran on, from its transcript. A sub-agent chat's chip shows
+     * this rather than the model it inherited from the chat that started it (#1038); null until a
+     * reply names one.
+     */
+    val ranModel: OpenCodeModelReference? = null,
+    /**
      * True while viewing a read-only subagent transcript (such as a Codex subagent thread whose
      * lifecycle is owned by its parent agent). Hides the composer and rejects sends/edits.
      */
@@ -721,6 +750,11 @@ data class ChatUiState(
     /** What the open chat has used so far, from its messages; null until read, or when none reported usage. */
     val sessionUsage: SessionUsage? = null,
     val effort: SessionEffort? = null,
+    /**
+     * The level last picked for each model in any chat, by provider and model (#1007). A chat with no
+     * level of its own for the selected model shows and sends this one; its own saved level wins.
+     */
+    val lastUsedVariants: Map<Pair<String, String>, String> = emptyMap(),
     /**
      * Whether the selected model offers Codex's fast service tier. Only Codex sets this, and only
      * for a model that lists the tier, so the toggle is hidden everywhere else.
@@ -789,7 +823,14 @@ data class ChatUiState(
     /** The diff dialog open on a tapped [ChatPart.Patch] card, or null when none is open. */
     val patchDiff: PatchDiffState? = null,
 ) {
-    val selectedVariant: String? get() = effort?.takeIf { it.matches(selectedProviderId, selectedModelId) }?.variant
+    val selectedVariant: String?
+        get() {
+            val own = effort?.takeIf { it.matches(selectedProviderId, selectedModelId) }
+            if (own != null) return own.variant
+            val provider = selectedProviderId ?: return null
+            val model = selectedModelId ?: return null
+            return lastUsedVariants[provider to model]
+        }
 }
 
 /**
@@ -997,6 +1038,7 @@ class ChatViewModel(
                 sessionTitle = continuationTitle.orEmpty(),
                 messages = continuationMessages,
                 selectedWorkspacePath = continuation?.directory,
+                lastUsedVariants = backend?.let { effortStore.lastUsedVariants(it.id) }.orEmpty(),
             ),
         )
     val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
@@ -1402,14 +1444,20 @@ class ChatViewModel(
             revalidateModelSelection()
             return
         }
+        var restoredEffort: SessionEffort? = null
         if (!fromPreferences || replacingEffort) {
             selectionRevision++
-            if (changed && !state.isReadOnly) clearSessionEffort(state.sessionId)
+            if (changed && !state.isReadOnly) {
+                restoredEffort = resolveEffortForModelSwitch(state.sessionId, providerId, modelId, fromPreferences)
+            }
         }
-        applyConfiguration(preferred)
+        applyConfiguration(preferred, restoredEffort = restoredEffort)
     }
 
-    private fun applyConfiguration(configuration: ModelConfiguration) {
+    private fun applyConfiguration(
+        configuration: ModelConfiguration,
+        restoredEffort: SessionEffort? = null,
+    ) {
         val providerId = configuration.providerId
         val modelId = configuration.modelId
         val agentId = configuration.agentId
@@ -1423,7 +1471,7 @@ class ChatViewModel(
                 selectedProviderId = providerId,
                 selectedModelId = modelId,
                 selectedAgentId = agentId,
-                effort = if (modelChanged) null else it.effort,
+                effort = if (modelChanged) restoredEffort else it.effort,
                 fastModeDescription = fastDescription,
             )
         }
@@ -1501,12 +1549,55 @@ class ChatViewModel(
         selectionRevision++
         val effort = SessionEffort(providerId, modelId, variant)
         // The composer may be showing a catalogue fallback before a preference has been saved.
-        _uiState.update { it.copy(selectedProviderId = providerId, selectedModelId = modelId, effort = effort) }
+        _uiState.update {
+            it.copy(
+                selectedProviderId = providerId,
+                selectedModelId = modelId,
+                effort = effort,
+                lastUsedVariants = it.lastUsedVariants.withLastUsed(providerId, modelId, variant),
+            )
+        }
         state.sessionId?.let { saveEffort(it, effort) }
+        backend?.let { effortStore.rememberLastUsed(it.id, effort) }
     }
 
     private fun clearSessionEffort(sessionId: String?) {
         if (backend != null && sessionId != null) effortStore.clear(backend.id, sessionId)
+    }
+
+    private fun clearActiveSessionEffort(sessionId: String?) {
+        if (backend != null && sessionId != null) effortStore.clearActive(backend.id, sessionId)
+    }
+
+    private fun loadModelEffort(
+        sessionId: String,
+        providerId: String,
+        modelId: String,
+    ): SessionEffort? = backend?.let { effortStore.loadForModel(it.id, sessionId, providerId, modelId) }
+
+    private fun resolveEffortForModelSwitch(
+        sessionId: String?,
+        providerId: String?,
+        modelId: String?,
+        fromPreferences: Boolean,
+    ): SessionEffort? {
+        if (sessionId == null) return null
+        if (fromPreferences && providerId == null && modelId == null) {
+            clearSessionEffort(sessionId)
+            return null
+        }
+        val restored =
+            if (providerId != null && modelId != null) {
+                loadModelEffort(sessionId, providerId, modelId)?.validated(backend?.id, runtimeCatalogue())
+            } else {
+                null
+            }
+        if (restored != null) {
+            saveEffort(sessionId, restored)
+        } else {
+            clearActiveSessionEffort(sessionId)
+        }
+        return restored
     }
 
     private fun saveEffort(
@@ -1575,6 +1666,7 @@ class ChatViewModel(
 
     private fun refreshContextUsage(sessionId: String) {
         val currentBackend = backend ?: return
+        val revision = selectionRevision
         viewModelScope.launch {
             runCatching {
                 val messages = currentBackend.listMessages(sessionId)
@@ -1590,18 +1682,26 @@ class ChatViewModel(
                                 ?.takeIf { it > 0 && !message.info.role.equals("user", ignoreCase = true) }
                         }
                         ?: 0L
-                Triple(used, reported?.size ?: 0L, summarizeSessionUsage(messages))
-            }.onSuccess { (used, windowSize, usage) ->
+                Triple(used, reported?.size ?: 0L, summarizeSessionUsage(messages) to lastReplyModel(messages))
+            }.onSuccess { (used, windowSize, usageAndModel) ->
+                val (usage, ran) = usageAndModel
                 _uiState.update {
                     // Only onto the chat it was read for: a slow read must not give another chat
                     // these totals or its context-window token count.
                     if (it.sessionId != sessionId) {
                         it
                     } else {
+                        // A sub-agent chat opened before its first reply learns its model here (#1038).
+                        val unsettled = it.parentSession != null && it.ranModel == null
+                        val restorable = revision == selectionRevision && it.effort == null
+                        val adopt = ran?.takeIf { unsettled && restorable }
                         it.copy(
                             contextTokensUsed = used,
                             contextWindowSize = windowSize,
                             sessionUsage = if (currentBackend is CodexTarget) it.sessionUsage else usage,
+                            ranModel = ran ?: it.ranModel,
+                            selectedProviderId = adopt?.providerId ?: it.selectedProviderId,
+                            selectedModelId = adopt?.modelId ?: it.selectedModelId,
                         )
                     }
                 }
@@ -1718,6 +1818,7 @@ class ChatViewModel(
                 effort = saved,
                 sessionTitle = stripThinkTagsFromTitle(title),
                 parentSession = parent,
+                ranModel = it.ranModel.takeUnless { switchingSession },
                 isReadOnly = readOnly,
                 inlineSubagentCallId = null,
                 retry = if (switchingSession) null else it.retry,
@@ -1773,6 +1874,7 @@ class ChatViewModel(
                 .onSuccess { messages ->
                     if (_uiState.value.chatGeneration != generation || _uiState.value.sessionId != sessionId) return@onSuccess
                     val selectedModel = messages.asReversed().firstNotNullOfOrNull { it.info.model }
+                    val ranModel = lastReplyModel(messages)
                     // A choice made after the last turn may already be newer than the transcript.
                     val restore = revision == selectionRevision && _uiState.value.effort == null
                     val reloaded = messages.mapNotNull(::toUiMessage).map(::restoreCodexStream)
@@ -1785,7 +1887,8 @@ class ChatViewModel(
                         // out of the merge, where they could be taken for an earlier message with the
                         // same text (or an earlier image), and go after it: they were sent last.
                         val (stillWaiting, restored) = it.messages.partition { message -> message.id in retainedSentIds }
-                        val fromHistory = selectedModel?.takeIf { restore }
+                        // A sub-agent chat runs on the model its replies ran on, not the inherited choice.
+                        val fromHistory = ((if (it.parentSession != null) ranModel else null) ?: selectedModel)?.takeIf { restore }
                         it.copy(
                             isLoadingHistory = false,
                             historyLoadFailed = false,
@@ -1801,6 +1904,7 @@ class ChatViewModel(
                                 ) + stillWaiting,
                             selectedProviderId = fromHistory?.providerId ?: it.selectedProviderId,
                             selectedModelId = fromHistory?.modelId ?: it.selectedModelId,
+                            ranModel = ranModel,
                         )
                     }
                     // A transcript can name a model its provider no longer offers.
@@ -1864,6 +1968,7 @@ class ChatViewModel(
     private fun applyCatalogueModel(
         providerId: String?,
         modelId: String?,
+        restoredEffort: SessionEffort? = null,
     ) {
         val model = catalogueModel(providerId, modelId)
         applyConfiguration(
@@ -1876,6 +1981,7 @@ class ChatViewModel(
                 fastByDefault = model?.codexFastByDefault == true,
                 fastDescription = model?.codexFastDescription,
             ),
+            restoredEffort = restoredEffort,
         )
     }
 
@@ -1892,6 +1998,9 @@ class ChatViewModel(
     private fun validateCatalogueSelection() {
         val state = _uiState.value
         val catalogue = runtimeCatalogue() ?: return
+        // A level a model no longer offers is not carried into other chats (#1007).
+        val offered = state.lastUsedVariants.offeredBy(backend?.id, catalogue)
+        if (offered != state.lastUsedVariants) _uiState.update { it.copy(lastUsedVariants = offered) }
         val validated = state.effort?.validated(backend?.id, catalogue)
         if (validated != null && validated != state.effort) {
             _uiState.update { it.copy(effort = validated) }
@@ -1905,9 +2014,14 @@ class ChatViewModel(
                 catalogue = catalogue,
             ) ?: return
         selectionRevision++
-        if (!state.isReadOnly) clearSessionEffort(state.sessionId)
+        val restoredEffort =
+            if (!state.isReadOnly) {
+                resolveEffortForModelSwitch(state.sessionId, corrected.providerId, corrected.modelId, fromPreferences = false)
+            } else {
+                null
+            }
         // A fallback belongs to this chat. Keep the global preference unchanged.
-        applyCatalogueModel(corrected.providerId, corrected.modelId)
+        applyCatalogueModel(corrected.providerId, corrected.modelId, restoredEffort = restoredEffort)
     }
 
     private val inlineSubagentCallId: String? get() = _uiState.value.inlineSubagentCallId
@@ -1973,6 +2087,8 @@ class ChatViewModel(
             it.copy(
                 sessionTitle = meta.displayTitle ?: meta.subagentType ?: subagentDefaultTitle,
                 parentSession = parent,
+                // The run's own model isn't in its grouped parts, so the chip says it isn't known.
+                ranModel = null,
                 isReadOnly = true,
                 inlineSubagentCallId = meta.callId,
                 isLoadingHistory = false,
@@ -2015,6 +2131,7 @@ class ChatViewModel(
     private fun resolveParentSession(sessionId: String) {
         val currentBackend = backend ?: return
         val isCodexBackend = (currentBackend as? RuntimeTarget)?.agent == LocalAgent.CODEX
+        val revision = selectionRevision
         viewModelScope.launch {
             val parentId =
                 runCatching { currentBackend.session(sessionId) }.getOrNull()?.parentId
@@ -2025,9 +2142,13 @@ class ChatViewModel(
                 if (state.sessionId != sessionId) {
                     state
                 } else {
+                    // History may have landed first, before it was known to be a sub-agent chat (#1038).
+                    val adopt = state.ranModel?.takeIf { revision == selectionRevision && state.effort == null }
                     state.copy(
                         parentSession = ParentSessionRef(parentId, parentTitle, parentSession?.directory),
                         isReadOnly = state.isReadOnly || isCodexBackend,
+                        selectedProviderId = adopt?.providerId ?: state.selectedProviderId,
+                        selectedModelId = adopt?.modelId ?: state.selectedModelId,
                     )
                 }
             }
@@ -2110,6 +2231,7 @@ class ChatViewModel(
                 effort = null,
                 sessionTitle = "",
                 parentSession = null,
+                ranModel = null,
                 isReadOnly = false,
                 inlineSubagentCallId = null,
                 messages = emptyList(),
@@ -2190,6 +2312,7 @@ class ChatViewModel(
                 effort = null,
                 sessionTitle = continuationTitle.orEmpty(),
                 parentSession = null,
+                ranModel = null,
                 isReadOnly = false,
                 inlineSubagentCallId = null,
                 messages = seedMessages,
@@ -4251,8 +4374,17 @@ class ChatViewModel(
             onSessionAborted(sessionId)
             runCatching { currentBackend.abortSession(sessionId) }
                 .onSuccess {
-                    _uiState.update {
-                        it.copy(isRunning = false, isThinking = false)
+                    // Claude Code ends together with everything it was running, and nothing reports that any more.
+                    val endsItsTools = (currentBackend as? RuntimeTarget)?.agent == LocalAgent.CLAUDE_CODE
+                    _uiState.update { state ->
+                        if (state.sessionId != sessionId) return@update state
+                        val messages =
+                            if (endsItsTools) {
+                                state.messages.map { it.copy(parts = it.parts.map(ChatPart::stopped), isStreaming = false) }
+                            } else {
+                                state.messages
+                            }
+                        state.copy(isRunning = false, isThinking = false, messages = messages)
                     }
                 }
                 .onFailure { error ->

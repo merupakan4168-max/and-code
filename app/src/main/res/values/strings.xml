@@ -60,6 +60,7 @@
     <string name="tool_status_running">Running</string>
     <string name="tool_status_completed">Completed</string>
     <string name="tool_status_error">Error</string>
+    <string name="tool_status_stopped">Stopped</string>
     <string name="tool_input_label">Input</string>
     <string name="tool_output_label">Output</string>
     <string name="tool_output_truncated">…output truncated</string>
@@ -146,6 +147,7 @@
     <string name="chat_read_answers_aloud">Read answers aloud</string>
     <string name="action_read_aloud">Read aloud</string>
     <string name="action_stop_reading_aloud">Stop reading</string>
+    <string name="read_aloud_piece_failed">Part of the answer couldn\'t be read aloud. The rest is still read.</string>
     <string name="mic_permission_required">Microphone permission (RECORD_AUDIO) is required for voice input</string>
     <string name="voice_response">Read responses aloud</string>
     <string name="continuous_conversation">Continuous conversation</string>
@@ -178,7 +180,7 @@
     <string name="chat_stall_reason_awaiting_permission">The run is blocked on an approval. Answer the approval request to continue.</string>
     <string name="chat_stall_reason_awaiting_question">The run is blocked on a question. Answer it to continue.</string>
     <string name="chat_stall_reason_stream_disconnected">The event connection is down, so progress is not reaching the app.</string>
-    <string name="chat_stall_reason_provider_retrying">The model provider keeps returning errors and the runtime is retrying. The run continues if the provider recovers; stop it if you would rather not wait.</string>
+    <string name="chat_stall_reason_provider_retrying">The model provider has not answered yet and the runtime is retrying. The run continues once the provider answers; stop it if you would rather not wait.</string>
     <string name="chat_stall_reason_tool_running">The tool %1$s is still running and has not reported back.</string>
     <string name="chat_stall_reason_no_output">The runtime still reports the run as working but is producing nothing. It has probably stopped.</string>
     <string name="chat_stall_reason_tool_running_unnamed">A tool is still running and has not reported back.</string>
@@ -340,10 +342,18 @@
     <string name="unavailable_value">N/A</string>
     <string name="memory_label">Memory</string>
     <string name="uptime_label">Uptime</string>
+    <string name="runtime_restarts_label">Restarts</string>
+    <string name="runtime_last_exit_label">Last exit</string>
+    <string name="runtime_last_exit_value">Exit code %1$d at %2$s</string>
     <string name="storage_title">Storage</string>
     <string name="runtime_usage_label">Runtime usage</string>
     <string name="device_free_space_label">Device free space</string>
     <string name="opencode_update_title">OpenCode updates</string>
+    <string name="opencode_bundled_version_metric">A new install starts with</string>
+    <string name="opencode_version_held_note">Update checks are off while OpenCode stays on %1$s.</string>
+    <string name="opencode_hold_version_title">Stay on this version</string>
+    <string name="opencode_hold_version_body">Stops looking for newer OpenCode releases. When the app itself updates, it still moves OpenCode up to the version it ships with.</string>
+    <string name="opencode_no_rollback_note">No earlier version on this device yet. One is kept after the first update.</string>
     <string name="agent_version_label">Version</string>
     <string name="agent_status_ready">Ready</string>
     <string name="agent_status_sign_in_required">Sign-in required</string>
@@ -476,6 +486,7 @@
     <string name="notification_runtime_updating">Updating local runtime</string>
     <string name="notification_runtime_stopped">Local runtime is stopped</string>
     <string name="notification_runtime_ready">Local runtime is running</string>
+    <string name="notification_runtime_stop">Stop</string>
     <string name="notification_runtime_broken">Local runtime has a problem</string>
     <string name="notification_runtime_unsupported_device">Not available on this device</string>
     <string name="notification_channel_local_runtime_description">Status of the local runtime on this Android device</string>
@@ -598,7 +609,7 @@
     <string name="model_visibility_row">Visible models</string>
     <string name="subagent_model_row">Default model for sub-agents</string>
     <string name="subagent_model_same">Same as main chat</string>
-    <string name="subagent_model_body">OpenCode\'s own sub-agents run on this model. Your chat keeps the model you pick in it.</string>
+    <string name="subagent_model_body">OpenCode\'s built-in sub-agents, general and explore, run on this model. Other agents and your chat keep the chat\'s model.</string>
     <string name="subagent_model_save_failed">Could not save the sub-agents\' model</string>
     <string name="model_visibility_title">Visible models</string>
     <string name="model_visibility_caption">Uncheck models to hide them from the model picker.</string>
@@ -672,6 +683,8 @@
     <string name="voice_settings_row">Voice settings</string>
     <string name="provider_settings_row">Provider settings</string>
     <string name="settings_local_runtime_row">Local runtime</string>
+    <string name="keep_runtime_between_turns_row">Keep the local runtime between replies</string>
+    <string name="keep_runtime_between_turns_row_description">Holds the runtime in the foreground from when you open the app, and after each reply, until you press Stop on its notification or turn this off, so Android does not pause it before your next message. Uses more battery and memory.</string>
     <string name="remote_connection_row">Remote connection</string>
     <string name="settings_workspace_row">Workspace</string>
     <string name="notifications_row">Notifications</string>
@@ -1011,6 +1024,19 @@
     <string name="chat_error_zen_free_tier_title">OpenCode free models need a Zen login</string>
     <string name="chat_error_zen_free_tier_body">OpenCode limits its free models to the official desktop and CLI unless you sign in to OpenCode Zen. Connect OpenCode in Settings → Providers, or use another provider.</string>
     <string name="chat_error_zen_free_tier_action">Open providers</string>
+    <string name="chat_error_zen_free_quota_title">OpenCode\'s free models reached their limit</string>
+    <string name="chat_error_zen_free_quota_body">The free models of OpenCode Zen have a usage allowance, and it is used up for now. It resets after a while. To go on now, pick a model from a provider you connected, or subscribe to OpenCode Go.</string>
+    <string name="chat_error_interrupted_title">This reply was interrupted</string>
+    <string name="chat_error_interrupted_body">AndCode closed before this reply finished. What it did so far is above, and no tool runs again by itself. Tap Continue to go on from here.</string>
+    <string name="chat_error_interrupted_continue">Continue</string>
+    <string name="chat_error_runtime_stopped_title">The local runtime stopped</string>
+    <string name="chat_error_runtime_stopped_body">The local runtime stopped before this reply finished. What it did so far is above, and no tool runs again by itself. Tap Continue to go on from here.</string>
+    <string name="chat_error_malformed_tool_call_title">The model sent a broken tool call</string>
+    <string name="chat_error_malformed_tool_call_body">The model wrote its tool call as text instead of making it, so nothing ran. Send your message again, or pick another model if it keeps happening.</string>
+    <string name="tool_error_runtime_stopped">Stopped because the local runtime stopped.</string>
+    <string name="chat_interrupted_continue_prompt">The app closed before your last reply finished. Please continue the task from where you stopped. Check the state of anything a tool was doing before you run it again.</string>
+    <string name="chat_error_pick_model">Pick another model</string>
+    <string name="chat_error_model_in_use">This chat uses %1$s</string>
     <string name="chat_error_region_locked_title">This model isn\'t available in your region</string>
     <string name="chat_error_region_locked_body">The model this chat used, or the runtime\'s default when none is picked, isn\'t offered where you are. Pick another model in the model picker, or connect a provider in Settings → Providers.</string>
     <string name="chat_copy_code">Copy code</string>
@@ -1488,6 +1514,29 @@
     <string name="chat_usage_title">Usage in this chat</string>
     <string name="chat_usage_tokens">%1$s in · %2$s out</string>
     <string name="chat_usage_cached">%1$s served from cache</string>
+    <string name="chat_stats_title">Chat statistics</string>
+    <string name="chat_stats_open">Open chat statistics</string>
+    <string name="chat_stats_read">Read by the model</string>
+    <string name="chat_stats_written">Written by the model</string>
+    <string name="chat_stats_reasoning">Reasoning</string>
+    <string name="chat_stats_cache_read">From cache</string>
+    <string name="chat_stats_cache_write">Written to cache</string>
+    <string name="chat_stats_cost">Cost</string>
+    <string name="chat_stats_messages">Messages</string>
+    <string name="chat_stats_messages_value">%1$d yours · %2$d replies</string>
+    <string name="chat_stats_reply_time">Time spent replying</string>
+    <string name="chat_stats_tools">Tool calls</string>
+    <string name="chat_stats_tools_breakdown">%1$d edits · %2$d commands · %3$d reads</string>
+    <string name="chat_stats_text_share">Share of the chat’s text</string>
+    <string name="chat_stats_text_share_value">%1$d%% yours · %2$d%% replies · %3$d%% tool output</string>
+    <string name="chat_stats_text_share_shortened">Some tool output is kept shortened in the app, so it counts here at its shortened size.</string>
+    <string name="chat_file_wrote">Wrote</string>
+    <string name="chat_file_edited">Edited</string>
+    <string name="chat_file_deleted">Deleted</string>
+    <string name="chat_file_more">and %1$d more files</string>
+    <string name="chat_stats_by_model">By model</string>
+    <string name="chat_stats_subagents_excluded">This chat only. Each sub-agent\'s usage is counted in its own chat.</string>
+    <string name="chat_subagent_model_unknown">Model not known yet</string>
     <string name="usage_agent_server">OpenCode server</string>
     <string name="usage_busiest_day">Busiest day: %1$s</string>
     <string name="usage_by_agent">By agent</string>
@@ -1526,6 +1575,14 @@
     <plurals name="usage_turns">
         <item quantity="one">%d turn</item>
         <item quantity="other">%d turns</item>
+    </plurals>
+    <plurals name="usage_subchats">
+        <item quantity="one">%d sub-chat</item>
+        <item quantity="other">%d sub-chats</item>
+    </plurals>
+    <plurals name="usage_subchats_uncounted">
+        <item quantity="one">%d sub-chat has no token counts here, so its use isn\'t shown</item>
+        <item quantity="other">%d sub-chats have no token counts here, so their use isn\'t shown</item>
     </plurals>
     <plurals name="usage_unreadable">
         <item quantity="one">%d chat could not be read, so its usage is missing.</item>
@@ -1662,6 +1719,8 @@
     <string name="interrupted_run_ok">Got it</string>
     <string name="claude_import_terminal_sessions_title">Import terminal sessions</string>
     <string name="claude_import_terminal_sessions_subtitle">Show an action in the drawer to import Claude Code chats started in the terminal</string>
+    <string name="claude_mod_status_line_title">Mod status line</string>
+    <string name="claude_mod_status_line_subtitle">Show what your Claude Code mods draw, above the message box. Uses messages internal to Claude Code; a new chat picks up the change</string>
     <string name="drawer_import_from_terminal">Import from terminal</string>
     <string name="drawer_import_terminal_sessions_none">No new terminal sessions to import</string>
     <string name="drawer_import_terminal_sessions_project_count">%1$d in %2$s</string>
@@ -1774,4 +1833,25 @@
     </plurals>
     <string name="subagent_group_running">%1$s · %2$d running</string>
     <string name="app_update_available">Version %1$s is available</string>
+    <string name="root_exec_mode_title">Root command execution</string>
+    <string name="root_exec_mode_description">Run one-shot root commands natively outside PRoot via /system/bin/su. Only \"Ask every time\" is supported (never bypassed by Auto-accept permissions) and each approval requires biometric or lock-screen verification. The per-call dialog showing the exact command is the real control; basic pattern checks are only a speed bump. Keep ReSukiSU profiles for AndCode and com.termux set to \"Ask every time\".</string>
+    <string name="privileged_mode_disabled">Disabled</string>
+    <string name="privileged_mode_ask">Ask every time</string>
+    <string name="privileged_confirm_root_title">Confirm root command</string>
+    <string name="privileged_confirm_root_warning">This command will run natively outside PRoot via /system/bin/su. Auto-accept permissions does not apply; ReSukiSU will also prompt before granting root.</string>
+    <string name="privileged_confirm_termux_title">Confirm Termux command</string>
+    <string name="privileged_confirm_termux_warning">This command will run in the Termux app via RunCommand. Auto-accept permissions does not apply.</string>
+    <string name="privileged_confirm_termux_root_title">Confirm Termux root command</string>
+    <string name="privileged_confirm_termux_root_warning">This Termux command requests root (su/sudo/tsu). Auto-accept permissions does not apply; ReSukiSU will prompt separately for com.termux.</string>
+    <string name="privileged_confirm_cwd">Working directory: %1$s</string>
+    <string name="privileged_confirm_timeout">Timeout: %1$d s</string>
+    <string name="privileged_confirm_allow_once">Allow once</string>
+    <string name="privileged_confirm_deny">Deny</string>
+    <string name="termux_exec_mode_title">Termux command execution</string>
+    <string name="termux_exec_mode_description">Delegate one-shot commands to the installed Termux app (com.termux) via RunCommand. Only \"Ask every time\" is supported and each approval requires biometric or lock-screen verification. Manually enable allow-external-apps=true in Termux (~/.termux/termux.properties). Termux cannot access /workspace (use /storage/emulated/0/). Root commands (su/sudo/tsu) also require Root mode enabled and ReSukiSU approval.</string>
+    <string name="privileged_clear_audit_log_title">Clear privileged command log</string>
+    <string name="privileged_clear_audit_log_body">Deletes stored root and Termux command history (up to 200 recent entries) from AndCode\'s private audit log.</string>
+    <string name="privileged_clear_audit_log_confirm">Clear log</string>
+    <string name="privileged_biometric_subtitle">Verify with biometrics or your device screen lock to run this command.</string>
+    <string name="privileged_biometric_not_secure">Set up a screen lock (PIN, pattern, password, or biometric) in Android settings before running privileged commands.</string>
 </resources>

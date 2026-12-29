@@ -69,6 +69,8 @@ data class AppPreferences(
     val androidDeviceControlEnabled: Boolean = false,
     val androidApkInstallEnabled: Boolean = false,
     val androidAgentDisplayEnabled: Boolean = false,
+    val rootExecMode: String = "disabled",
+    val termuxExecMode: String = "disabled",
     val promptedMcpOptInIds: Set<String> = emptySet(),
     val localRuntimeIdleStopEnabled: Boolean = true,
     val autoArchiveStaleEnabled: Boolean = false,
@@ -79,11 +81,15 @@ data class AppPreferences(
     val compactionThresholdPercent: Int = 90,
     /** Opt-in: shows the drawer action to import Claude Code sessions started in the terminal. */
     val claudeImportTerminalSessionsEnabled: Boolean = false,
+    /** Opt-in: shows the line that Claude Code mods draw above the message box (#896). */
+    val claudeModStatusLineEnabled: Boolean = false,
     /** Opt-in: floats the running chat's task list over other apps; see the overlay feature. */
     val floatingTodoOverlayEnabled: Boolean = false,
     /** Opt-in: reads each finished chat answer aloud (#873). */
     val readAnswersAloud: Boolean = false,
     val readProgressAloud: Boolean = false,
+    /** Opt-in: the local runtime's foreground hold outlives a turn (#1012). */
+    val keepRuntimeBetweenTurns: Boolean = false,
 )
 
 class AppPreferencesRepository(
@@ -139,6 +145,8 @@ class AppPreferencesRepository(
                 androidDeviceControlEnabled = settings.androidDeviceControlEnabled,
                 androidApkInstallEnabled = settings.androidApkInstallEnabled,
                 androidAgentDisplayEnabled = settings.androidAgentDisplayEnabled,
+                rootExecMode = settings.rootExecMode,
+                termuxExecMode = settings.termuxExecMode,
                 promptedMcpOptInIds = settings.promptedMcpOptInIds,
                 localRuntimeIdleStopEnabled = settings.localRuntimeIdleStopEnabled,
                 autoArchiveStaleEnabled = settings.autoArchiveStaleEnabled,
@@ -148,9 +156,11 @@ class AppPreferencesRepository(
                 compactionMode = settings.compactionMode,
                 compactionThresholdPercent = settings.compactionThresholdPercent,
                 claudeImportTerminalSessionsEnabled = settings.claudeImportTerminalSessionsEnabled,
+                claudeModStatusLineEnabled = settings.claudeModStatusLineEnabled,
                 floatingTodoOverlayEnabled = settings.floatingTodoOverlayEnabled,
                 readAnswersAloud = settings.readAnswersAloud,
                 readProgressAloud = settings.readProgressAloud,
+                keepRuntimeBetweenTurns = settings.keepRuntimeBetweenTurns,
             ),
         )
     val state: StateFlow<AppPreferences> = mutableState.asStateFlow()
@@ -528,6 +538,11 @@ class AppPreferencesRepository(
         mutableState.update { it.copy(claudeImportTerminalSessionsEnabled = enabled) }
     }
 
+    fun setClaudeModStatusLineEnabled(enabled: Boolean) {
+        settings.claudeModStatusLineEnabled = enabled
+        mutableState.update { it.copy(claudeModStatusLineEnabled = enabled) }
+    }
+
     fun setFloatingTodoOverlayEnabled(enabled: Boolean) {
         settings.floatingTodoOverlayEnabled = enabled
         mutableState.update { it.copy(floatingTodoOverlayEnabled = enabled) }
@@ -541,6 +556,27 @@ class AppPreferencesRepository(
     fun setReadProgressAloud(enabled: Boolean) {
         settings.readProgressAloud = enabled
         mutableState.update { it.copy(readProgressAloud = enabled) }
+    }
+
+    fun setKeepRuntimeBetweenTurns(enabled: Boolean) {
+        settings.keepRuntimeBetweenTurns = enabled
+        mutableState.update { it.copy(keepRuntimeBetweenTurns = enabled) }
+    }
+
+    fun setRootExecMode(mode: String) {
+        val normalized = if (mode == "ask") "ask" else "disabled"
+        settings.rootExecMode = normalized
+        mutableState.update { it.copy(rootExecMode = normalized) }
+    }
+
+    fun setTermuxExecMode(mode: String) {
+        val normalized =
+            when (mode) {
+                "ask", "session" -> mode
+                else -> "disabled"
+            }
+        settings.termuxExecMode = normalized
+        mutableState.update { it.copy(termuxExecMode = normalized) }
     }
 }
 

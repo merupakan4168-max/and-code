@@ -57,6 +57,7 @@
     <string name="tool_status_running">চলছে</string>
     <string name="tool_status_completed">সম্পন্ন হয়েছে</string>
     <string name="tool_status_error">ত্রুটি</string>
+    <string name="tool_status_stopped">থেমেছে</string>
     <string name="tool_input_label">ইনপুট</string>
     <string name="tool_output_label">আউটপুট</string>
     <string name="tool_output_truncated">…আউটপুট সংক্ষিপ্ত করা হয়েছে</string>
@@ -116,6 +117,7 @@
     <string name="chat_read_answers_aloud">উত্তর জোরে পড়ে শোনান</string>
     <string name="action_read_aloud">জোরে পড়ে শোনান</string>
     <string name="action_stop_reading_aloud">পড়া থামান</string>
+    <string name="read_aloud_piece_failed">উত্তরের একটি অংশ পড়ে শোনানো যায়নি। বাকিটা পড়া চলবে।</string>
     <string name="mic_permission_required">ভয়েস ইনপুটের জন্য মাইক্রোফোন অনুমতি (RECORD_AUDIO) প্রয়োজন</string>
     <string name="voice_response">উত্তরগুলো জোরে পড়ুন</string>
     <string name="continuous_conversation">একটানা কথোপকথন</string>
@@ -141,7 +143,7 @@
     <string name="chat_stall_reason_awaiting_permission">রানটি একটি অনুমোদনের কারণে আটকে আছে। চালিয়ে যেতে অনুমোদনের অনুরোধের উত্তর দিন।</string>
     <string name="chat_stall_reason_awaiting_question">রানটি একটি প্রশ্নের কারণে আটকে আছে। চালিয়ে যেতে এর উত্তর দিন।</string>
     <string name="chat_stall_reason_stream_disconnected">ইভেন্ট সংযোগ বন্ধ, তাই অগ্রগতি অ্যাপে পৌঁছাচ্ছে না।</string>
-    <string name="chat_stall_reason_provider_retrying">মডেল প্রোভাইডার বারবার ত্রুটি ফেরত দিচ্ছে এবং রানটাইম আবার চেষ্টা করছে। প্রোভাইডার ঠিক হলে রানটি চলবে; আপনি অপেক্ষা করতে না চাইলে এটি বন্ধ করে দিন।</string>
+    <string name="chat_stall_reason_provider_retrying">মডেল প্রোভাইডার এখনও উত্তর দেয়নি এবং রানটাইম আবার চেষ্টা করছে। প্রোভাইডার উত্তর দিলে রানটি চলবে; আপনি অপেক্ষা করতে না চাইলে এটি বন্ধ করে দিন।</string>
     <string name="chat_stall_reason_tool_running">টুল %1$s এখনও চলছে এবং এখনও ফল ফেরত দেয়নি।</string>
     <string name="chat_stall_reason_no_output">রানটাইম এখনও রানটিকে চলমান বলে জানাচ্ছে কিন্তু কিছুই তৈরি করছে না। সম্ভবত এটি থেমে গেছে।</string>
     <string name="chat_stall_reason_tool_running_unnamed">একটি টুল এখনও চলছে এবং এখনও ফল ফেরত দেয়নি।</string>
@@ -293,10 +295,18 @@
     <string name="unavailable_value">প্রযোজ্য নয়</string>
     <string name="memory_label">মেমরি</string>
     <string name="uptime_label">আপটাইম</string>
+    <string name="runtime_restarts_label">পুনরায় চালু</string>
+    <string name="runtime_last_exit_label">শেষ প্রস্থান</string>
+    <string name="runtime_last_exit_value">%2$s-এ প্রস্থান কোড %1$d</string>
     <string name="storage_title">স্টোরেজ</string>
     <string name="runtime_usage_label">রানটাইম ব্যবহার</string>
     <string name="device_free_space_label">ডিভাইসের খালি জায়গা</string>
     <string name="opencode_update_title">OpenCode আপডেট</string>
+    <string name="opencode_bundled_version_metric">নতুন ইনস্টল শুরু হয় এই সংস্করণ দিয়ে</string>
+    <string name="opencode_version_held_note">OpenCode %1$s-এ থাকা পর্যন্ত আপডেট খোঁজা বন্ধ থাকবে।</string>
+    <string name="opencode_hold_version_title">এই সংস্করণেই থাকুন</string>
+    <string name="opencode_hold_version_body">নতুন OpenCode রিলিজ আর খোঁজা হবে না। অ্যাপ নিজে আপডেট হলে OpenCode তবুও অ্যাপের সঙ্গে আসা সংস্করণ পর্যন্ত উঠবে।</string>
+    <string name="opencode_no_rollback_note">এই ডিভাইসে এখনো কোনো আগের সংস্করণ নেই। প্রথম আপডেটের পর একটি রাখা হয়।</string>
     <string name="agent_version_label">সংস্করণ</string>
     <string name="agent_status_ready">প্রস্তুত</string>
     <string name="agent_status_sign_in_required">সাইন-ইন প্রয়োজন</string>
@@ -424,6 +434,7 @@
     <string name="notification_runtime_updating">লোকাল রানটাইম আপডেট হচ্ছে</string>
     <string name="notification_runtime_stopped">লোকাল রানটাইম থেমে আছে</string>
     <string name="notification_runtime_ready">লোকাল রানটাইম চলছে</string>
+    <string name="notification_runtime_stop">থামান</string>
     <string name="notification_runtime_broken">লোকাল রানটাইমে সমস্যা আছে</string>
     <string name="notification_runtime_unsupported_device">এই ডিভাইসে পাওয়া যায় না</string>
     <string name="notification_channel_local_runtime_description">এই Android ডিভাইসে লোকাল রানটাইমের অবস্থা</string>
@@ -537,7 +548,7 @@
     <string name="model_visibility_row">দৃশ্যমান মডেল</string>
     <string name="subagent_model_row">সাব-এজেন্টের ডিফল্ট মডেল</string>
     <string name="subagent_model_same">মূল চ্যাটের মতোই</string>
-    <string name="subagent_model_body">OpenCode-এর সাব-এজেন্ট এই মডেলে চলে। চ্যাটে আপনার বেছে নেওয়া মডেলই থাকে।</string>
+    <string name="subagent_model_body">OpenCode-এর নিজস্ব সাব-এজেন্ট general ও explore এই মডেলে চলে। অন্য এজেন্ট ও আপনার চ্যাট চ্যাটের মডেলেই থাকে।</string>
     <string name="subagent_model_save_failed">সাব-এজেন্টের মডেল সংরক্ষণ করা যায়নি</string>
     <string name="model_visibility_title">দৃশ্যমান মডেল</string>
     <string name="model_visibility_caption">মডেল পিকার থেকে লুকাতে যে মডেল চান তার টিক তুলে দিন।</string>
@@ -599,6 +610,8 @@
     <string name="voice_settings_row">ভয়েস সেটিংস</string>
     <string name="provider_settings_row">প্রোভাইডার সেটিংস</string>
     <string name="settings_local_runtime_row">লোকাল রানটাইম</string>
+    <string name="keep_runtime_between_turns_row">উত্তরের মাঝেও লোকাল রানটাইম চালু রাখুন</string>
+    <string name="keep_runtime_between_turns_row_description">অ্যাপ খোলার সময় থেকে এবং প্রতিটি উত্তরের পরে রানটাইমকে সামনে রাখে, যতক্ষণ না আপনি নোটিফিকেশনে বন্ধ চাপেন বা এটি বন্ধ করেন, যাতে পরের বার্তার আগে Android এটি থামিয়ে না দেয়। বেশি ব্যাটারি ও মেমরি লাগে।</string>
     <string name="remote_connection_row">রিমোট সংযোগ</string>
     <string name="settings_workspace_row">ওয়ার্কস্পেস</string>
     <string name="notifications_row">নোটিফিকেশন</string>
@@ -909,6 +922,19 @@
     <string name="chat_error_zen_free_tier_title">OpenCode-এর ফ্রি মডেলের জন্য Zen লগইন প্রয়োজন</string>
     <string name="chat_error_zen_free_tier_body">OpenCode Zen-এ সাইন ইন না করলে OpenCode তার ফ্রি মডেল শুধু অফিশিয়াল ডেস্কটপ ও CLI-এ সীমিত রাখে। সেটিংস → প্রোভাইডারে OpenCode সংযুক্ত করুন, অথবা অন্য প্রোভাইডার ব্যবহার করুন।</string>
     <string name="chat_error_zen_free_tier_action">প্রোভাইডার খুলুন</string>
+    <string name="chat_error_zen_free_quota_title">OpenCode-এর ফ্রি মডেল সীমায় পৌঁছেছে</string>
+    <string name="chat_error_zen_free_quota_body">OpenCode Zen-এর ফ্রি মডেলের ব্যবহারের একটি সীমা আছে, এবং এখন তা শেষ। কিছুক্ষণ পরে আবার পাওয়া যাবে। এখনই চালিয়ে যেতে, সংযুক্ত কোনো প্রোভাইডারের মডেল বেছে নিন, অথবা OpenCode Go-তে সাবস্ক্রাইব করুন।</string>
+    <string name="chat_error_interrupted_title">এই উত্তরটি মাঝপথে থেমে গেছে</string>
+    <string name="chat_error_interrupted_body">এই উত্তর শেষ হওয়ার আগেই AndCode বন্ধ হয়ে গেছে। এখন পর্যন্ত যা হয়েছে তা ওপরে আছে, আর কোনো টুল নিজে থেকে আবার চলবে না। এখান থেকে এগোতে চালিয়ে যান-এ ট্যাপ করুন।</string>
+    <string name="chat_error_interrupted_continue">চালিয়ে যান</string>
+    <string name="chat_error_runtime_stopped_title">লোকাল রানটাইম থেমে গেছে</string>
+    <string name="chat_error_runtime_stopped_body">এই উত্তর শেষ হওয়ার আগেই লোকাল রানটাইম থেমে গেছে। এখন পর্যন্ত যা হয়েছে তা উপরে আছে, এবং কোনো টুল নিজে থেকে আবার চলবে না। এখান থেকে চালিয়ে যেতে চালিয়ে যান-এ ট্যাপ করুন।</string>
+    <string name="chat_error_malformed_tool_call_title">মডেল একটি ভাঙা টুল কল পাঠিয়েছে</string>
+    <string name="chat_error_malformed_tool_call_body">মডেলটি টুল কল চালানোর বদলে সেটি লেখা হিসেবে লিখেছে, তাই কিছুই চলেনি। আবার বার্তাটি পাঠান, বা বারবার হলে অন্য মডেল বেছে নিন।</string>
+    <string name="tool_error_runtime_stopped">লোকাল রানটাইম থেমে যাওয়ায় থেমেছে।</string>
+    <string name="chat_interrupted_continue_prompt">তোমার শেষ উত্তর শেষ হওয়ার আগেই অ্যাপটি বন্ধ হয়ে গেছে। যেখানে থেমেছিলে সেখান থেকে কাজটি চালিয়ে যাও। কোনো টুল আবার চালানোর আগে সেটি যা করছিল তার বর্তমান অবস্থা দেখে নাও।</string>
+    <string name="chat_error_pick_model">অন্য মডেল বেছে নিন</string>
+    <string name="chat_error_model_in_use">এই চ্যাট %1$s ব্যবহার করছে</string>
     <string name="chat_error_region_locked_title">এই মডেল আপনার অঞ্চলে পাওয়া যায় না</string>
     <string name="chat_error_region_locked_body">এই চ্যাট যে মডেল ব্যবহার করছিল — বা কোনোটি বেছে না নিলে রানটাইমের ডিফল্ট মডেল — আপনার অঞ্চলে পাওয়া যায় না। মডেল পিকার থেকে অন্য মডেল বেছে নিন, অথবা সেটিংস → প্রোভাইডারে একটি প্রোভাইডার সংযুক্ত করুন।</string>
     <string name="chat_copy_code">কোড কপি করুন</string>
@@ -1356,6 +1382,29 @@
     <string name="chat_usage_title">এই চ্যাটে ব্যবহার</string>
     <string name="chat_usage_tokens">%1$s ইন · %2$s আউট</string>
     <string name="chat_usage_cached">%1$s ক্যাশ থেকে</string>
+    <string name="chat_stats_title">চ্যাটের পরিসংখ্যান</string>
+    <string name="chat_stats_open">চ্যাটের পরিসংখ্যান খুলুন</string>
+    <string name="chat_stats_read">মডেল যা পড়েছে</string>
+    <string name="chat_stats_written">মডেল যা লিখেছে</string>
+    <string name="chat_stats_reasoning">যুক্তি</string>
+    <string name="chat_stats_cache_read">ক্যাশ থেকে</string>
+    <string name="chat_stats_cache_write">ক্যাশে লেখা</string>
+    <string name="chat_stats_cost">খরচ</string>
+    <string name="chat_stats_messages">বার্তা</string>
+    <string name="chat_stats_messages_value">আপনার %1$d · উত্তর %2$d</string>
+    <string name="chat_stats_reply_time">উত্তর দিতে লাগা সময়</string>
+    <string name="chat_stats_tools">টুল কল</string>
+    <string name="chat_stats_tools_breakdown">সম্পাদনা %1$d · কমান্ড %2$d · পড়া %3$d</string>
+    <string name="chat_stats_text_share">চ্যাটের লেখার ভাগ</string>
+    <string name="chat_stats_text_share_value">আপনার %1$d%% · উত্তর %2$d%% · টুলের আউটপুট %3$d%%</string>
+    <string name="chat_stats_text_share_shortened">কিছু টুলের আউটপুট অ্যাপে ছোট করে রাখা হয়, তাই এখানে সেটি ছোট আকারেই গোনা হয়।</string>
+    <string name="chat_file_wrote">লেখা হয়েছে</string>
+    <string name="chat_file_edited">সম্পাদিত</string>
+    <string name="chat_file_deleted">মুছে ফেলা হয়েছে</string>
+    <string name="chat_file_more">আরও %1$dটি ফাইল</string>
+    <string name="chat_stats_by_model">মডেল অনুযায়ী</string>
+    <string name="chat_stats_subagents_excluded">শুধু এই চ্যাট। প্রতিটি সাব-এজেন্টের ব্যবহার তার নিজের চ্যাটে গোনা হয়।</string>
+    <string name="chat_subagent_model_unknown">মডেল এখনও জানা নেই</string>
     <string name="usage_agent_server">OpenCode সার্ভার</string>
     <string name="usage_busiest_day">সবচেয়ে ব্যস্ত দিন: %1$s</string>
     <string name="usage_by_agent">এজেন্ট অনুযায়ী</string>
@@ -1498,6 +1547,8 @@
     <string name="interrupted_run_ok">বুঝেছি</string>
     <string name="claude_import_terminal_sessions_title">টার্মিনাল সেশন ইমপোর্ট করুন</string>
     <string name="claude_import_terminal_sessions_subtitle">টার্মিনালে শুরু করা Claude Code চ্যাট ইমপোর্ট করতে ড্রয়ারে একটি অ্যাকশন দেখান</string>
+    <string name="claude_mod_status_line_title">মড স্ট্যাটাস লাইন</string>
+    <string name="claude_mod_status_line_subtitle">বার্তা বক্সের উপরে আপনার Claude Code মডগুলো যা আঁকে তা দেখান। Claude Code-এর ভেতরের বার্তা ব্যবহার করে; পরিবর্তনটি নতুন চ্যাটে কার্যকর হয়</string>
     <string name="drawer_import_from_terminal">টার্মিনাল থেকে ইমপোর্ট করুন</string>
     <string name="drawer_import_terminal_sessions_none">ইমপোর্ট করার মতো নতুন টার্মিনাল সেশন নেই</string>
     <string name="drawer_import_terminal_sessions_project_count">%2$s-এ %1$d</string>
@@ -1550,6 +1601,14 @@
     <plurals name="usage_turns">
         <item quantity="one">%dটি টার্ন</item>
         <item quantity="other">%dটি টার্ন</item>
+    </plurals>
+    <plurals name="usage_subchats">
+        <item quantity="one">%d সাব-চ্যাট</item>
+        <item quantity="other">%d সাব-চ্যাট</item>
+    </plurals>
+    <plurals name="usage_subchats_uncounted">
+        <item quantity="one">%dটি সাব-চ্যাটের এখানে টোকেন গণনা নেই, তাই এর ব্যবহার দেখানো হচ্ছে না</item>
+        <item quantity="other">%dটি সাব-চ্যাটের এখানে টোকেন গণনা নেই, তাই এগুলোর ব্যবহার দেখানো হচ্ছে না</item>
     </plurals>
     <plurals name="usage_unreadable">
         <item quantity="one">%dটি চ্যাট পড়া যায়নি, তাই তার ব্যবহারের তথ্য নেই।</item>
@@ -1678,4 +1737,25 @@
     </plurals>
     <string name="subagent_group_running">%1$s · %2$dটি চলছে</string>
     <string name="app_update_available">সংস্করণ %1$s এসেছে</string>
+    <string name="root_exec_mode_title">রুট কমান্ড এক্সিকিউশন</string>
+    <string name="root_exec_mode_description">/system/bin/su ব্যবহার করে PRoot-এর বাইরে নেটিভভাবে এককালীন root কমান্ড চালান। শুধুমাত্র \"প্রতিবার জিজ্ঞাসা করুন\" সমর্থিত (অটো-অ্যাকসেপ্ট অনুমতিতে বাইপাস হয় না) এবং প্রতিটি অনুমোদনে বায়োমেট্রিক বা স্ক্রিন লক যাচাই প্রয়োজন। সম্পূর্ণ কমান্ড দেখানো প্রতিটি কলের ডায়ালগই আসল নিয়ন্ত্রণ; সাধারণ প্যাটার্ন যাচাই কেবল প্রাথমিক বাধা। AndCode এবং com.termux-এর জন্য ReSukiSU প্রোফাইল \"প্রতিবার জিজ্ঞাসা করুন\"-এ রাখুন।</string>
+    <string name="privileged_mode_disabled">নিষ্ক্রিয়</string>
+    <string name="privileged_mode_ask">প্রতিবার জিজ্ঞাসা করুন</string>
+    <string name="privileged_confirm_root_title">রুট কমান্ড নিশ্চিত করুন</string>
+    <string name="privileged_confirm_root_warning">এই কমান্ডটি PRoot-এর বাইরে /system/bin/su দিয়ে নেটিভভাবে চলবে। স্বয়ংক্রিয় অনুমতি গ্রহণ প্রযোজ্য নয়; রুট দেওয়ার আগে ReSukiSU-ও জিজ্ঞাসা করবে।</string>
+    <string name="privileged_confirm_termux_title">Termux কমান্ড নিশ্চিত করুন</string>
+    <string name="privileged_confirm_termux_warning">এই কমান্ডটি RunCommand-এর মাধ্যমে Termux অ্যাপে চলবে। স্বয়ংক্রিয় অনুমতি গ্রহণ প্রযোজ্য নয়।</string>
+    <string name="privileged_confirm_termux_root_title">Termux রুট কমান্ড নিশ্চিত করুন</string>
+    <string name="privileged_confirm_termux_root_warning">এই Termux কমান্ডটি রুট (su/sudo/tsu) চায়। স্বয়ংক্রিয় অনুমতি গ্রহণ প্রযোজ্য নয়; ReSukiSU আলাদাভাবে com.termux-এর জন্য জিজ্ঞাসা করবে।</string>
+    <string name="privileged_confirm_cwd">কার্যকরী ডিরেক্টরি: %1$s</string>
+    <string name="privileged_confirm_timeout">সময়সীমা: %1$d সে.</string>
+    <string name="privileged_confirm_allow_once">একবার অনুমতি দিন</string>
+    <string name="privileged_confirm_deny">প্রত্যাখ্যান করুন</string>
+    <string name="termux_exec_mode_title">Termux কমান্ড এক্সিকিউশন</string>
+    <string name="termux_exec_mode_description">RunCommand-এর মাধ্যমে ইনস্টল করা Termux অ্যাপে (com.termux) এককালীন কমান্ড চালান। শুধুমাত্র \"প্রতিবার জিজ্ঞাসা করুন\" সমর্থিত এবং প্রতিটি অনুমোদনে বায়োমেট্রিক বা স্ক্রিন লক যাচাই প্রয়োজন। Termux-এ (~/.termux/termux.properties) ম্যানুয়ালি allow-external-apps=true চালু করুন। Termux /workspace দেখতে পায় না (/storage/emulated/0/ ব্যবহার করুন)।</string>
+    <string name="privileged_clear_audit_log_title">প্রিভিলেজড কমান্ড লগ মুছুন</string>
+    <string name="privileged_clear_audit_log_body">AndCode-এর প্রাইভেট অডিট লগ থেকে সংরক্ষিত রুট ও Termux কমান্ড ইতিহাস (সর্বোচ্চ ২০০টি এন্ট্রি) মুছে ফেলে।</string>
+    <string name="privileged_clear_audit_log_confirm">লগ মুছুন</string>
+    <string name="privileged_biometric_subtitle">এই কমান্ডটি চালাতে বায়োমেট্রিক বা ডিভাইসের স্ক্রিন লক দিয়ে যাচাই করুন।</string>
+    <string name="privileged_biometric_not_secure">বিশেষ সুবিধাপ্রাপ্ত কমান্ড চালানোর আগে Android সেটিংসে একটি স্ক্রিন লক (PIN, প্যাটার্ন, পাসওয়ার্ড বা বায়োমেট্রিক) সেট আপ করুন।</string>
 </resources>

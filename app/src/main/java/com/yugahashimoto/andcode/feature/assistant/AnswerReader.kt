@@ -1,6 +1,9 @@
 package com.yugahashimoto.andcode.feature.assistant
 
 import android.content.Context
+import android.widget.Toast
+import com.yugahashimoto.andcode.R
+import com.yugahashimoto.andcode.feature.chat.withoutLeakedToolCalls
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -47,7 +50,7 @@ internal class AnswerReader(
             return
         }
         // The answer's last stretch may already have been read as progress when a step followed it.
-        if (answer.trim() != lastQueued) enqueue(answer)
+        if (speakableText(answer.withoutLeakedToolCalls()) != lastQueued) enqueue(answer)
         lastQueued = null
     }
 
@@ -78,9 +81,11 @@ internal class AnswerReader(
     }
 
     private fun enqueue(text: String) {
-        val spoken = text.trim()
+        // As it reads on screen, so no Markdown markers, code or leaked call markup are read out (#1027, #1028).
+        val spoken = speakableText(text.withoutLeakedToolCalls())
         if (spoken.isEmpty()) return
-        pending.addLast(spoken)
+        // In pieces, so a long answer is read to the end instead of being cut by one utterance's limit (#1008).
+        speechPieces(spoken).forEach(pending::addLast)
         lastQueued = spoken
         if (reading?.isActive != true) startReading()
     }
@@ -92,9 +97,15 @@ internal class AnswerReader(
         job =
             scope.launch(start = CoroutineStart.LAZY) {
                 try {
+                    var reported = false
                     while (true) {
                         val next = nextFor(job) ?: break
-                        tts().speak(next)
+                        // A piece the engine could not speak is said once, and the rest is still read.
+                        // A piece cut short by Stop is no failure: stopping cancels this job first.
+                        if (!tts().speak(next) && job.isActive && !reported) {
+                            reported = true
+                            Toast.makeText(appContext, R.string.read_aloud_piece_failed, Toast.LENGTH_SHORT).show()
+                        }
                     }
                 } finally {
                     finished(job)

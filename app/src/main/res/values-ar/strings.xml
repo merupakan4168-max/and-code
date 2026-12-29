@@ -60,6 +60,7 @@
     <string name="tool_status_running">قيد التشغيل</string>
     <string name="tool_status_completed">مكتمل</string>
     <string name="tool_status_error">خطأ</string>
+    <string name="tool_status_stopped">متوقفة</string>
     <string name="tool_input_label">الإدخال</string>
     <string name="tool_output_label">الإخراج</string>
     <string name="tool_output_truncated">…تم اقتطاع الإخراج</string>
@@ -170,6 +171,7 @@
     <string name="chat_read_answers_aloud">قراءة الإجابات بصوت عالٍ</string>
     <string name="action_read_aloud">قراءة بصوت عالٍ</string>
     <string name="action_stop_reading_aloud">إيقاف القراءة</string>
+    <string name="read_aloud_piece_failed">تعذّرت قراءة جزء من الإجابة بصوت عالٍ. ستستمر قراءة الباقي.</string>
     <string name="mic_permission_required">يلزم إذن الميكروفون (RECORD_AUDIO) للإدخال الصوتي</string>
     <string name="voice_response">قراءة الردود بصوت عالٍ</string>
     <string name="continuous_conversation">محادثة مستمرة</string>
@@ -206,7 +208,7 @@
     <string name="chat_stall_reason_awaiting_permission">التنفيذ متوقّف بانتظار موافقة. أجب عن طلب الموافقة للمتابعة.</string>
     <string name="chat_stall_reason_awaiting_question">التنفيذ متوقّف بانتظار إجابة عن سؤال. أجب عنه للمتابعة.</string>
     <string name="chat_stall_reason_stream_disconnected">انقطع اتصال الأحداث، لذا لا يصل التقدّم إلى التطبيق.</string>
-    <string name="chat_stall_reason_provider_retrying">يواصل مزوّد النموذج إرجاع أخطاء وتعيد بيئة التشغيل المحاولة. سيستمر التنفيذ إذا تعافى المزوّد؛ أوقفه إن كنت لا تريد الانتظار.</string>
+    <string name="chat_stall_reason_provider_retrying">لم يُجب مزوّد النموذج بعد وتعيد بيئة التشغيل المحاولة. سيستمر التنفيذ عندما يُجيب المزوّد؛ أوقفه إن كنت لا تريد الانتظار.</string>
     <string name="chat_stall_reason_tool_running">الأداة %1$s ما زالت قيد التشغيل ولم تُرجع نتيجة.</string>
     <string name="chat_stall_reason_no_output">تُبلّغ بيئة التشغيل بأن التنفيذ جارٍ لكنها لا تُنتج شيئًا. من المرجّح أنه توقّف.</string>
     <string name="chat_stall_reason_tool_running_unnamed">ما زالت إحدى الأدوات قيد التشغيل ولم تُرجع نتيجة.</string>
@@ -386,10 +388,18 @@
     <string name="unavailable_value">غير متاح</string>
     <string name="memory_label">الذاكرة</string>
     <string name="uptime_label">وقت التشغيل</string>
+    <string name="runtime_restarts_label">مرات إعادة التشغيل</string>
+    <string name="runtime_last_exit_label">آخر خروج</string>
+    <string name="runtime_last_exit_value">رمز الخروج %1$d عند %2$s</string>
     <string name="storage_title">التخزين</string>
     <string name="runtime_usage_label">استخدام بيئة التشغيل</string>
     <string name="device_free_space_label">المساحة الحرة على الجهاز</string>
     <string name="opencode_update_title">تحديثات OpenCode</string>
+    <string name="opencode_bundled_version_metric">يبدأ التثبيت الجديد بالإصدار</string>
+    <string name="opencode_version_held_note">فحص التحديثات متوقف ما دام OpenCode باقيًا على %1$s.</string>
+    <string name="opencode_hold_version_title">البقاء على هذا الإصدار</string>
+    <string name="opencode_hold_version_body">يتوقف البحث عن إصدارات أحدث من OpenCode. وعند تحديث التطبيق نفسه يُرفع OpenCode مع ذلك إلى الإصدار المرفق معه.</string>
+    <string name="opencode_no_rollback_note">لا يوجد بعد إصدار سابق على هذا الجهاز. يُحتفظ بواحد بعد أول تحديث.</string>
     <string name="agent_version_label">الإصدار</string>
     <string name="agent_status_ready">جاهز</string>
     <string name="agent_status_sign_in_required">يلزم تسجيل الدخول</string>
@@ -522,6 +532,7 @@
     <string name="notification_runtime_updating">جارٍ تحديث OpenCode المحلي</string>
     <string name="notification_runtime_stopped">OpenCode المحلي متوقف</string>
     <string name="notification_runtime_ready">OpenCode المحلي قيد التشغيل</string>
+    <string name="notification_runtime_stop">إيقاف</string>
     <string name="notification_runtime_broken">OpenCode المحلي به مشكلة</string>
     <string name="notification_runtime_unsupported_device">غير متاح على هذا الجهاز</string>
     <string name="notification_channel_local_runtime_description">حالة OpenCode الذي يعمل على جهاز Android هذا</string>
@@ -697,6 +708,8 @@
     <string name="voice_settings_row">إعدادات الصوت</string>
     <string name="provider_settings_row">إعدادات الموفرين</string>
     <string name="settings_local_runtime_row">بيئة التشغيل المحلية</string>
+    <string name="keep_runtime_between_turns_row">إبقاء بيئة التشغيل المحلية بين الردود</string>
+    <string name="keep_runtime_between_turns_row_description">يُبقي بيئة التشغيل في المقدمة منذ فتح التطبيق وبعد كل رد، حتى تضغط إيقاف في إشعارها أو توقف هذا الخيار، حتى لا يوقفها Android مؤقتًا قبل رسالتك التالية. يستهلك مزيدًا من البطارية والذاكرة.</string>
     <string name="remote_connection_row">الاتصال عن بُعد</string>
     <string name="settings_workspace_row">مساحة العمل</string>
     <string name="notifications_row">الإشعارات</string>
@@ -891,7 +904,7 @@
     <string name="model_visibility_row">النماذج المرئية</string>
     <string name="subagent_model_row">النموذج الافتراضي للوكلاء الفرعيين</string>
     <string name="subagent_model_same">نفس نموذج المحادثة</string>
-    <string name="subagent_model_body">يعمل الوكلاء الفرعيون في OpenCode بهذا النموذج. تحتفظ المحادثة بالنموذج الذي تختاره فيها.</string>
+    <string name="subagent_model_body">يعمل الوكيلان الفرعيان المدمجان في OpenCode، general وexplore، بهذا النموذج. تبقى الوكلاء الأخرى والمحادثة على نموذج المحادثة.</string>
     <string name="subagent_model_save_failed">تعذّر حفظ نموذج الوكلاء الفرعيين</string>
     <string name="model_visibility_title">النماذج المرئية</string>
     <string name="model_visibility_caption">أزل التحديد عن النماذج لإخفائها من قائمة اختيار النموذج.</string>
@@ -1043,6 +1056,19 @@
     <string name="chat_error_zen_free_tier_title">نماذج OpenCode المجانية تحتاج إلى تسجيل الدخول إلى Zen</string>
     <string name="chat_error_zen_free_tier_body">يقيّد OpenCode نماذجه المجانية على سطح المكتب وواجهة الأوامر الرسمية ما لم تسجّل الدخول إلى OpenCode Zen. وصّل OpenCode من الإعدادات ← الموفرون، أو استخدم موفرًا آخر.</string>
     <string name="chat_error_zen_free_tier_action">فتح الموفرين</string>
+    <string name="chat_error_zen_free_quota_title">وصلت نماذج OpenCode المجانية إلى حدها</string>
+    <string name="chat_error_zen_free_quota_body">لنماذج OpenCode Zen المجانية حصة استخدام، وقد نفدت الآن. تتجدد بعد فترة. للمتابعة الآن، اختر نموذجًا من مزود قمت بتوصيله، أو اشترك في OpenCode Go.</string>
+    <string name="chat_error_interrupted_title">انقطع هذا الرد</string>
+    <string name="chat_error_interrupted_body">أُغلق AndCode قبل أن ينتهي هذا الرد. ما أُنجز حتى الآن موجود في الأعلى، ولن تعمل أي أداة من جديد من تلقاء نفسها. اضغط على «متابعة» للمتابعة من هنا.</string>
+    <string name="chat_error_interrupted_continue">متابعة</string>
+    <string name="chat_error_runtime_stopped_title">توقفت بيئة التشغيل المحلية</string>
+    <string name="chat_error_runtime_stopped_body">توقفت بيئة التشغيل المحلية قبل اكتمال هذا الرد. ما أُنجز حتى الآن موجود أعلاه، ولن تعمل أي أداة مجددًا من تلقاء نفسها. اضغط متابعة للمتابعة من هنا.</string>
+    <string name="chat_error_malformed_tool_call_title">أرسل النموذج استدعاء أداة معطوبًا</string>
+    <string name="chat_error_malformed_tool_call_body">كتب النموذج استدعاء الأداة كنص بدلًا من تنفيذه، لذلك لم يُشغَّل شيء. أرسل رسالتك مرة أخرى، أو اختر نموذجًا آخر إذا تكرر ذلك.</string>
+    <string name="tool_error_runtime_stopped">توقفت لأن بيئة التشغيل المحلية توقفت.</string>
+    <string name="chat_interrupted_continue_prompt">أُغلق التطبيق قبل أن ينتهي ردك الأخير. تابع المهمة من حيث توقفت. تحقق من حالة ما كانت الأداة تفعله قبل تشغيلها مرة أخرى.</string>
+    <string name="chat_error_pick_model">اختيار نموذج آخر</string>
+    <string name="chat_error_model_in_use">تستخدم هذه المحادثة %1$s</string>
     <string name="chat_error_region_locked_title">هذا النموذج غير متاح في منطقتك</string>
     <string name="chat_error_region_locked_body">النموذج المستخدم في هذه المحادثة، أو النموذج الافتراضي لبيئة التشغيل إن لم تختر واحدًا، غير متاح في مكانك. اختر نموذجًا آخر من منتقي النماذج، أو وصّل موفرًا من الإعدادات ← الموفرون.</string>
     <string name="chat_copy_code">نسخ الكود</string>
@@ -1493,6 +1519,29 @@
     <string name="chat_usage_title">الاستهلاك في هذه المحادثة</string>
     <string name="chat_usage_tokens">%1$s دخل · %2$s خرج</string>
     <string name="chat_usage_cached">%1$s من ذاكرة التخزين المؤقت</string>
+    <string name="chat_stats_title">إحصاءات المحادثة</string>
+    <string name="chat_stats_open">فتح إحصاءات المحادثة</string>
+    <string name="chat_stats_read">ما قرأه النموذج</string>
+    <string name="chat_stats_written">ما كتبه النموذج</string>
+    <string name="chat_stats_reasoning">الاستدلال</string>
+    <string name="chat_stats_cache_read">من الذاكرة المؤقتة</string>
+    <string name="chat_stats_cache_write">كُتب في الذاكرة المؤقتة</string>
+    <string name="chat_stats_cost">التكلفة</string>
+    <string name="chat_stats_messages">الرسائل</string>
+    <string name="chat_stats_messages_value">%1$d منك · %2$d ردود</string>
+    <string name="chat_stats_reply_time">وقت الرد</string>
+    <string name="chat_stats_tools">استدعاءات الأدوات</string>
+    <string name="chat_stats_tools_breakdown">%1$d تعديلات · %2$d أوامر · %3$d قراءات</string>
+    <string name="chat_stats_text_share">حصة نص المحادثة</string>
+    <string name="chat_stats_text_share_value">%1$d%% منك · %2$d%% ردود · %3$d%% مخرجات الأدوات</string>
+    <string name="chat_stats_text_share_shortened">تُحفظ بعض مخرجات الأدوات مختصرة في التطبيق، لذا تُحسب هنا بحجمها المختصر.</string>
+    <string name="chat_file_wrote">كُتب</string>
+    <string name="chat_file_edited">عُدّل</string>
+    <string name="chat_file_deleted">حُذف</string>
+    <string name="chat_file_more">و%1$d ملفات أخرى</string>
+    <string name="chat_stats_by_model">حسب النموذج</string>
+    <string name="chat_stats_subagents_excluded">هذه المحادثة فقط. يُحسب استخدام كل وكيل فرعي في محادثته.</string>
+    <string name="chat_subagent_model_unknown">النموذج غير معروف بعد</string>
     <string name="usage_agent_server">خادم OpenCode</string>
     <string name="usage_busiest_day">أكثر الأيام استخدامًا: %1$s</string>
     <string name="usage_by_agent">حسب الوكيل</string>
@@ -1539,6 +1588,22 @@
         <item quantity="few">%d أدوار</item>
         <item quantity="many">%d دورًا</item>
         <item quantity="other">%d دور</item>
+    </plurals>
+    <plurals name="usage_subchats">
+        <item quantity="zero">%d محادثة فرعية</item>
+        <item quantity="one">محادثة فرعية واحدة</item>
+        <item quantity="two">محادثتان فرعيتان</item>
+        <item quantity="few">%d محادثات فرعية</item>
+        <item quantity="many">%d محادثة فرعية</item>
+        <item quantity="other">%d محادثة فرعية</item>
+    </plurals>
+    <plurals name="usage_subchats_uncounted">
+        <item quantity="zero">لا توجد محادثات فرعية بلا عدّ للرموز (%d)</item>
+        <item quantity="one">محادثة فرعية واحدة (%d) بلا عدّ للرموز هنا، لذا لا يظهر استخدامها</item>
+        <item quantity="two">محادثتان فرعيتان (%d) بلا عدّ للرموز هنا، لذا لا يظهر استخدامهما</item>
+        <item quantity="few">%d محادثات فرعية بلا عدّ للرموز هنا، لذا لا يظهر استخدامها</item>
+        <item quantity="many">%d محادثة فرعية بلا عدّ للرموز هنا، لذا لا يظهر استخدامها</item>
+        <item quantity="other">%d محادثة فرعية بلا عدّ للرموز هنا، لذا لا يظهر استخدامها</item>
     </plurals>
     <plurals name="usage_unreadable">
         <item quantity="zero">تعذّرت قراءة %d محادثة، لذا استخدامها غير مُدرج.</item>
@@ -1704,6 +1769,8 @@
     <string name="interrupted_run_ok">حسنًا</string>
     <string name="claude_import_terminal_sessions_title">استيراد جلسات الطرفية</string>
     <string name="claude_import_terminal_sessions_subtitle">إظهار إجراء في القائمة الجانبية لاستيراد محادثات Claude Code التي بدأت في الطرفية</string>
+    <string name="claude_mod_status_line_title">سطر حالة الإضافات</string>
+    <string name="claude_mod_status_line_subtitle">إظهار ما ترسمه إضافات Claude Code فوق مربع الرسالة. يستخدم رسائل داخلية في Claude Code؛ ويسري التغيير على المحادثات الجديدة</string>
     <string name="drawer_import_from_terminal">استيراد من الطرفية</string>
     <string name="drawer_import_terminal_sessions_none">لا توجد جلسات طرفية جديدة للاستيراد</string>
     <string name="drawer_import_terminal_sessions_project_count">%1$d في %2$s</string>
@@ -1828,4 +1895,25 @@
     </plurals>
     <string name="subagent_group_running">%1$s · %2$d قيد التشغيل</string>
     <string name="app_update_available">الإصدار %1$s متاح</string>
+    <string name="root_exec_mode_title">تنفيذ أوامر الجذر (Root)</string>
+    <string name="root_exec_mode_description">تنفيذ أوامر root فردية أصليًا خارج PRoot عبر /system/bin/su. يُدعم وضع \"السؤال في كل مرة\" فقط (ولا يتجاوزه القبول التلقائي للأذونات) ويتطلب كل تأكيد التحقق بالبصمة أو قفل الشاشة. نافذة التأكيد التي تعرض الأمر الكامل هي الضابط الحقيقي، وفحص الأنماط الأساسي مجرد عائق بسيط. أبقِ ملفات ReSukiSU لتطبيقَي AndCode وcom.termux على \"السؤال في كل مرة\".</string>
+    <string name="privileged_mode_disabled">معطّل</string>
+    <string name="privileged_mode_ask">اسأل في كل مرة</string>
+    <string name="privileged_confirm_root_title">تأكيد أمر الجذر</string>
+    <string name="privileged_confirm_root_warning">سيُنفّذ هذا الأمر أصلياً خارج PRoot عبر /system/bin/su. لا ينطبق القبول التلقائي للأذونات؛ سيسأل ReSukiSU أيضاً قبل منح صلاحية الجذر.</string>
+    <string name="privileged_confirm_termux_title">تأكيد أمر Termux</string>
+    <string name="privileged_confirm_termux_warning">سيُنفّذ هذا الأمر في تطبيق Termux عبر RunCommand. لا ينطبق القبول التلقائي للأذونات.</string>
+    <string name="privileged_confirm_termux_root_title">تأكيد أمر جذر في Termux</string>
+    <string name="privileged_confirm_termux_root_warning">يطلب أمر Termux هذا صلاحية الجذر (su/sudo/tsu). لا ينطبق القبول التلقائي للأذونات؛ سيسأل ReSukiSU بشكل منفصل لتطبيق com.termux.</string>
+    <string name="privileged_confirm_cwd">دليل العمل: %1$s</string>
+    <string name="privileged_confirm_timeout">المهلة: %1$d ث</string>
+    <string name="privileged_confirm_allow_once">سماح مرة واحدة</string>
+    <string name="privileged_confirm_deny">رفض</string>
+    <string name="termux_exec_mode_title">تنفيذ أوامر Termux</string>
+    <string name="termux_exec_mode_description">تفويض الأوامر الفردية إلى تطبيق Termux المثبّت (com.termux) عبر RunCommand. يُدعم وضع \"السؤال في كل مرة\" فقط ويتطلب كل تأكيد التحقق بالبصمة أو قفل الشاشة. فعّل allow-external-apps=true يدويًا في Termux (~/.termux/termux.properties). لا يستطيع Termux الوصول إلى /workspace (استخدم /storage/emulated/0/).</string>
+    <string name="privileged_clear_audit_log_title">مسح سجل الأوامر المميّزة</string>
+    <string name="privileged_clear_audit_log_body">يحذف سجل أوامر الجذر وTermux المحفوظ (آخر 200 سجل) من سجل التدقيق الخاص بـ AndCode.</string>
+    <string name="privileged_clear_audit_log_confirm">مسح السجل</string>
+    <string name="privileged_biometric_subtitle">تحقق باستخدام القياسات الحيوية أو قفل شاشة الجهاز لتشغيل هذا الأمر.</string>
+    <string name="privileged_biometric_not_secure">قم بإعداد قفل الشاشة (رمز PIN أو نمط أو كلمة مرور أو بصمة) في إعدادات Android قبل تشغيل الأوامر المميزة.</string>
 </resources>

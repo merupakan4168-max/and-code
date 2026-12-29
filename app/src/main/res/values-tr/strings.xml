@@ -60,6 +60,7 @@
     <string name="tool_status_running">Çalışıyor</string>
     <string name="tool_status_completed">Tamamlandı</string>
     <string name="tool_status_error">Hata</string>
+    <string name="tool_status_stopped">Durduruldu</string>
     <string name="tool_input_label">Giriş</string>
     <string name="tool_output_label">Çıktı</string>
     <string name="tool_output_truncated">…çıktı kısaltıldı</string>
@@ -146,6 +147,7 @@
     <string name="chat_read_answers_aloud">Yanıtları sesli oku</string>
     <string name="action_read_aloud">Sesli oku</string>
     <string name="action_stop_reading_aloud">Okumayı durdur</string>
+    <string name="read_aloud_piece_failed">Yanıtın bir kısmı sesli okunamadı. Geri kalanı okunmaya devam ediyor.</string>
     <string name="mic_permission_required">Ses girişi için mikrofon izni (RECORD_AUDIO) gerekiyor</string>
     <string name="voice_response">Yanıtları yüksek sesle okuyun</string>
     <string name="continuous_conversation">Sürekli konuşma</string>
@@ -178,7 +180,7 @@
     <string name="chat_stall_reason_awaiting_permission">Çalıştırma bir onay nedeniyle bekliyor. Devam etmek için onay isteğini yanıtlayın.</string>
     <string name="chat_stall_reason_awaiting_question">Çalıştırma bir soru nedeniyle bekliyor. Devam etmek için yanıtlayın.</string>
     <string name="chat_stall_reason_stream_disconnected">Etkinlik bağlantısı kesildiği için ilerleme bilgisi alınamıyor.</string>
-    <string name="chat_stall_reason_provider_retrying">Model sağlayıcı sürekli hata döndürüyor ve çalışma zamanı yeniden deniyor. Sağlayıcı düzelirse çalıştırma devam eder; beklemek istemiyorsanız durdurun.</string>
+    <string name="chat_stall_reason_provider_retrying">Model sağlayıcı henüz yanıt vermedi ve çalışma zamanı yeniden deniyor. Sağlayıcı yanıt verdiğinde çalıştırma devam eder; beklemek istemiyorsanız durdurun.</string>
     <string name="chat_stall_reason_tool_running">%1$s aracı hâlâ çalışıyor ve geri bildirimde bulunmadı.</string>
     <string name="chat_stall_reason_no_output">Çalışma zamanı çalıştırmanın hâlâ çalıştığını bildiriyor ancak hiçbir çıktı üretmiyor. Muhtemelen durmuştur.</string>
     <string name="chat_stall_reason_tool_running_unnamed">Bir araç hâlâ çalışıyor ve geri bildirimde bulunmadı.</string>
@@ -340,10 +342,18 @@
     <string name="unavailable_value">Yok</string>
     <string name="memory_label">Bellek</string>
     <string name="uptime_label">Çalışma süresi</string>
+    <string name="runtime_restarts_label">Yeniden başlatmalar</string>
+    <string name="runtime_last_exit_label">Son çıkış</string>
+    <string name="runtime_last_exit_value">%2$s itibarıyla çıkış kodu %1$d</string>
     <string name="storage_title">Depolama</string>
     <string name="runtime_usage_label">Çalışma zamanı kullanımı</string>
     <string name="device_free_space_label">Cihazda boş alan</string>
     <string name="opencode_update_title">OpenCode güncellemeler</string>
+    <string name="opencode_bundled_version_metric">Yeni kurulumun başladığı sürüm</string>
+    <string name="opencode_version_held_note">OpenCode %1$s sürümünde kaldığı sürece güncelleme denetimi kapalı.</string>
+    <string name="opencode_hold_version_title">Bu sürümde kal</string>
+    <string name="opencode_hold_version_body">Yeni OpenCode sürümleri aranmaz. Uygulamanın kendisi güncellendiğinde OpenCode yine uygulamayla gelen sürüme yükseltilir.</string>
+    <string name="opencode_no_rollback_note">Bu cihazda henüz önceki bir sürüm yok. İlk güncellemeden sonra bir tane saklanır.</string>
     <string name="agent_version_label">Sürüm</string>
     <string name="agent_status_ready">Hazır</string>
     <string name="agent_status_sign_in_required">Oturum açmanız gerekiyor</string>
@@ -476,6 +486,7 @@
     <string name="notification_runtime_updating">Yerel çalışma zamanı güncelleniyor</string>
     <string name="notification_runtime_stopped">Yerel çalışma zamanı durduruldu</string>
     <string name="notification_runtime_ready">Yerel çalışma zamanı çalışıyor</string>
+    <string name="notification_runtime_stop">Durdur</string>
     <string name="notification_runtime_broken">Yerel çalışma zamanında bir sorun var</string>
     <string name="notification_runtime_unsupported_device">Bu cihazda kullanılamıyor</string>
     <string name="notification_channel_local_runtime_description">Bu Android cihazdaki yerel çalışma zamanının durumu</string>
@@ -598,7 +609,7 @@
     <string name="model_visibility_row">Görünür modeller</string>
     <string name="subagent_model_row">Alt ajanların varsayılan modeli</string>
     <string name="subagent_model_same">Sohbetle aynı</string>
-    <string name="subagent_model_body">OpenCode\'un alt ajanları bu modelle çalışır. Sohbet, içinde seçtiğiniz modeli korur.</string>
+    <string name="subagent_model_body">OpenCode\'un yerleşik alt ajanları general ve explore bu modelle çalışır. Diğer ajanlar ve sohbetiniz sohbetin modelinde kalır.</string>
     <string name="subagent_model_save_failed">Alt ajanların modeli kaydedilemedi</string>
     <string name="model_visibility_title">Görünür modeller</string>
     <string name="model_visibility_caption">Model seçiciden gizlemek için modelleri işaretini kaldırın.</string>
@@ -671,6 +682,8 @@
     <string name="voice_settings_row">Ses ayarları</string>
     <string name="provider_settings_row">Sağlayıcı ayarları</string>
     <string name="settings_local_runtime_row">Yerel çalışma zamanı</string>
+    <string name="keep_runtime_between_turns_row">Yanıtlar arasında yerel çalışma zamanını açık tut</string>
+    <string name="keep_runtime_between_turns_row_description">Çalışma zamanını uygulamayı açtığınız andan itibaren ve her yanıttan sonra, bildirimindeki Durdur\'a basana ya da bunu kapatana kadar ön planda tutar; böylece Android bir sonraki mesajınızdan önce onu duraklatmaz. Daha fazla pil ve bellek kullanır.</string>
     <string name="remote_connection_row">Uzaktan bağlantı</string>
     <string name="settings_workspace_row">Çalışma alanı</string>
     <string name="notifications_row">Bildirimler</string>
@@ -1009,6 +1022,19 @@
     <string name="chat_error_zen_free_tier_title">OpenCode ücretsiz modellerin Zen oturum açması gerekir</string>
     <string name="chat_error_zen_free_tier_body">OpenCode, OpenCode Zen adresinde oturum açmadığınız sürece ücretsiz modellerini resmi masaüstü ve CLI ile sınırlar. Ayarlar → Sağlayıcılar bölümünden OpenCode\'e bağlanın veya başka bir sağlayıcı kullanın.</string>
     <string name="chat_error_zen_free_tier_action">Sağlayıcıları aç</string>
+    <string name="chat_error_zen_free_quota_title">OpenCode\'un ücretsiz modelleri sınıra ulaştı</string>
+    <string name="chat_error_zen_free_quota_body">OpenCode Zen\'in ücretsiz modellerinin bir kullanım hakkı var ve şu an tükendi. Bir süre sonra yenilenir. Hemen devam etmek için bağladığınız bir sağlayıcının modelini seçin veya OpenCode Go\'ya abone olun.</string>
+    <string name="chat_error_interrupted_title">Bu yanıt yarıda kaldı</string>
+    <string name="chat_error_interrupted_body">Bu yanıt bitmeden AndCode kapandı. Şimdiye kadar yapılanlar yukarıda duruyor ve hiçbir araç kendiliğinden yeniden çalışmaz. Buradan devam etmek için Devam et\'e dokunun.</string>
+    <string name="chat_error_interrupted_continue">Devam et</string>
+    <string name="chat_error_runtime_stopped_title">Yerel çalışma zamanı durdu</string>
+    <string name="chat_error_runtime_stopped_body">Yerel çalışma zamanı bu yanıt bitmeden durdu. Şimdiye kadar yapılanlar yukarıda ve hiçbir araç kendiliğinden yeniden çalışmaz. Buradan devam etmek için Devam\'a dokunun.</string>
+    <string name="chat_error_malformed_tool_call_title">Model bozuk bir araç çağrısı gönderdi</string>
+    <string name="chat_error_malformed_tool_call_body">Model araç çağrısını yapmak yerine metin olarak yazdı, bu yüzden hiçbir şey çalışmadı. Mesajınızı yeniden gönderin ya da tekrarlarsa başka bir model seçin.</string>
+    <string name="tool_error_runtime_stopped">Yerel çalışma zamanı durduğu için durdu.</string>
+    <string name="chat_interrupted_continue_prompt">Son yanıtın bitmeden uygulama kapandı. Göreve kaldığın yerden devam et. Bir aracı yeniden çalıştırmadan önce yaptığı işin şu anki durumunu kontrol et.</string>
+    <string name="chat_error_pick_model">Başka model seç</string>
+    <string name="chat_error_model_in_use">Bu sohbet %1$s kullanıyor</string>
     <string name="chat_error_region_locked_title">Bu model bölgenizde kullanılamıyor</string>
     <string name="chat_error_region_locked_body">Bu sohbetin kullandığı model veya hiçbiri seçilmediğinde çalışma zamanının varsayılan modeli, bulunduğunuz yerde sunulmaz. Model seçiciden başka bir model seçin veya Ayarlar → Sağlayıcılar bölümünden bir sağlayıcıya bağlanın.</string>
     <string name="chat_copy_code">Kodu kopyala</string>
@@ -1485,6 +1511,29 @@
     <string name="chat_usage_title">Bu sohbette kullanım</string>
     <string name="chat_usage_tokens">%1$s giriş · %2$s çıktı</string>
     <string name="chat_usage_cached">%1$s önbellekten sunulur</string>
+    <string name="chat_stats_title">Sohbet istatistikleri</string>
+    <string name="chat_stats_open">Sohbet istatistiklerini aç</string>
+    <string name="chat_stats_read">Modelin okuduğu</string>
+    <string name="chat_stats_written">Modelin yazdığı</string>
+    <string name="chat_stats_reasoning">Akıl yürütme</string>
+    <string name="chat_stats_cache_read">Önbellekten</string>
+    <string name="chat_stats_cache_write">Önbelleğe yazılan</string>
+    <string name="chat_stats_cost">Maliyet</string>
+    <string name="chat_stats_messages">Mesajlar</string>
+    <string name="chat_stats_messages_value">Sizin %1$d · yanıt %2$d</string>
+    <string name="chat_stats_reply_time">Yanıtlamaya harcanan süre</string>
+    <string name="chat_stats_tools">Araç çağrıları</string>
+    <string name="chat_stats_tools_breakdown">%1$d düzenleme · %2$d komut · %3$d okuma</string>
+    <string name="chat_stats_text_share">Sohbet metninin dağılımı</string>
+    <string name="chat_stats_text_share_value">Sizin %1$d%% · yanıtlar %2$d%% · araç çıktısı %3$d%%</string>
+    <string name="chat_stats_text_share_shortened">Bazı araç çıktıları uygulamada kısaltılmış olarak tutulur, bu yüzden burada kısaltılmış boyutuyla sayılır.</string>
+    <string name="chat_file_wrote">Yazıldı</string>
+    <string name="chat_file_edited">Düzenlendi</string>
+    <string name="chat_file_deleted">Silindi</string>
+    <string name="chat_file_more">ve %1$d dosya daha</string>
+    <string name="chat_stats_by_model">Modele göre</string>
+    <string name="chat_stats_subagents_excluded">Yalnızca bu sohbet. Her alt ajanın kullanımı kendi sohbetinde sayılır.</string>
+    <string name="chat_subagent_model_unknown">Model henüz bilinmiyor</string>
     <string name="usage_agent_server">OpenCode sunucusu</string>
     <string name="usage_busiest_day">En yoğun gün: %1$s</string>
     <string name="usage_by_agent">Ajana göre</string>
@@ -1523,6 +1572,14 @@
     <plurals name="usage_turns">
         <item quantity="one">%d tur</item>
         <item quantity="other">%d tur</item>
+    </plurals>
+    <plurals name="usage_subchats">
+        <item quantity="one">%d alt sohbet</item>
+        <item quantity="other">%d alt sohbet</item>
+    </plurals>
+    <plurals name="usage_subchats_uncounted">
+        <item quantity="one">%d alt sohbetin burada token sayısı yok, bu yüzden kullanımı gösterilmiyor</item>
+        <item quantity="other">%d alt sohbetin burada token sayısı yok, bu yüzden kullanımları gösterilmiyor</item>
     </plurals>
     <plurals name="usage_unreadable">
         <item quantity="one">%d sohbet okunamadığından kullanımı eksik.</item>
@@ -1659,6 +1716,8 @@
     <string name="interrupted_run_ok">Anladım</string>
     <string name="claude_import_terminal_sessions_title">Terminal oturumlarını içe aktar</string>
     <string name="claude_import_terminal_sessions_subtitle">Terminalde başlatılan Claude Code sohbetleri içe aktarmak için çekmecede bir eylem gösterin</string>
+    <string name="claude_mod_status_line_title">Mod durum satırı</string>
+    <string name="claude_mod_status_line_subtitle">Claude Code modlarınızın çizdiklerini mesaj kutusunun üstünde gösterin. Claude Code\'un iç mesajlarını kullanır; değişiklik yeni sohbetlerde geçerli olur</string>
     <string name="drawer_import_from_terminal">Terminalden içe aktar</string>
     <string name="drawer_import_terminal_sessions_none">İçe aktarılacak yeni terminal oturumu yok</string>
     <string name="drawer_import_terminal_sessions_project_count">%1$d %2$s içinde</string>
@@ -1771,4 +1830,25 @@
     </plurals>
     <string name="subagent_group_running">%1$s · %2$d çalışıyor</string>
     <string name="app_update_available">%1$s sürümü yayımlandı</string>
+    <string name="root_exec_mode_title">Root komut yürütme</string>
+    <string name="root_exec_mode_description">/system/bin/su üzerinden PRoot dışında tek seferlik root komutları çalıştırır. Yalnızca \"Her zaman sor\" desteklenir (izinleri otomatik kabul et tarafından atlanmaz) ve her onay biyometrik veya ekran kilidi doğrulaması gerektirir. Asıl kontrol, tam komutu gösteren her çağrıdaki onay penceresidir; temel desen kontrolleri yalnızca hafif bir engeldir. AndCode ve com.termux için ReSukiSU profillerini \"Her zaman sor\" olarak tutun.</string>
+    <string name="privileged_mode_disabled">Devre dışı</string>
+    <string name="privileged_mode_ask">Her seferinde sor</string>
+    <string name="privileged_confirm_root_title">Root komutunu onayla</string>
+    <string name="privileged_confirm_root_warning">Bu komut PRoot dışında /system/bin/su aracılığıyla yerel olarak çalışacak. Otomatik izin onayı uygulanmaz; ReSukiSU de root vermeden önce soracaktır.</string>
+    <string name="privileged_confirm_termux_title">Termux komutunu onayla</string>
+    <string name="privileged_confirm_termux_warning">Bu komut RunCommand aracılığıyla Termux uygulamasında çalıştırılacak. Otomatik izin onayı uygulanmaz.</string>
+    <string name="privileged_confirm_termux_root_title">Termux root komutunu onayla</string>
+    <string name="privileged_confirm_termux_root_warning">Bu Termux komutu root (su/sudo/tsu) istiyor. Otomatik izin onayı uygulanmaz; ReSukiSU com.termux için ayrıca onay isteyecektir.</string>
+    <string name="privileged_confirm_cwd">Çalışma dizini: %1$s</string>
+    <string name="privileged_confirm_timeout">Zaman aşımı: %1$d sn</string>
+    <string name="privileged_confirm_allow_once">Bir kez izin ver</string>
+    <string name="privileged_confirm_deny">Reddet</string>
+    <string name="termux_exec_mode_title">Termux komut yürütme</string>
+    <string name="termux_exec_mode_description">Yüklü Termux uygulamasına (com.termux) RunCommand üzerinden tek seferlik komutlar iletir. Yalnızca \"Her zaman sor\" desteklenir ve her onay biyometrik veya ekran kilidi doğrulaması gerektirir. Termux içinde (~/.termux/termux.properties) allow-external-apps=true ayarını elle etkinleştirin. Termux /workspace dizinine erişemez (/storage/emulated/0/ kullanın).</string>
+    <string name="privileged_clear_audit_log_title">Ayrıcalıklı komut günlüğünü temizle</string>
+    <string name="privileged_clear_audit_log_body">AndCode\'un özel denetim günlüğünde saklanan root ve Termux komut geçmişini (en fazla son 200 kayıt) siler.</string>
+    <string name="privileged_clear_audit_log_confirm">Günlüğü temizle</string>
+    <string name="privileged_biometric_subtitle">Bu komutu çalıştırmak için biyometri veya cihaz ekran kilidiyle doğrulayın.</string>
+    <string name="privileged_biometric_not_secure">Ayrıcalıklı komutları çalıştırmadan önce Android ayarlarında bir ekran kilidi (PIN, desen, şifre veya biyometri) ayarlayın.</string>
 </resources>

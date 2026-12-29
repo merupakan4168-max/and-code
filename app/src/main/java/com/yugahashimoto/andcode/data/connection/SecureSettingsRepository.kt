@@ -620,6 +620,27 @@ class SecureSettingsRepository(context: Context) :
         get() = preferences.getBoolean(KEY_ANDROID_AGENT_DISPLAY, false)
         set(value) = preferences.edit().putBoolean(KEY_ANDROID_AGENT_DISPLAY, value).apply()
 
+    /**
+     * Native root execution mode (`disabled` by default, or `ask`). User-only in Settings UI;
+     * agents cannot change this setting, and every root command always requires per-call
+     * confirmation in AndCode.
+     */
+    var rootExecMode: String
+        get() = normalizeRootExecMode(preferences.getString(KEY_ROOT_EXEC_MODE, "disabled"))
+        set(value) = preferences.edit().putString(KEY_ROOT_EXEC_MODE, normalizeRootExecMode(value)).apply()
+
+    /**
+     * Optional Termux RunCommand execution mode (`disabled` by default, or `ask`).
+     * User-only in Settings UI; agents cannot change this setting.
+     */
+    var termuxExecMode: String
+        get() = normalizePrivilegedExecMode(preferences.getString(KEY_TERMUX_EXEC_MODE, "disabled"))
+        set(value) = preferences.edit().putString(KEY_TERMUX_EXEC_MODE, normalizePrivilegedExecMode(value)).apply()
+
+    private fun normalizeRootExecMode(raw: String?): String = normalizePrivilegedExecMode(raw)
+
+    private fun normalizePrivilegedExecMode(raw: String?): String = if (raw == "ask") "ask" else "disabled"
+
     /** IDs of opt-in built-in MCP servers the user has already been prompted about. */
     var promptedMcpOptInIds: Set<String>
         get() = preferences.getStringSet(KEY_PROMPTED_MCP_OPT_IN_IDS, emptySet()).orEmpty().toSet()
@@ -672,6 +693,22 @@ class SecureSettingsRepository(context: Context) :
         set(value) = preferences.edit().putBoolean(KEY_CLAUDE_IMPORT_TERMINAL_SESSIONS, value).apply()
 
     /**
+     * Shows the line that Claude Code mods draw above the message box (#896). Off by default: the
+     * messages it uses are internal to Claude Code.
+     */
+    var claudeModStatusLineEnabled: Boolean
+        get() = preferences.getBoolean(KEY_CLAUDE_MOD_STATUS_LINE, false)
+        set(value) = preferences.edit().putBoolean(KEY_CLAUDE_MOD_STATUS_LINE, value).apply()
+
+    /**
+     * Keeps the app-managed OpenCode on the version it has (#994): the settings page stops checking
+     * for newer releases. The floor of the version the app ships with still applies.
+     */
+    var openCodeHoldVersion: Boolean
+        get() = preferences.getBoolean(KEY_OPENCODE_HOLD_VERSION, false)
+        set(value) = preferences.edit().putBoolean(KEY_OPENCODE_HOLD_VERSION, value).apply()
+
+    /**
      * Shows the running chat's task list as a floating card over other apps. Opt-in (default OFF):
      * it needs the draw-over-other-apps system permission on top of this toggle, which is only
      * requested once the user turns this on.
@@ -689,6 +726,15 @@ class SecureSettingsRepository(context: Context) :
     var readProgressAloud: Boolean
         get() = preferences.getBoolean(KEY_READ_PROGRESS_ALOUD, false)
         set(value) = preferences.edit().putBoolean(KEY_READ_PROGRESS_ALOUD, value).apply()
+
+    /**
+     * Keeps the local runtime's foreground hold, and its notification, between turns rather than
+     * releasing it when a turn ends, so Android does not freeze or end the app in the background
+     * before the next message (#1012). Off by default: the hold costs battery and memory.
+     */
+    var keepRuntimeBetweenTurns: Boolean
+        get() = preferences.getBoolean(KEY_KEEP_RUNTIME_BETWEEN_TURNS, false)
+        set(value) = preferences.edit().putBoolean(KEY_KEEP_RUNTIME_BETWEEN_TURNS, value).apply()
 
     companion object {
         /**
@@ -798,6 +844,8 @@ class SecureSettingsRepository(context: Context) :
         private const val KEY_ANDROID_DEVICE_CONTROL = "android_device_control"
         private const val KEY_ANDROID_APK_INSTALL = "android_apk_install"
         private const val KEY_ANDROID_AGENT_DISPLAY = "android_agent_display"
+        private const val KEY_ROOT_EXEC_MODE = "root_exec_mode"
+        private const val KEY_TERMUX_EXEC_MODE = "termux_exec_mode"
         private const val KEY_PROMPTED_MCP_OPT_IN_IDS = "prompted_mcp_opt_in_ids"
         private const val KEY_LOCAL_RUNTIME_IDLE_STOP_ENABLED = "local_runtime_idle_stop_enabled"
         private const val KEY_COLLAPSED_SIDEBAR_SECTIONS = "collapsed_sidebar_sections"
@@ -808,8 +856,11 @@ class SecureSettingsRepository(context: Context) :
         private const val KEY_COMPACTION_MODE = "compaction_mode"
         private const val KEY_COMPACTION_THRESHOLD_PERCENT = "compaction_threshold_percent"
         private const val KEY_CLAUDE_IMPORT_TERMINAL_SESSIONS = "claude_import_terminal_sessions"
+        private const val KEY_CLAUDE_MOD_STATUS_LINE = "claude_mod_status_line"
+        private const val KEY_OPENCODE_HOLD_VERSION = "opencode_hold_version"
         private const val KEY_FLOATING_TODO_OVERLAY = "floating_todo_overlay"
         private const val KEY_READ_ANSWERS_ALOUD = "read_answers_aloud"
         private const val KEY_READ_PROGRESS_ALOUD = "read_progress_aloud"
+        private const val KEY_KEEP_RUNTIME_BETWEEN_TURNS = "keep_runtime_between_turns"
     }
 }
