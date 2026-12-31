@@ -70,6 +70,13 @@ internal fun classifyChatError(message: String?): ChatErrorKind? {
             "unsupported_country_region_territory",
             "unsupported country",
         )
+    val rateLimitSignals =
+        listOf(
+            "too many requests",
+            "rate limit",
+            "rate_limit",
+            "rate-limit",
+        )
     val transientSignals =
         listOf(
             "unexpected end of stream",
@@ -110,6 +117,7 @@ internal fun classifyChatError(message: String?): ChatErrorKind? {
         zenFreeTierSignals.any(normalized::contains) -> ChatErrorKind.ZEN_FREE_TIER
         zenFreeQuotaSignals.any(normalized::contains) -> ChatErrorKind.ZEN_FREE_QUOTA
         regionLockedSignals.any(normalized::contains) -> ChatErrorKind.MODEL_REGION_LOCKED
+        rateLimitSignals.any(normalized::contains) -> ChatErrorKind.RATE_LIMITED
         httpCode != null -> classifyByStatusCode(httpCode)
         transientSignals.any(normalized::contains) -> ChatErrorKind.TRANSIENT_CONNECTION
         else -> ChatErrorKind.GENERIC
@@ -158,10 +166,12 @@ internal fun isSafeToAutoResume(message: String?): Boolean {
     if (normalized.contains(CONTENT_SAFETY_SIGNAL) && !screeningUnavailable) return false
     val capacityExhausted = CAPACITY_EXHAUSTED_SIGNALS.any(normalized::contains)
     val httpCode = autoResumeHttpCode(normalized)
-    if (httpCode == RATE_LIMIT_STATUS_CODE && !capacityExhausted) return false
+    val kind = classifyChatError(normalized)
+    val rateLimited = httpCode == RATE_LIMIT_STATUS_CODE || kind == ChatErrorKind.RATE_LIMITED
+    if (rateLimited && !capacityExhausted) return false
     return capacityExhausted ||
         screeningUnavailable ||
-        classifyChatError(normalized) == ChatErrorKind.TRANSIENT_CONNECTION ||
+        kind == ChatErrorKind.TRANSIENT_CONNECTION ||
         (httpCode != null && httpCode in AUTO_RESUME_STATUS_CODES) ||
         AUTO_RESUME_SIGNALS.any(normalized::contains)
 }

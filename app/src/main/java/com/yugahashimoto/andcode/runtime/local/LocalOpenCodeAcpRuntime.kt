@@ -9,6 +9,7 @@ import com.yugahashimoto.andcode.core.acp.AcpRpcException
 import com.yugahashimoto.andcode.core.acp.AcpSessionInfo
 import com.yugahashimoto.andcode.core.acp.AcpSessionUpdate
 import com.yugahashimoto.andcode.core.acp.AcpStdioClient
+import com.yugahashimoto.andcode.core.acp.acpToolNameForKind
 import com.yugahashimoto.andcode.core.api.ConfiguredProvider
 import com.yugahashimoto.andcode.core.api.McpAuthRemoval
 import com.yugahashimoto.andcode.core.api.McpAuthStart
@@ -120,6 +121,10 @@ class LocalOpenCodeAcpRuntime(
             installedRuntimeProvider = installedRuntimeProvider,
         ),
     private val beforeLaunch: suspend () -> Unit = {},
+    /** Where this runtime's runs are logged for sharing from Diagnostics (#1051); none in tests. */
+    private val sessionLog: RuntimeSessionLog? = null,
+    /** The app, device and Android versions written at the top of each run's log. */
+    private val runLogDetails: () -> List<String> = { emptyList() },
 ) {
     interface AcpProcessHandle {
         val stdin: OutputStream
@@ -140,7 +145,19 @@ class LocalOpenCodeAcpRuntime(
             encodeDefaults = true
         }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val events = MutableSharedFlow<OpenCodeEvent>(extraBufferCapacity = 256)
+    private val eventFlow = MutableSharedFlow<OpenCodeEvent>(extraBufferCapacity = 256)
+
+    /** Every event goes out through here, so the run log sees the same retries and errors as the chat. */
+    private val events =
+        object {
+            fun tryEmit(event: OpenCodeEvent): Boolean {
+                logEvent(event)
+                return eventFlow.tryEmit(event)
+            }
+        }
+
+    /** The last retry attempt logged per session, so a repeated announcement is logged once. */
+    private val loggedRetryAttempts = ConcurrentHashMap<String, Int>()
     private val processLock = Mutex()
 
     /**
@@ -223,6 +240,9 @@ class LocalOpenCodeAcpRuntime(
         /** Set only after [AcpStdioClient.initialize] succeeds; readers must wait until then. */
         @Volatile var initialized: Boolean = false
 
+        /** This process's run in [sessionLog], so its exit is written to its own run. */
+        @Volatile var logRun: Int? = null
+
         /**
          * Whether this ACP server supports `session/delete` (`true`/`false` when advertised in
          * `sessionCapabilities`, `null` when omitted and discovered on first call).
@@ -238,7 +258,7 @@ class LocalOpenCodeAcpRuntime(
         val promptState: AtomicInteger = AtomicInteger(PROMPT_WAITING),
     )
 
-    fun events(): Flow<OpenCodeEvent> = events
+    fun events(): Flow<OpenCodeEvent> = eventFlow
 
     fun announceConnected() {
         events.tryEmit(OpenCodeEvent.ServerConnected)
@@ -299,6 +319,7 @@ class LocalOpenCodeAcpRuntime(
                 existing
             }
         attachedSessions.clear()
+        sessionLog?.append("runtime stopped", current.logRun)
         val runningTurns = activeTurns.entries.toList()
         runningTurns.forEach { (sessionId, turn) ->
             if (activeTurns.remove(sessionId, turn)) {
@@ -339,6 +360,8 @@ class LocalOpenCodeAcpRuntime(
             require(installed.openCode?.isFile == true) { "Local OpenCode binary is missing" }
             applyOpenCodeSystemPrompt(installed.rootfs, systemPrompt())
             val handle = processStarter(installed)
+            val logRun = sessionLog?.startRun(runLogDetails() + listOfNotNull(handle.pid?.let { "pid $it" }))
+            loggedRetryAttempts.clear()
             val activeRef = AtomicReference<ActiveAcpProcess?>(null)
             val client =
                 AcpStdioClient(
@@ -351,7 +374,7 @@ class LocalOpenCodeAcpRuntime(
                     onReaderFailure = { error -> activeRef.get()?.let { handleProcessEnded(it, error) } },
                 )
             val readerJob = client.startReader(scope, handle.stdout)
-            val created = ActiveAcpProcess(handle, client, readerJob)
+            val created = ActiveAcpProcess(handle, client, readerJob).also { it.logRun = logRun }
             activeRef.set(created)
             synchronized(processStateLock) {
                 activeProcess = created
@@ -361,6 +384,10 @@ class LocalOpenCodeAcpRuntime(
             try {
                 val init = client.initialize(clientVersion = clientVersion, supportsElicitationForm = true)
                 init.agentInfo?.version?.takeIf(String::isNotBlank)?.let { lastVersion = it }
+                if (logRun != null) {
+                    val version = init.agentInfo?.version?.takeIf(String::isNotBlank) ?: "version unknown"
+                    sessionLog?.appendHeader(logRun, "OpenCode $version")
+                }
                 created.supportsSessionDelete = init.supportsSessionDelete
                 events.tryEmit(OpenCodeEvent.ServerConnected)
                 created.initialized = true
@@ -385,6 +412,40 @@ class LocalOpenCodeAcpRuntime(
         }
     }
 
+    private fun logEvent(event: OpenCodeEvent) {
+        val log = sessionLog ?: return
+        when (event) {
+            is OpenCodeEvent.SessionStatusChanged -> {
+                val retry = event.retry
+                if (retry != null) {
+                    if (loggedRetryAttempts.put(event.sessionId, retry.attempt) == retry.attempt) return
+                    log.append(
+                        "session ${event.sessionId} retry, attempt ${retry.attempt}" +
+                            (retry.message?.takeIf(String::isNotBlank)?.let { ": $it" } ?: ""),
+                    )
+                } else if (event.status == STATUS_IDLE || event.status == STATUS_BUSY) {
+                    loggedRetryAttempts.remove(event.sessionId)
+                }
+            }
+            is OpenCodeEvent.SessionError -> {
+                event.sessionId?.let(loggedRetryAttempts::remove)
+                log.append(
+                    if (event.isAbort) {
+                        "session ${event.sessionId} stopped by the user"
+                    } else {
+                        "session ${event.sessionId} error ${event.name ?: "unnamed"}" +
+                            (event.message?.takeIf(String::isNotBlank)?.let { ": $it" } ?: "")
+                    },
+                )
+            }
+            is OpenCodeEvent.SessionIdle -> {
+                loggedRetryAttempts.remove(event.sessionId)
+                log.append("session ${event.sessionId} idle")
+            }
+            else -> Unit
+        }
+    }
+
     private fun handleProcessEnded(
         ended: ActiveAcpProcess,
         cause: Throwable? = null,
@@ -404,6 +465,13 @@ class LocalOpenCodeAcpRuntime(
             lastExitCode = exitCode
             lastExitAtMillis = nowMillis()
         }
+        sessionLog?.append(
+            buildString {
+                append("process ended, exit code ").append(exitCode?.toString() ?: "unknown")
+                cause?.message?.takeIf(String::isNotBlank)?.let { append(": ").append(it) }
+            },
+            ended.logRun,
+        )
         val inFlight = activeTurns.entries.toList()
         inFlight.forEach { (sessionId, turn) ->
             if (activeTurns.remove(sessionId, turn)) {
@@ -1212,6 +1280,11 @@ class LocalOpenCodeAcpRuntime(
         if (variant != null) {
             runCatching { client.setConfigOption(sessionId, "effort", variant) }
         }
+        sessionLog?.append(
+            "session $sessionId prompt, model " +
+                (selected?.let { "${it.providerId}/${it.modelId}" } ?: "default") +
+                (variant?.let { " ($it)" } ?: ""),
+        )
         val agent = request.agent?.takeIf(String::isNotBlank)
         if (agent != null) {
             runCatching { client.setMode(sessionId, agent) }
@@ -2170,11 +2243,11 @@ class LocalOpenCodeAcpRuntime(
                     }
                     is AcpSessionUpdate.ToolCall -> {
                         val msg = currentMessage(role = ROLE_ASSISTANT)
-                        msg.upsertTool(update.toolCallId, update.title, update.status, update.rawInput, update.rawOutput)
+                        msg.upsertTool(update.toolCallId, update.title, update.status, update.rawInput, update.rawOutput, update.kind)
                     }
                     is AcpSessionUpdate.ToolCallUpdate -> {
                         val msg = currentMessage(role = ROLE_ASSISTANT)
-                        msg.upsertTool(update.toolCallId, update.title, update.status, update.rawInput, update.rawOutput)
+                        msg.upsertTool(update.toolCallId, update.title, update.status, update.rawInput, update.rawOutput, update.kind)
                     }
                     else -> Unit
                 }
@@ -2233,10 +2306,12 @@ class LocalOpenCodeAcpRuntime(
                 status: String?,
                 rawInput: JsonElement?,
                 rawOutput: JsonElement?,
+                kind: String? = null,
             ) {
                 val existing = toolsById[toolCallId]
                 if (existing != null) {
                     if (!title.isNullOrBlank()) existing.title = title
+                    if (kind != null) existing.kind = kind
                     if (!status.isNullOrBlank()) existing.status = status
                     if (rawInput != null) existing.rawInput = rawInput
                     if (rawOutput != null) existing.rawOutput = rawOutput
@@ -2248,6 +2323,7 @@ class LocalOpenCodeAcpRuntime(
                             status = status ?: STATUS_COMPLETED,
                             rawInput = rawInput,
                             rawOutput = rawOutput,
+                            kind = kind,
                         )
                     toolsById[toolCallId] = created
                     parts += created
@@ -2273,18 +2349,20 @@ class LocalOpenCodeAcpRuntime(
                                     STATUS_COMPLETED, "done" -> STATUS_COMPLETED
                                     else -> "error"
                                 }
+                            val kindName = acpToolNameForKind(part.kind)
                             val state =
                                 buildMap<String, JsonElement> {
                                     put("status", JsonPrimitive(normalizedStatus))
                                     part.rawInput?.let { put("input", it) }
                                     part.rawOutput?.let { put("output", it) }
+                                    if (kindName != null && part.title.isNotBlank()) put("title", JsonPrimitive(part.title))
                                 }
                             OpenCodePart(
                                 id = "$id:tool:${part.toolCallId}",
                                 sessionId = sessionId,
                                 messageId = id,
                                 type = "tool",
-                                tool = part.title.ifBlank { part.toolCallId },
+                                tool = kindName ?: part.title.ifBlank { part.toolCallId },
                                 callID = part.toolCallId,
                                 state = state,
                             )
@@ -2301,6 +2379,7 @@ class LocalOpenCodeAcpRuntime(
                     var status: String,
                     var rawInput: JsonElement?,
                     var rawOutput: JsonElement?,
+                    var kind: String? = null,
                 ) : MutablePart
             }
         }
