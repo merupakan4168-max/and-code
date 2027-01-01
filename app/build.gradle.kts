@@ -148,8 +148,8 @@ android {
         applicationId = "com.yugahashimoto.andcode"
         minSdk = 26
         targetSdk = 35
-        versionCode = 133
-        versionName = "1.2.102"
+        versionCode = 139
+        versionName = "1.2.108"
         buildConfigField("String", "GITHUB_CLIENT_ID", "\"$githubClientId\"")
         buildConfigField("boolean", "IS_PLAY_DISTRIBUTION", "false")
         // Only the GitHub build looks for a newer release; F-Droid and Play update the app themselves (#928).
@@ -284,6 +284,10 @@ android {
     sourceSets {
         getByName("main").jniLibs.srcDir(generatedRuntimeJni)
         getByName("main").assets.srcDir(generatedAgentDisplayAssets)
+        // Where the generated baseline and start-up profiles go (docs/RELEASE.md). The baseline profile plugin
+        // reads this folder for githubRelease itself; play shares it. F-Droid must not get it: its APK
+        // has to stay reproducible.
+        getByName("play").baselineProfiles.srcDir("src/githubRelease/generated/baselineProfiles")
         // The official F-Droid build keeps selectable TeX in place of the prebuilt renderer.
         getByName("github").java.srcDir("src/ratex/java")
         getByName("play").java.srcDir("src/ratex/java")

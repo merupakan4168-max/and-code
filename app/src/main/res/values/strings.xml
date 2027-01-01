@@ -872,6 +872,11 @@
     <string name="search_branches">Search branches</string>
     <string name="create_branch">Create</string>
     <string name="branch_name_hint">Branch name</string>
+    <string name="git_pull">Pull</string>
+    <string name="git_push">Push</string>
+    <string name="git_running">Running Git…</string>
+    <string name="git_step_done">Done</string>
+    <string name="git_step_failed">Git couldn’t finish this step.</string>
     <string name="commits_title">Commits</string>
     <string name="no_pr_found">No PR found for this branch</string>
     <string name="unified_view">Unified</string>
@@ -1876,4 +1881,9 @@
     <string name="privileged_clear_audit_log_confirm">Clear log</string>
     <string name="privileged_biometric_subtitle">Verify with biometrics or your device screen lock to run this command.</string>
     <string name="privileged_biometric_not_secure">Set up a screen lock (PIN, pattern, password, or biometric) in Android settings before running privileged commands.</string>
+    <string name="picker_backup_model_add">Add as backup model</string>
+    <string name="picker_backup_model_remove">Remove from backup models</string>
+    <string name="picker_backup_model_badge">backup %1$d</string>
+    <string name="chat_backup_model_hint">Long-press a model in the model picker to add it as a backup. When a limit is hit, the request then continues on it.</string>
+    <string name="chat_backup_model_switched">Limit reached on %1$s, continued with backup model %2$s</string>
 </resources>

@@ -871,6 +871,11 @@
     <string name="search_branches">Поиск веток</string>
     <string name="create_branch">Создать</string>
     <string name="branch_name_hint">Имя ветки</string>
+    <string name="git_pull">Pull</string>
+    <string name="git_push">Push</string>
+    <string name="git_running">Выполняется Git…</string>
+    <string name="git_step_done">Готово</string>
+    <string name="git_step_failed">Git не смог выполнить этот шаг.</string>
     <string name="commits_title">Коммиты</string>
     <string name="no_pr_found">PR для этой ветки не найден</string>
     <string name="unified_view">Единый</string>
@@ -1893,4 +1898,9 @@
     <string name="privileged_clear_audit_log_confirm">Очистить журнал</string>
     <string name="privileged_biometric_subtitle">Подтвердите выполнение команды с помощью биометрии или блокировки экрана.</string>
     <string name="privileged_biometric_not_secure">Настройте блокировку экрана (PIN, графический ключ, пароль или биометрию) в настройках Android перед выполнением привилегированных команд.</string>
+    <string name="picker_backup_model_add">Добавить как резервную модель</string>
+    <string name="picker_backup_model_remove">Убрать из резервных моделей</string>
+    <string name="picker_backup_model_badge">резерв %1$d</string>
+    <string name="chat_backup_model_hint">Нажмите и удерживайте модель в списке, чтобы добавить её как резервную. При достижении лимита запрос продолжится на ней.</string>
+    <string name="chat_backup_model_switched">Лимит %1$s исчерпан, продолжено на резервной модели %2$s</string>
 </resources>

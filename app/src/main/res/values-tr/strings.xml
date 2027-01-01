@@ -869,6 +869,11 @@
     <string name="search_branches">Şube ara</string>
     <string name="create_branch">Oluştur</string>
     <string name="branch_name_hint">Şube adı</string>
+    <string name="git_pull">Pull</string>
+    <string name="git_push">Push</string>
+    <string name="git_running">Git çalışıyor…</string>
+    <string name="git_step_done">Tamam</string>
+    <string name="git_step_failed">Git bu adımı tamamlayamadı.</string>
     <string name="commits_title">Commit\'ler</string>
     <string name="no_pr_found">Bu şube için PR bulunamadı</string>
     <string name="unified_view">Birleşik</string>
@@ -1872,4 +1877,9 @@
     <string name="privileged_clear_audit_log_confirm">Günlüğü temizle</string>
     <string name="privileged_biometric_subtitle">Bu komutu çalıştırmak için biyometri veya cihaz ekran kilidiyle doğrulayın.</string>
     <string name="privileged_biometric_not_secure">Ayrıcalıklı komutları çalıştırmadan önce Android ayarlarında bir ekran kilidi (PIN, desen, şifre veya biyometri) ayarlayın.</string>
+    <string name="picker_backup_model_add">Yedek model olarak ekle</string>
+    <string name="picker_backup_model_remove">Yedek modellerden çıkar</string>
+    <string name="picker_backup_model_badge">yedek %1$d</string>
+    <string name="chat_backup_model_hint">Yedek olarak eklemek için model seçicide bir modele uzun basın. Sınıra ulaşıldığında istek onunla devam eder.</string>
+    <string name="chat_backup_model_switched">%1$s sınıra ulaştı, yedek model %2$s ile devam edildi</string>
 </resources>

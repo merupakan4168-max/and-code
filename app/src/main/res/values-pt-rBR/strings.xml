@@ -862,6 +862,11 @@
     <string name="search_branches">Pesquisar branches</string>
     <string name="create_branch">Criar</string>
     <string name="branch_name_hint">Nome do branch</string>
+    <string name="git_pull">Pull</string>
+    <string name="git_push">Push</string>
+    <string name="git_running">Executando o Git…</string>
+    <string name="git_step_done">Concluído</string>
+    <string name="git_step_failed">O Git não conseguiu concluir esta etapa.</string>
     <string name="commits_title">Commits</string>
     <string name="no_pr_found">Nenhum PR encontrado para este branch</string>
     <string name="unified_view">Unificado</string>
@@ -1868,4 +1873,9 @@
     <string name="privileged_clear_audit_log_confirm">Limpar registro</string>
     <string name="privileged_biometric_subtitle">Confirme com biometria ou o bloqueio de tela do dispositivo para executar este comando.</string>
     <string name="privileged_biometric_not_secure">Configure um bloqueio de tela (PIN, padrão, senha ou biometria) nas configurações do Android antes de executar comandos privilegiados.</string>
+    <string name="picker_backup_model_add">Adicionar como modelo reserva</string>
+    <string name="picker_backup_model_remove">Remover dos modelos reserva</string>
+    <string name="picker_backup_model_badge">reserva %1$d</string>
+    <string name="chat_backup_model_hint">Toque e segure um modelo no seletor para adicioná-lo como reserva. Ao atingir um limite, o pedido continua nele.</string>
+    <string name="chat_backup_model_switched">Limite atingido em %1$s, continuou com o modelo reserva %2$s</string>
 </resources>

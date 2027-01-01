@@ -862,6 +862,11 @@
     <string name="search_branches">Rechercher des branches</string>
     <string name="create_branch">Créer</string>
     <string name="branch_name_hint">Nom de la branche</string>
+    <string name="git_pull">Pull</string>
+    <string name="git_push">Push</string>
+    <string name="git_running">Git en cours…</string>
+    <string name="git_step_done">Terminé</string>
+    <string name="git_step_failed">Git n’a pas pu terminer cette étape.</string>
     <string name="commits_title">Commits</string>
     <string name="no_pr_found">Aucune PR trouvée pour cette branche</string>
     <string name="unified_view">Unifié</string>
@@ -1868,4 +1873,9 @@
     <string name="privileged_clear_audit_log_confirm">Effacer le journal</string>
     <string name="privileged_biometric_subtitle">Vérifiez par biométrie ou verrouillage d\'écran pour exécuter cette commande.</string>
     <string name="privileged_biometric_not_secure">Configurez un verrouillage d\'écran (code PIN, schéma, mot de passe ou biométrie) dans les paramètres Android avant d\'exécuter des commandes privilégiées.</string>
+    <string name="picker_backup_model_add">Ajouter comme modèle de secours</string>
+    <string name="picker_backup_model_remove">Retirer des modèles de secours</string>
+    <string name="picker_backup_model_badge">secours %1$d</string>
+    <string name="chat_backup_model_hint">Appuyez longuement sur un modèle dans le sélecteur pour l’ajouter en secours. Si une limite est atteinte, la demande continue avec lui.</string>
+    <string name="chat_backup_model_switched">Limite atteinte sur %1$s, suite avec le modèle de secours %2$s</string>
 </resources>
